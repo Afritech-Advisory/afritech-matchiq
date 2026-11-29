@@ -36,6 +36,14 @@ CSS = """<style id="afs-bar-css">
 .hero h1 em,.hero h2 em{color:#7FD39B}
 @media (max-width:640px){.btns{flex-direction:column;align-items:stretch}.btns>a,.btns>button{width:100%;justify-content:center;text-align:center}}
 .res.L{color:#B91C1C}
+/* type scale v6 (29 Nov 2026), same as the home site: body text 17px with 1.65 line height on every width, secondary notes 16px, short labels 13px. Body text is never under 16px on a phone. */
+html body :is(p,li,dd,blockquote){font-size:17px!important;line-height:1.65!important}
+html body td{font-size:16px!important;line-height:1.5!important}
+html body :is(p,li,dd,td) :is(a,span,em,strong,b,i):not(.badge):not(.src-ref):not(.chip):not(.pill):not(.tag){font-size:inherit!important}
+html body :is(.fine,.note,.cap,.how,.howto,.when,.watch,.scout,.u,.d){font-size:16px!important;line-height:1.55!important}
+html body :is(.kpi,.fact,.kn,.stat,.tile) :is(span,small,p){font-size:16px!important;line-height:1.4!important}
+@media (max-width:640px){html body .kn{grid-template-columns:1fr!important}html body .kn div{display:flex;align-items:baseline;gap:12px}html body .kn b{flex:0 0 auto}}
+html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.chip,.pill,.L){font-size:13px!important;line-height:1.35!important}
 </style>"""
 
 def bar(active="", src="site"):

@@ -23,3 +23,7 @@ the master yourself.
 - Green text on light tints is #106A30; green text on navy is #7FD39B; button text on green is white. All text passes WCAG AA.
 - Chart series colours, the red error and loss state and the amber "to fill" markers on sample templates are kept for meaning.
 - The shared top bar (sitebar.py) carries a small "brand fixes v6" block that every page gets.
+
+## Type scale (Andrew, 29 Nov 2026, Gatekeeper 1D)
+- Same as the home site: body text 17px with 1.65 line height on every width; secondary notes and number-tile captions 16px; short labels (eyebrows, badges, source tags) 13px. Body text is never under 16px on a phone.
+- It lives in the "type scale v6" block of the shared bar CSS (sitebar.py), so every page gets it. On phones the three-across number tiles stack, one per row.
