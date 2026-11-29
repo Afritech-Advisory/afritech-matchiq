@@ -31,6 +31,20 @@
   .cta p { margin:0; font-size:17px; line-height:1.5; }
   .cta a { color:var(--gold); font-weight:700; }
   footer { text-align:center; font-size:13px; color:var(--muted); padding:24px; border-top:1px solid #E2E8F0; }
+
+  .film { background:#0E1B3F; border-radius:12px; overflow:hidden; max-width:440px; margin:0 auto; aspect-ratio:4/5; }
+  .film video { width:100%; height:100%; display:block; object-fit:cover; background:#0E1B3F; }
+  .credit { font-size:16px; color:var(--muted); text-align:center; margin:10px auto 0; max-width:440px; }
+  .vl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; margin:14px auto 0; max-width:440px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--navy); }
+  .vl button { font:700 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; letter-spacing:0; text-transform:none; min-height:44px; padding:8px 14px; border-radius:999px; border:2px solid var(--navy); background:#E4EAF3; color:var(--navy); cursor:pointer; }
+  .vl button[aria-pressed=true] { background:var(--green); border-color:var(--green); color:#fff; }
+  .films { margin:0 0 44px; }
+  .films p.sub { font-size:17px; line-height:1.65; color:var(--muted); margin:0 0 18px; max-width:620px; }
+  .mrow { display:grid; gap:28px; align-items:start; }
+  @media (min-width:860px){ .mrow { grid-template-columns:440px 1fr; } }
+  .facts { margin:0; padding:0; list-style:none; }
+  .facts li { padding:12px 0; border-bottom:1px solid #D5DDEA; }
+  .back { display:inline-block; margin-top:22px; color:var(--teal); font-weight:700; }
 </style>
 <link href="https://afritech-advisory.github.io/afritech-matchiq/" hreflang="en" rel="alternate"/><link href="https://afritech-advisory.github.io/afritech-matchiq/fr/" hreflang="fr" rel="alternate"/><link href="https://afritech-advisory.github.io/afritech-matchiq/sw/" hreflang="sw" rel="alternate"/><link href="https://afritech-advisory.github.io/afritech-matchiq/pt/" hreflang="pt-BR" rel="alternate"/><link rel="alternate" hreflang="en" href="https://afritech-advisory.github.io/afritech-matchiq/"><link rel="alternate" hreflang="fr" href="https://afritech-advisory.github.io/afritech-matchiq/fr/"><link rel="alternate" hreflang="sw" href="https://afritech-advisory.github.io/afritech-matchiq/sw/"><link rel="alternate" hreflang="pt-BR" href="https://afritech-advisory.github.io/afritech-matchiq/pt/"></head>
 <body><!-- afs-bar:start --><style id="afs-bar-css">
@@ -83,8 +97,21 @@ html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.ch
 </div>
 </header>
 <main>
+<section class="films">
+<h2>MatchIQ en 40 secondes</h2>
+<p class="sub">Des images du match aux moments qui l'ont décidé : ce que nous livrons aux clubs, académies et fédérations.</p>
+<div class="film"><video aria-label="Afritech MatchIQ : des images de football à l'analyse" controls="" data-lv="" playsinline="" poster="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-en.jpg" preload="metadata"><source src="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-en.mp4" type="video/mp4"/></video></div>
+<div aria-label="Langue du film" class="vl" role="group"><span>Voir en</span><button data-vl="en" type="button">English</button><button data-vl="fr" type="button">Français</button><button data-vl="sw" type="button">Kiswahili</button><button data-vl="hr" type="button">Hrvatski</button></div>
+<p class="credit">Images : diffusion officielle de la CAF, utilisées pour l'analyse du match.</p>
+</section>
 <h2>Matchs</h2>
 <div class="grid">
+<a class="card" href="matches/2026-11-17-kenya-south-africa-afcon-q/">
+<div class="comp">Éliminatoires de la Coupe d'Afrique des nations 2027 · Groupe D</div>
+<div class="score">Kenya 1-2 Afrique du Sud</div>
+<div class="meta">17 novembre 2026 · Nairobi</div>
+<div class="chips"><span>Analyse vidéo</span></div>
+</a>
 <a class="card" href="matches/2026-11-07-japan-nigeria-u17w-final/">
 <div class="comp">Coupe du monde féminine U-17 de la FIFA 2026 · Finale</div>
 <div class="score">Japon 1-2 Nigeria</div>
@@ -95,5 +122,8 @@ html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.ch
 <div class="cta"><p>Vous voulez MatchIQ sur vos matchs ? Écrivez à <a href="mailto:Advisory@afritechsports.com">Advisory@afritechsports.com</a></p></div>
 </main>
 <footer>Produit par Afritech Sports Technology and Innovation Group Limited · Nairobi, Kenya</footer>
+<script>(function(){var v=document.querySelector('video[data-lv]');if(!v)return;var B="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-",have={en:1,fr:1,sw:1,hr:1},pick=null,row=document.querySelectorAll('[data-vl]');
+function set(){var l=pick||(document.documentElement.lang||'en').slice(0,2);if(!have[l])l='en';row.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-vl')===l?'true':'false')});var src=B+l+'.mp4';if(v.dataset.cur===src)return;v.dataset.cur=src;v.poster=B+l+'.jpg';v.querySelector('source').src=src;v.load();if(pick)v.play().catch(function(){})}
+set();row.forEach(function(b){b.addEventListener('click',function(){pick=b.getAttribute('data-vl');set()})})})();</script>
 </body>
 </html>
