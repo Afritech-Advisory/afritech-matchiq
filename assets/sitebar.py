@@ -32,6 +32,10 @@ CSS = """<style id="afs-bar-css">
 @media (min-width:960px){.afs-links{display:flex}.afs-mob{display:none}}
 @media (max-width:959px){.afs-brand small{display:none}.afs-brand{margin-right:0;font-size:16px}.afs-in{padding:0 8px}}
 @media print{.afs-bar{display:none}}
+/* brand fixes v6 (29 Nov 2026): green highlight words on navy use the AA-safe soft green; buttons in one list share one width on phones; loss badges use an AA red */
+.hero h1 em,.hero h2 em{color:#7FD39B}
+@media (max-width:640px){.btns{flex-direction:column;align-items:stretch}.btns>a,.btns>button{width:100%;justify-content:center;text-align:center}}
+.res.L{color:#B91C1C}
 </style>"""
 
 def bar(active="", src="site"):
