@@ -16,3 +16,10 @@ actually do?", rewrite before publishing.
 When work here shows a sharper way to say one of the four sentences for this
 repo's reader, put it to Andrew as a lettered Gatekeeper question. Don't change
 the master yourself.
+
+## Brand colours (Andrew, 29 Nov 2026)
+- Same rule as the home site (afritechsports.github.io, CLAUDE.md "Brand rules"): one main colour, Afritech navy #1B2C55, and one accent, Afritech green #16843D. No orange, teal, gold or blue accents.
+- Never plain white or plain black backgrounds. Light areas use tints (#EEF1F7 page, #E4EAF3 cards, #EAF4EE green band); dark areas use deep navy #0E1B3F.
+- Green text on light tints is #106A30; green text on navy is #7FD39B; button text on green is white. All text passes WCAG AA.
+- Chart series colours, the red error and loss state and the amber "to fill" markers on sample templates are kept for meaning.
+- The shared top bar (sitebar.py) carries a small "brand fixes v6" block that every page gets.
