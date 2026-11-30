@@ -259,6 +259,7 @@ S = [
 ("English", "English", "English", "English"),
 ("Français", "Français", "Français", "Français"),
 ("Kiswahili", "Kiswahili", "Kiswahili", "Kiswahili"),
+("Português", "Português", "Português", "Português"),
 ("Hrvatski", "Hrvatski", "Hrvatski", "Hrvatski"),
 ("Footage: CAF host broadcast, used for match analysis.", "Images : diffusion officielle de la CAF, utilisées pour l'analyse du match.", "Video: matangazo rasmi ya CAF, yametumika kwa uchambuzi wa mechi.", "Imagens: transmissão oficial da CAF, usadas para análise da partida."),
 ("2027 Africa Cup of Nations qualifiers · Group D", "Éliminatoires de la Coupe d'Afrique des nations 2027 · Groupe D", "Mechi za kufuzu Kombe la Mataifa ya Afrika 2027 · Kundi D", "Eliminatórias da Copa Africana de Nações 2027 · Grupo D"),

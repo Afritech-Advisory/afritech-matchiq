@@ -100,7 +100,7 @@ html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.ch
     <h2>MatchIQ in 40 seconds</h2>
     <p class="sub">From match footage to the moments that decided the game: what we deliver to clubs, academies and federations.</p>
     <div class="film"><video data-lv controls playsinline preload="metadata" poster="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-en.jpg" aria-label="Afritech MatchIQ: from football footage to insight"><source src="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-en.mp4" type="video/mp4"></video></div>
-    <div class="vl" role="group" aria-label="Film language"><span>Watch in</span><button type="button" data-vl="en">English</button><button type="button" data-vl="fr">Français</button><button type="button" data-vl="sw">Kiswahili</button><button type="button" data-vl="hr">Hrvatski</button></div>
+    <div class="vl" role="group" aria-label="Film language"><span>Watch in</span><button type="button" data-vl="en">English</button><button type="button" data-vl="fr">Français</button><button type="button" data-vl="sw">Kiswahili</button><button type="button" data-vl="pt">Português</button><button type="button" data-vl="hr">Hrvatski</button></div>
     <p class="credit">Footage: CAF host broadcast, used for match analysis.</p>
   </section>
 
@@ -122,7 +122,7 @@ html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.ch
   <div class="cta"><p>Want MatchIQ on your matches? Email <a href="mailto:Advisory@afritechsports.com">Advisory@afritechsports.com</a></p></div>
 </main>
 <footer>Produced by Afritech Sports Technology and Innovation Group Limited · Nairobi, Kenya</footer>
-<script>(function(){var v=document.querySelector('video[data-lv]');if(!v)return;var B="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-",have={en:1,fr:1,sw:1,hr:1},pick=null,row=document.querySelectorAll('[data-vl]');
+<script>(function(){var v=document.querySelector('video[data-lv]');if(!v)return;var B="https://afritech-advisory.github.io/afritech-matchiq/assets/media/matchiq-promo-",have={en:1,fr:1,sw:1,pt:1,hr:1},pick=null,row=document.querySelectorAll('[data-vl]');
 function set(){var l=pick||(document.documentElement.lang||'en').slice(0,2);if(!have[l])l='en';row.forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-vl')===l?'true':'false')});var src=B+l+'.mp4';if(v.dataset.cur===src)return;v.dataset.cur=src;v.poster=B+l+'.jpg';v.querySelector('source').src=src;v.load();if(pick)v.play().catch(function(){})}
 set();row.forEach(function(b){b.addEventListener('click',function(){pick=b.getAttribute('data-vl');set()})})})();</script>
 </body>
