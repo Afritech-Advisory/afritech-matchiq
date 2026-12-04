@@ -41,9 +41,9 @@ html body :is(p,li,dd,blockquote){font-size:17px!important;line-height:1.65!impo
 html body td{font-size:16px!important;line-height:1.5!important}
 html body :is(p,li,dd,td) :is(a,span,em,strong,b,i):not(.badge):not(.src-ref):not(.chip):not(.pill):not(.tag){font-size:inherit!important}
 html body :is(.fine,.note,.cap,.how,.howto,.when,.watch,.scout,.u,.d){font-size:16px!important;line-height:1.55!important}
-html body :is(.kpi,.fact,.kn,.stat,.tile) :is(span,small,p){font-size:16px!important;line-height:1.4!important}
+html body :is(.kpi,.fact,.stat,.tile) > :is(span,small,p):not(.kv):not(.L), html body .kn div > span{font-size:16px!important;line-height:1.4!important}
 @media (max-width:640px){html body .kn{grid-template-columns:1fr!important}html body .kn div{display:flex;align-items:baseline;gap:12px}html body .kn b{flex:0 0 auto}}
-html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.chip,.pill,.L){font-size:13px!important;line-height:1.35!important}
+html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.chip,.pill){font-size:13px!important;line-height:1.35!important}
 </style>"""
 
 def bar(active="", src="site"):
