@@ -8,7 +8,7 @@ Each match lives in `matches/<date-teams-competition>/`. Every dashboard is a si
 
 To add a match, follow the publishing checklist in Afritech Sports' private files (see [PUBLISHING.md](PUBLISHING.md)).
 
-Contact: Advisory@afritechsports.com
+Contact: andrewrukidi@gmail.com
 
 ## Four languages
 
