@@ -9,6 +9,7 @@ S = [
 ("Advisory Services", "Services de conseil", "Huduma za Ushauri", "Consultoria"),
 ("Innovation", "Innovation", "Ubunifu", "Inovação"),
 ("Our desks", "Nos desks", "Madawati yetu", "Nossas centrais de análise"),
+("Intercontinental Cup Desk", "Desk Coupe intercontinentale", "Dawati la Kombe la Intercontinental", "Central da Copa Intercontinental"),
 ("MatchIQ library", "Bibliothèque MatchIQ", "Maktaba ya MatchIQ", "Biblioteca MatchIQ"),
 ("U-17 Tournament Desk", "Tournament Desk U-17", "Dawati la Mashindano U-17", "Central de Análise do Mundial Sub-17"),
 ("CV Desk", "CV Desk", "CV Desk", "Central de Currículos"),
