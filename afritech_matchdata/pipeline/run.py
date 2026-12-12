@@ -23,7 +23,7 @@ import numpy as np
 from .. import PITCH_LENGTH as L, PITCH_WIDTH as W, SOURCE_LABEL
 from ..keyframe import CONFIDENCE_THRESHOLD, Ball, KeyFrame, Player
 from . import calibrate as cal
-from . import jersey, teams
+from . import jersey, orientation, teams
 from .detect import BALL, PERSON, Detector
 
 PERSON_MIN = 0.5
@@ -78,6 +78,7 @@ class Pipeline:
     def __init__(self, kits: dict, detector: str = "yolox_m", threads: int | None = None):
         self.det = Detector(detector, threads=threads)
         self.kits = kits
+        self.pose = orientation.pose_backend(threads)
 
     def frame(self, bgr: np.ndarray, *, match_id: str, period: int, video_file: str | None = None,
               frame_index: int | None = None, video_time_s: float | None = None, game_clock: str | None = None,
@@ -99,7 +100,7 @@ class Pipeline:
         if why:
             return FrameResult(None, f"calibration rejected: {why}", len(persons), compute_s=time.time() - t0)
         kit = teams.assign(bgr, [d for d, _ in on], self.kits)
-        players, unknown, jr = [], 0, 0
+        players, unknown, jr, boxes = [], 0, 0, []
         for (d, xy), (team, _) in zip(on, kit):
             if team == "unknown":
                 unknown += 1
@@ -113,6 +114,7 @@ class Pipeline:
                 continue
             players.append(Player(team=team, x=float(np.clip(xy[0], 0, L)), y=float(np.clip(xy[1], 0, W)), jersey=num,
                                   confidence=conf, role="outfield"))
+            boxes.append([round(float(v), 1) for v in (d.x0, d.y0, d.x1, d.y1)])
         ball = None
         if balls:
             bxy = c.to_pitch([balls[0].foot])[0]
@@ -126,7 +128,7 @@ class Pipeline:
                       n_not_placed=len(persons) - len(players),
                       notes=SOURCE_LABEL,
                       extra={"goal_in_view": "x = 105", "detector": "YOLOX (Apache-2.0)",
-                             "unknown_kit": unknown}).validate()
+                             "unknown_kit": unknown, "boxes": boxes}).validate()
         return FrameResult(kf, "ok", len(persons), len(players), unknown, ball is not None, jr, time.time() - t0)
 
     def clip(self, path: str, *, match_id: str, period: int, fps: float = 4.0, start_s: float = 0.0,
@@ -157,6 +159,81 @@ class Pipeline:
         rep.compute_s = time.time() - t_all
         _track([f.keyframe for f in rep.frames if f.keyframe is not None])
         return rep
+
+
+    def scan(self, path: str, kfs: list, event, fps: float = 8.0) -> tuple[str, str]:
+        """"Checked before receiving" for one reception: the receiver's head in the SCAN_WINDOW_S before
+        the ball arrives, read again from the video at `fps` (the key frames alone are too far apart).
+
+        The receiver is followed back from the reception frame by box overlap; the bearing to the ball is
+        taken from the ball detection in each frame, else from the passer's position at the pass. The
+        window stops at a camera cut. Returns ("yes" | "no" | "not visible", reason).
+        """
+        if self.pose is None:
+            return "not visible", "no pose model installed"
+        a, b = kfs[event.frames[0]], kfs[event.frames[1]]
+        rb, pb = _box_of(b, event.to_track), _box_of(a, event.from_track)
+        if rb is None or b.video_time_s is None:
+            return "not visible", "receiver has no image box"
+        passer_xy = ((pb[0] + pb[2]) / 2, (pb[1] + pb[3]) / 2) if pb else None
+        cap = cv2.VideoCapture(path)
+        samples, box, prev_hist = [], rb, None
+        t_end = b.video_time_s
+        k = 0
+        while True:
+            dt = k / fps
+            if dt > orientation.SCAN_WINDOW_S:
+                break
+            cap.set(cv2.CAP_PROP_POS_MSEC, (t_end - dt) * 1000)
+            ok, bgr = cap.read()
+            if not ok:
+                break
+            hist = cv2.calcHist([cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)], [0, 1], None, [16, 16], [0, 180, 0, 256])
+            cv2.normalize(hist, hist)
+            if prev_hist is not None and cv2.compareHist(prev_hist, hist, cv2.HISTCMP_BHATTACHARYYA) > 0.35:
+                break
+            prev_hist = hist
+            dets = self.det(bgr)
+            persons = [d for d in dets if d.cls == PERSON and d.score >= PERSON_MIN]
+            nb = _follow(box, persons)
+            if nb is None:
+                break
+            box = (nb.x0, nb.y0, nb.x1, nb.y1)
+            yaw, h = None, nb.y1 - nb.y0
+            head = ((nb.x0 + nb.x1) / 2, nb.y0 + 0.1 * h)
+            if h >= orientation.MIN_HEIGHT_PX:
+                yaw = orientation.head_yaw(self.pose.keypoints(bgr, box))
+            balls = sorted([d for d in dets if d.cls == BALL and d.score >= BALL_MIN], key=lambda d: -d.score)
+            target = ((balls[0].x0 + balls[0].x1) / 2, (balls[0].y0 + balls[0].y1) / 2) if balls else passer_xy
+            brg = orientation.bearing(head, target) if target else None
+            samples.append((dt, yaw, h, brg))
+            k += 1
+        verdict, why = orientation.checked_before_receiving(samples)
+        if verdict == "not visible" and samples and max(s[2] for s in samples) < orientation.MIN_HEIGHT_PX:
+            why += f"; receiver at most {max(s[2] for s in samples):.0f} px tall (needs {orientation.MIN_HEIGHT_PX})"
+        return verdict, why
+
+
+def _box_of(kf, track):
+    boxes = kf.extra.get("boxes") or []
+    for p, bx in zip(kf.players, boxes):
+        if track is not None and p.name == track:
+            return bx
+    return None
+
+
+def _follow(box, persons):
+    """The detection that best continues `box` (highest overlap, at least 0.3), or None."""
+    x0, y0, x1, y1 = box
+    best, bi = None, 0.3
+    for d in persons:
+        ix = max(0, min(x1, d.x1) - max(x0, d.x0))
+        iy = max(0, min(y1, d.y1) - max(y0, d.y0))
+        inter = ix * iy
+        u = (x1 - x0) * (y1 - y0) + (d.x1 - d.x0) * (d.y1 - d.y0) - inter
+        if u > 0 and inter / u > bi:
+            best, bi = d, inter / u
+    return best
 
 
 def _track(frames, max_jump_m: float = 4.0):

@@ -94,3 +94,47 @@ def test_collapsed_calibration_is_refused():
     spread = np.array([[90 + i, 20 + 2 * i] for i in range(8)], dtype=float)
     assert collapsed(spread) is None
     assert collapsed(bunched[:4]) is None
+
+
+def test_checked_before_receiving_with_moving_ball():
+    from afritech_matchdata.pipeline.orientation import checked_before_receiving
+    # head turns away from a ball that moves across the picture, then back to it before the touch
+    s = [(1.4, 0, 120, 5), (1.0, 100, 120, 10), (0.6, 15, 120, 15), (0.2, 20, 120, 20)]
+    assert checked_before_receiving(s)[0] == "yes"
+    small = [(t, y, 50, b) for t, y, _, b in s]                    # 50 px players: too small to read
+    assert checked_before_receiving(small)[0] == "not visible"
+
+
+def test_receiver_followed_by_box_overlap():
+    from afritech_matchdata.pipeline.run import _follow
+    from types import SimpleNamespace as D
+    near = D(x0=102, y0=50, x1=142, y1=130)
+    far = D(x0=300, y0=50, x1=340, y1=130)
+    assert _follow((100, 50, 140, 130), [far, near]) is near
+    assert _follow((100, 50, 140, 130), [far]) is None
+
+
+def test_pose_model_reads_a_head_when_installed():
+    import pytest
+    from afritech_matchdata.pipeline.orientation import pose_backend
+    pose = pose_backend()
+    if pose is None:
+        pytest.skip("pose model not installed")
+    import numpy as np
+    kps = pose.keypoints(np.full((360, 640, 3), 120, np.uint8), (300, 100, 360, 260))
+    assert len(kps) == 17 and all(len(k) == 3 for k in kps)
+
+
+def test_shirt_number_read_when_ocr_installed():
+    import pytest
+    from afritech_matchdata.pipeline import jersey
+    if jersey.default_reader() is None:
+        pytest.skip("no OCR engine installed")
+    import cv2
+    import numpy as np
+    from types import SimpleNamespace as D
+    img = np.full((300, 160, 3), (40, 40, 200), np.uint8)
+    cv2.putText(img, "10", (22, 120), cv2.FONT_HERSHEY_SIMPLEX, 2.6, (255, 255, 255), 8)
+    num, why = jersey.read_number(img, D(x0=0, y0=0, x1=160, y1=300, h=300))
+    assert num == 10, why
+    assert jersey.read_number(img, D(x0=0, y0=0, x1=20, y1=40, h=40))[0] is None

@@ -37,7 +37,7 @@ def in_box(kf, team):
 def main(out, clips, fps):
     os.makedirs(os.path.join(out, "stills"), exist_ok=True)
     pipe = Pipeline(KITS)
-    report, moments, all_kfs, all_events = [], [], [], []
+    report, moments, all_kfs, all_events, scans = [], [], [], [], []
     t_all = time.time()
     for spec in clips:
         minute, att, dfd, scorer, path = spec.split(":", 4)
@@ -73,9 +73,13 @@ def main(out, clips, fps):
             still = Still(b, [Movement(path=[e.start, e.end]), Time(freeze=1, clock=f"{minute}'")], read,
                           headline=f"{minute}' {scorer}: pass and reception (automatic)", colours=COLOURS)
             _save(still, out, mid)
+            checked, why = pipe.scan(path, kfs, e)
+            scans.append(dict(clip=cid, moment=mid, checked_before_receiving=checked, reason=why))
+            rec = next((p for p in b.players if p.name == e.to_track), None)
+            who = f"{e.team} #{rec.jersey}" if rec is not None and rec.jersey else None
             moments.append(_moment(mid, b, "Final third" if e.end[0] >= 70 else "Progression", e.team, read,
                                    nb, "taken" if any(x.kind == "cutback" and x.t0 == e.t0 for x in found) else "none",
-                                   cid, e.t1, minute, scorer, out))
+                                   cid, e.t1, minute, scorer, out, checked=checked, player=who))
         # the best-placed frames, at least 4 s apart, up to 2 per clip
         picks = []
         for kf in sorted(kfs, key=lambda k: -len(k.players)):
@@ -107,7 +111,13 @@ def main(out, clips, fps):
     secs = sum(r["seconds_of_video"] for r in report)
     summary = {"clips": report, "fps_sampled": fps, "total_compute_min": round(total / 60, 1),
                "video_min": round(secs / 60, 1), "compute_min_per_video_min": round(total / max(1, secs), 1),
-               "machine": f"{os.cpu_count()} CPU cores, no GPU", "source_label": SOURCE_LABEL}
+               "machine": f"{os.cpu_count()} CPU cores, no GPU", "source_label": SOURCE_LABEL,
+               "pose_model": "RTMPose-m (MMPose, Apache-2.0)" if pipe.pose else None,
+               "shirt_numbers_read": sum(1 for kf in all_kfs for p in kf.players if p.jersey),
+               "players_tall_enough_for_head_and_number": sum(1 for kf in all_kfs for bx in kf.extra.get("boxes", [])
+                                                              if bx[3] - bx[1] >= 80),
+               "players_placed": sum(len(kf.players) for kf in all_kfs),
+               "checked_before_receiving": scans}
     json.dump(summary, open(os.path.join(out, "report.json"), "w"), indent=1)
     print(json.dumps(summary, indent=1))
 
@@ -117,10 +127,10 @@ def _save(still, out, mid):
     render_diagram(still).save(os.path.join(out, "stills", f"{mid}-card.jpg"), quality=82)
 
 
-def _moment(mid, kf, phase, team, read, nb, cutback, cid, t, minute, scorer, out):
-    return dict(id=mid, match_id=kf.match_id, period=kf.period, game_clock=None, phase=phase, team=team, player=None,
+def _moment(mid, kf, phase, team, read, nb, cutback, cid, t, minute, scorer, out, checked="not visible", player=None):
+    return dict(id=mid, match_id=kf.match_id, period=kf.period, game_clock=None, phase=phase, team=team, player=player,
                 title=f"{minute}' {scorer}", read=read, opponents_bypassed=nb, cutback=cutback,
-                checked_before_receiving="not visible", source="auto_video",
+                checked_before_receiving=checked, source="auto_video",
                 still=os.path.join(out, "stills", f"{mid}-card.jpg"), clip=cid,
                 clip_start=round(max(0.0, t - 4), 1), clip_end=round(t + 3, 1),
                 meta=f"{phase} · {team}", facts=[f"{len(kf.players)} placed"], source_label=SOURCE_LABEL)
