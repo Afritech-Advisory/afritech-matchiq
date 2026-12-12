@@ -80,9 +80,12 @@ Some match cameras film the whole pitch from one fixed head and also stream a 10
 3. **Players.** Everyone is placed from the panorama (players there are 15 to 40 px tall). Feet more than
    1.5 m off the pitch are left out (benches, crowd).
 4. **1080p view.** Each 1080p frame is mapped onto the pitch: image features matched to the panorama
-   give a starting guess, then the frame is snapped onto its own white lines. Its players are paired with
-   the panorama players within 2 m. If fewer than half pair up (a replay, a close-up) the 1080p frame is
-   not used. The paired 1080p boxes carry shirt numbers and the head-checks (`Pipeline.scan`).
+   give a starting guess, then the frame is snapped onto its own white lines. The two views then place
+   the same players 1 to 3 m apart far from the camera (the panorama fit is the looser of the two), so a
+   small correction (shift, turn, scale) is fitted between the two sets of feet before pairing them within
+   2 m. If fewer than 5, or under 40 % of the 1080p players, pair up (a replay, a close-up), the 1080p
+   frame is not used. The paired 1080p boxes carry shirt numbers and the head-checks (`Pipeline.scan`).
+   Positions always come from the panorama, so they do not jump when the 1080p view cuts.
 
 `examples/worked_example_panorama.py` runs the whole chain on two video files.
 

@@ -110,3 +110,21 @@ def test_audio_offset_finds_a_known_delay(tmp_path):
     off, strength = fixed.audio_offset(str(a), str(b), piece_s=20)
     assert off == pytest.approx(-delay, abs=0.02)
     assert strength > 0.5
+
+
+def test_alignment_pairs_feet_seen_by_both_views():
+    rng = np.random.default_rng(3)
+    pano = rng.uniform([0, 0], [40, 68], (18, 2))
+    # the broadcast sees 12 of them, 2.5 m off and slightly scaled, plus two people the panorama missed
+    seen = pano[:12] * 0.97 + np.array([-2.0, 1.5]) + rng.normal(0, 0.3, (12, 2))
+    broadcast = np.vstack([seen, [[60.0, 10.0], [65.0, 50.0]]])
+    A, gap = fixed._align(broadcast, pano)
+    assert A is not None and 1.5 < gap < 4.0
+    moved = broadcast @ A[:, :2].T + A[:, 2]
+    assert np.median(np.hypot(*(moved[:12] - pano[:12]).T)) < 0.6
+
+
+def test_alignment_refuses_unrelated_feet():
+    rng = np.random.default_rng(4)
+    A, _ = fixed._align(rng.uniform(0, 105, (3, 2)), rng.uniform(0, 105, (15, 2)))
+    assert A is None

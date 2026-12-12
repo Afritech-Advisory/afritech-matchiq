@@ -44,8 +44,10 @@ LOCAL_K = 20                 # matches used for each mapped point (a local affin
 SNAP_RADII_PX = (12, 8, 5, 3)
 SNAP_MIN_SHARE = 0.3         # share of the in-view markings that must sit on a white line
 SNAP_MAX_MEDIAN_M = 0.8
-LINK_M = 2.0                 # broadcast and panorama feet closer than this are the same player
-LIVE_SHARE = 0.5             # broadcast players that must pair up for the frame to count as live
+LINK_M = 2.0                 # after the alignment (_align), feet closer than this are the same player
+LIVE_SHARE = 0.4             # share of broadcast players that must pair up for the frame to count as live
+MIN_LINKED = 5               # and at least this many
+MIN_LINK_PX = 40             # broadcast boxes shorter than this are fragments or far-off people
 
 
 def audio_offset(hd_path: str, pano_path: str, piece_s: float = 60.0, rate: int = 8000) -> tuple[float, float]:
@@ -180,6 +182,34 @@ class BroadcastView:
         return H, detail
 
 
+def _align(src, dst):
+    """A small affine correction taking broadcast feet onto panorama feet (the two fits differ by a
+    metre or three far from the camera). Returns (2x3 matrix, median gap in metres before it) or
+    (None, None) when no close, near-identity correction exists."""
+    tree = cKDTree(dst)
+    # coarse: the shift (within 6 m) that puts most feet within 1.5 m of a panorama foot
+    shifts = [(dx, dy) for dx in np.arange(-6, 6.5, 0.5) for dy in np.arange(-6, 6.5, 0.5)]
+    hits = [int((tree.query(src + s)[0] < 1.5).sum()) - 0.01 * np.hypot(*s) for s in shifts]
+    A = np.hstack([np.eye(2), np.array(shifts[int(np.argmax(hits))], float)[:, None]])
+    for r in (3.0, 2.5, 2.0):
+        d, j = tree.query(src @ A[:, :2].T + A[:, 2])
+        near = d < r
+        if near.sum() < 3:
+            return None, None
+        An, _ = cv2.estimateAffinePartial2D(src[near], dst[j[near]], method=cv2.RANSAC, ransacReprojThreshold=r / 2)
+        if An is None:
+            return None, None
+        A = An
+    scale = np.sqrt(abs(np.linalg.det(A[:, :2])))
+    angle = np.degrees(np.arctan2(A[1, 0], A[0, 0]))
+    if not 0.85 <= scale <= 1.15 or abs(angle) > 8 or np.hypot(*A[:, 2]) > 15:
+        return None, None
+    d0, j0 = tree.query(src)
+    d1, _ = tree.query(src @ A[:, :2].T + A[:, 2])
+    used = d1 <= LINK_M
+    return A, (round(float(np.median(d0[used])), 2) if used.any() else None)
+
+
 def _apply(H, pts):
     pts = np.asarray(pts, np.float64).reshape(-1, 1, 2)
     return cv2.perspectiveTransform(pts, H).reshape(-1, 2) if len(pts) else np.zeros((0, 2))
@@ -224,17 +254,23 @@ class PanoramaPipeline:
             return {}, None, None, {"live": False, "reason": detail}
         detail = dict(detail)
         hraw = _apply(H, [d.foot for d in persons]) if persons else np.zeros((0, 2))
-        keep = np.flatnonzero(self._on_pitch(hraw, PANO_MARGIN_M)) if len(hraw) else np.zeros(0, int)
+        tall = np.array([d.y1 - d.y0 >= MIN_LINK_PX for d in persons], bool)
+        keep = np.flatnonzero(self._on_pitch(hraw, PANO_MARGIN_M) & tall) if len(hraw) else np.zeros(0, int)
         links = {}
-        if len(keep) and len(pano_raw):
-            cost = np.hypot(*(hraw[keep][:, None, :] - pano_raw[None, :, :]).transpose(2, 0, 1))
-            r, c = linear_sum_assignment(cost)
-            for i, j in zip(r, c):
-                if cost[i, j] <= LINK_M:
-                    links[int(j)] = persons[keep[i]]
+        if len(keep) >= 3 and len(pano_raw) >= 3:
+            src = hraw[keep]
+            A, gap = _align(src, pano_raw)
+            if A is not None:
+                moved = src @ A[:, :2].T + A[:, 2]
+                cost = np.hypot(*(moved[:, None, :] - pano_raw[None, :, :]).transpose(2, 0, 1))
+                r, c = linear_sum_assignment(cost)
+                for i, j in zip(r, c):
+                    if cost[i, j] <= LINK_M:
+                        links[int(j)] = persons[keep[i]]
+                detail["panorama_vs_broadcast_m"] = gap
         detail["broadcast_players"] = int(len(keep))
         detail["linked"] = len(links)
-        detail["live"] = len(keep) > 0 and len(links) >= max(3, LIVE_SHARE * len(keep))
+        detail["live"] = len(keep) > 0 and len(links) >= max(MIN_LINKED, LIVE_SHARE * len(keep))
         if not detail["live"]:
             detail["reason"] = "broadcast players do not match the panorama (replay or close-up)"
             return {}, None, None, detail
