@@ -38,7 +38,8 @@ from .panorama import PanoramaCalibration, line_mask, markings
 from .run import BALL_MIN, PERSON_MIN, FrameResult, Report, _track, collapsed
 
 PANO_DETECT_SCALE = 2.0      # tiling for 15-40 px players; 3.0 finds a few more at 2.5x the time
-PANO_MARGIN_M = 1.5          # panorama feet further off the pitch than this are bench or crowd
+PANO_MARGIN_M = 0.5          # panorama feet further off the pitch than this are bench, staff or crowd
+MAX_PER_TEAM = 11            # more than this in one kit: the least confident are substitutes or staff
 MIN_MATCHES = 25             # broadcast-to-panorama feature matches needed for a starting guess
 LOCAL_K = 20                 # matches used for each mapped point (a local affine fit)
 SNAP_RADII_PX = (12, 8, 5, 3)
@@ -300,8 +301,20 @@ class PanoramaPipeline:
         if hd_bgr is not None:
             links, braw, bdet, bdetail = self.broadcast(hd_bgr, pano_bgr, raw_on)
 
+        # no team has more than 11 on the pitch: keep the most confident in each kit
+        order = sorted(range(len(on)), key=lambda i: -on[i].score)
+        count, dropped = {}, set()
+        for i in order:
+            t = kit[i][0]
+            if t in ("unknown", "referee"):
+                continue
+            count[t] = count.get(t, 0) + 1
+            if count[t] > MAX_PER_TEAM:
+                dropped.add(i)
         players, boxes, pano_boxes, unknown, jr = [], [], [], 0, 0
         for k, (d, xy, (team, _)) in enumerate(zip(on, feet, kit)):
+            if k in dropped:
+                continue
             if team == "unknown":
                 unknown += 1
                 continue
@@ -344,7 +357,7 @@ class PanoramaPipeline:
                       extra={"goal_in_view": "whole pitch (fixed panorama)", "detector": "YOLOX (Apache-2.0)",
                              "camera": "fixed panorama, one calibration per match",
                              "pitch_fitted_m": [self.cal.length, self.cal.width],
-                             "unknown_kit": unknown, "boxes": boxes, "pano_boxes": pano_boxes,
+                             "unknown_kit": unknown, "over_eleven_left_out": len(dropped), "boxes": boxes, "pano_boxes": pano_boxes,
                              "broadcast": bdetail}).validate()
         return FrameResult(kf, "ok", len(persons), len(players), unknown, ball is not None, jr, time.time() - t0)
 

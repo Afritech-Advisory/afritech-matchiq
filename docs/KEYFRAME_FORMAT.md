@@ -78,7 +78,8 @@ Some match cameras film the whole pitch from one fixed head and also stream a 10
 2. **Clock.** The two streams are matched by their sound (`fixed.audio_offset`). On the match we tested
    the same segment number was 144.7 s apart in the two streams, so segment numbers alone are not enough.
 3. **Players.** Everyone is placed from the panorama (players there are 15 to 40 px tall). Feet more than
-   1.5 m off the pitch are left out (benches, crowd).
+   0.5 m off the pitch are left out (benches, staff, crowd), and no kit keeps more than 11 players: the
+   least confident extras are left out and counted.
 4. **1080p view.** Each 1080p frame is mapped onto the pitch: image features matched to the panorama
    give a starting guess, then the frame is snapped onto its own white lines. The two views then place
    the same players 1 to 3 m apart far from the camera (the panorama fit is the looser of the two), so a
