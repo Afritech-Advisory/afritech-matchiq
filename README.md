@@ -17,3 +17,18 @@ Every page is published in English, French, Kiswahili and Brazilian Portuguese (
 ## Nothing on a public page sends people away (Andrew, 20 Nov 2026)
 
 Goal footage plays inside the dashboard only. No "watch on" links to broadcasters or video sites on any public MatchIQ page, and video sources in the sources list are credited as text without a link. Written sources (match reports, federations, statistics) keep their links so every figure can be checked.
+
+## Key-moment layer: `afritech_matchdata` (12 Dec 2026)
+
+Every key moment as one frame with every visible player placed, drawn with a fixed five-layer
+grammar, plus three reads (opponents bypassed, cutback available, checked before receiving) and a
+"Find the moment" filter that finds moments and plays the clip in the page, offline.
+
+* Package `afritech_matchdata/` (BSD-3-Clause): KeyFrame format, tag format v1.1, geometry, stills,
+  the filter, Sportscode export, tracking sync, and the automatic video pipeline (no person places a
+  player or tags a moment).
+* Docs: `docs/KEYFRAME_FORMAT.md` (with every licence), `docs/TELESTRATION_GRAMMAR.md`, `docs/DATA_FORMAT.md`.
+* Worked example and validation: `docs/worked-example/`.
+* Install: `pip install -r requirements.txt` (Python 3.12). Tests: `python -m pytest -q`.
+* Detector weights: YOLOX (Apache-2.0), fetched on first run from the YOLOX GitHub release and checked by
+  sha256; set `AFRITECH_MODEL_DIR` to keep them in one folder.

@@ -17,7 +17,7 @@ HOME = "https://afritechsports.github.io/"
 PAGES = ["index.html"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "matches").glob("*/index.html"))
 LANGS = [("en", "English", "en"), ("fr", "Français", "fr"), ("sw", "Kiswahili", "sw"), ("pt", "Português", "pt-BR")]
 LABEL = {"en": "Language", "fr": "Langue", "sw": "Lugha", "pt": "Idioma"}
-ATTRS = ("alt", "title", "aria-label", "placeholder")
+ATTRS = ("alt", "title", "aria-label", "placeholder", "data-one", "data-many", "data-play")
 LETTER = re.compile(r"[A-Za-z]{2}")
 KEEP = {"Afritech Sports", "MatchIQ", "AFRITECH MATCHIQ™", "Stephen", "Umejiaku", "Anri Ito", "Fuki Ito", "39' Bashiru", "47' Umejiaku", "80' Fuki Ito",
         "39' Bashiru, 0–1", "47' Umejiaku, 0–2", "80' Fuki Ito, 1–2", "39' Bashiru · 47' Umejiaku · 80' Fuki Ito",
@@ -97,6 +97,16 @@ def translate(html, rel, lang, d, keep, missing):
                     return tr(o)
                 return o
             txt = txt.replace(m[1], json.dumps(walk(data), ensure_ascii=False), 1)
+        # "Find the moment" cards: translate the visible text, keep the values the chips filter on
+        m = re.search(r"window\.FTM_MOMENTS=(\[.*?\]);window\.FTM_CHIPS", txt, re.S)
+        if m:
+            rows = json.loads(m[1])
+            for r in rows:
+                for k in ("title", "read", "meta", "source_label"):
+                    if r.get(k):
+                        r[k] = tr(r[k])
+                r["facts"] = [tr(f) for f in r.get("facts") or []]
+            txt = txt.replace(m[1], json.dumps(rows, ensure_ascii=False).replace("</", "<\\/"), 1)
         for en, t in JS.get(lang, {}).items():
             txt = txt.replace("'" + en + "'", "'" + t.replace("'", "\\'") + "'").replace(en if en.startswith("<th>") or en == " of " else "\0", t)
         if txt != (sc.string or ""):

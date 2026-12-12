@@ -1,0 +1,68 @@
+[
+ {
+  "id": "auto-k39-2",
+  "match_id": "2026-11-07-japan-nigeria-u17w-final",
+  "period": 1,
+  "game_clock": null,
+  "phase": "Finish",
+  "team": "Nigeria",
+  "player": null,
+  "title": "39' Bashiru",
+  "read": "2 Nigeria against 1 Japan in the box: Nigeria have 1 more in the box, so a loose ball or cutback is more likely to fall to them",
+  "still": "docs/worked-example/japan-nigeria-auto/stills/auto-k39-2-card.jpg",
+  "opponents_bypassed": null,
+  "cutback": "not detected",
+  "checked_before_receiving": "not visible",
+  "source": "auto_video",
+  "meta": "The finish \u00b7 Nigeria",
+  "facts": [
+   "6 placed",
+   "2 left out"
+  ],
+  "source_label": "Estimated automatically from match video by Afritech Sports"
+ },
+ {
+  "id": "auto-k47-1",
+  "match_id": "2026-11-07-japan-nigeria-u17w-final",
+  "period": 2,
+  "game_clock": null,
+  "phase": "Finish",
+  "team": "Nigeria",
+  "player": null,
+  "title": "47' Umejiaku",
+  "read": "0 Nigeria against 2 Japan in the box: Japan have 2 more in the box, so the chance has to come from a shot or a first touch",
+  "still": "docs/worked-example/japan-nigeria-auto/stills/auto-k47-1-card.jpg",
+  "opponents_bypassed": null,
+  "cutback": "not detected",
+  "checked_before_receiving": "not visible",
+  "source": "auto_video",
+  "meta": "Build-up \u00b7 Nigeria",
+  "facts": [
+   "10 placed",
+   "4 left out"
+  ],
+  "source_label": "Estimated automatically from match video by Afritech Sports"
+ },
+ {
+  "id": "auto-k80-3",
+  "match_id": "2026-11-07-japan-nigeria-u17w-final",
+  "period": 2,
+  "game_clock": null,
+  "phase": "Finish",
+  "team": "Japan",
+  "player": null,
+  "title": "80' Fuki Ito",
+  "read": "After the finish, 6 Japan against 8 Nigeria in the box: Nigeria had 2 more in the box when the ball went in",
+  "still": "docs/worked-example/japan-nigeria-auto/stills/auto-k80-3-card.jpg",
+  "opponents_bypassed": null,
+  "cutback": "not detected",
+  "checked_before_receiving": "not visible",
+  "source": "auto_video",
+  "meta": "After the finish \u00b7 Japan",
+  "facts": [
+   "14 placed",
+   "2 left out"
+  ],
+  "source_label": "Estimated automatically from match video by Afritech Sports"
+ }
+]

@@ -1,0 +1,119 @@
+{
+ "frames": [
+  {
+   "frame": "k39_1",
+   "goal": "39' Bashiru",
+   "moment": "build-up",
+   "result": "not calibrated: no consistent fit to the penalty-area markings (0.00)",
+   "persons_detected": 17,
+   "players_placed": 0,
+   "kit_not_clear": 0,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 1.5
+  },
+  {
+   "frame": "k39_2",
+   "goal": "39' Bashiru",
+   "moment": "the finish",
+   "result": "ok",
+   "persons_detected": 8,
+   "players_placed": 6,
+   "kit_not_clear": 2,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 14.6
+  },
+  {
+   "frame": "k39_3",
+   "goal": "39' Bashiru",
+   "moment": "after the finish",
+   "result": "not calibrated: only 1 pitch lines found (0.00)",
+   "persons_detected": 8,
+   "players_placed": 0,
+   "kit_not_clear": 0,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 1.6
+  },
+  {
+   "frame": "k47_1",
+   "goal": "47' Umejiaku",
+   "moment": "build-up",
+   "result": "ok",
+   "persons_detected": 14,
+   "players_placed": 10,
+   "kit_not_clear": 2,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 4.0
+  },
+  {
+   "frame": "k47_2",
+   "goal": "47' Umejiaku",
+   "moment": "the finish",
+   "result": "not calibrated: low line agreement (0.57)",
+   "persons_detected": 17,
+   "players_placed": 0,
+   "kit_not_clear": 0,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 5.3
+  },
+  {
+   "frame": "k47_3",
+   "goal": "47' Umejiaku",
+   "moment": "after the finish",
+   "result": "not calibrated: low line agreement (0.40)",
+   "persons_detected": 3,
+   "players_placed": 0,
+   "kit_not_clear": 0,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 1.7
+  },
+  {
+   "frame": "k80_1",
+   "goal": "80' Fuki Ito",
+   "moment": "build-up",
+   "result": "not calibrated: low line agreement (0.80)",
+   "persons_detected": 9,
+   "players_placed": 0,
+   "kit_not_clear": 0,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 5.7
+  },
+  {
+   "frame": "k80_2",
+   "goal": "80' Fuki Ito",
+   "moment": "the finish",
+   "result": "not calibrated: low line agreement (0.79)",
+   "persons_detected": 17,
+   "players_placed": 0,
+   "kit_not_clear": 0,
+   "ball_detected": false,
+   "shirt_numbers_read": 0,
+   "compute_s": 11.6
+  },
+  {
+   "frame": "k80_3",
+   "goal": "80' Fuki Ito",
+   "moment": "after the finish",
+   "result": "ok",
+   "persons_detected": 16,
+   "players_placed": 14,
+   "kit_not_clear": 1,
+   "ball_detected": true,
+   "shirt_numbers_read": 0,
+   "compute_s": 4.6
+  }
+ ],
+ "model_load_s": 0.5,
+ "total_compute_s": 52.1,
+ "mean_s_per_frame": 5.8,
+ "calibrated": 3,
+ "machine": "4 CPU cores, no GPU",
+ "estimate_min_per_match_at_1fps_ball_in_play": 319.0,
+ "source_label": "Estimated automatically from match video by Afritech Sports"
+}
