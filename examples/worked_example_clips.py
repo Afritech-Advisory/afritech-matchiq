@@ -67,8 +67,9 @@ def main(out, clips, fps):
                 continue
             n += 1
             mid = f"{cid}-reception-{n}"
-            read = (f"{e.team} pass moves past {nb} opponent{'s' if nb != 1 else ''} into the box" if e.end[0] >= 88.5
-                    else f"{e.team} pass moves past {nb} opponent{'s' if nb != 1 else ''}")
+            into = " into the box" if e.end[0] >= 88.5 else ""
+            read = (f"{e.team} pass{into}, no opponent bypassed" if nb == 0
+                    else f"{e.team} pass moves past {nb} opponent{'s' if nb != 1 else ''}{into}")
             still = Still(b, [Movement(path=[e.start, e.end]), Time(freeze=1, clock=f"{minute}'")], read,
                           headline=f"{minute}' {scorer}: pass and reception (automatic)", colours=COLOURS)
             _save(still, out, mid)
