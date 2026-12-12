@@ -34,7 +34,7 @@ Every `auto_video` output carries the label **"Estimated automatically from matc
 | `homography` | 3x3 or null | image to pitch, `auto_video` only |
 | `calibration_confidence` | float or null | `auto_video` only; frames under 0.85 are not kept |
 | `n_not_placed` | int | people the detector saw but we did not place (low confidence or kit not clear) |
-| `notes`, `extra` | str, object | kept as written (`extra.visible_area` holds the 360 camera polygon) |
+| `notes`, `extra` | str, object | kept as written (`extra.visible_area` holds the 360 camera polygon; automatic frames keep `extra.boxes`, each placed player's image box in the same order as `players`) |
 
 Coordinates are metres on a 105 x 68 pitch, origin at the bottom-left corner of the team attacking
 right. Jersey numbers are blank when they were not legible. A player below confidence 0.5 is never
@@ -63,7 +63,7 @@ a player off the pitch, and any player or ball under the confidence threshold.
 | `half_space_occupancy` | players in each half-space band |
 | `reach_map` | who reaches each point first (reaction 0.7 s, 5 m/s, contested within 0.3 s), after Spearman's pitch-control idea |
 | `cutback_available` | ball within 12 m of the byline and wide of the six-yard box, and a team-mate within 20 m standing between the penalty spot and the six-yard line, inside the box width, with at most one opponent within 1.5 m of the pass line |
-| checked before receiving | from head-turn samples in the 1.5 s before the reception (`pipeline.orientation`): yes, no or not visible |
+| checked before receiving | from head-turn samples in the 1.5 s before the reception, read again from the video at 8 frames a second (`Pipeline.scan`): the receiver is followed back by box overlap, the head direction comes from the pose model, and the bearing to the ball from the ball detection (else the passer). Yes, no or not visible; the receiver must be at least 80 px tall in at least 4 readings |
 
 If the ball was not detected, every read that needs it stops with "the ball was not detected in this frame"
 instead of guessing.
@@ -82,6 +82,8 @@ instead of guessing.
 | opencv-python-headless | Apache-2.0 | lines, homography, video |
 | onnxruntime | MIT | detector inference |
 | YOLOX ONNX weights (Megvii, release 0.1.1rc0) | Apache-2.0 | players and ball; downloaded and checked by sha256 |
+| RTMPose-m ONNX (MMPose model zoo, body7, 2023-05-04) | Apache-2.0 | 17 body keypoints for head direction ("checked before receiving"); downloaded from OpenMMLab and checked by sha256 |
+| RapidOCR (rapidocr-onnxruntime 1.4.4, PP-OCR models in ONNX), optional extra `[ocr]` | Apache-2.0 | shirt numbers, digits 1 to 99 only |
 | Montserrat | SIL OFL 1.1 | type on every still |
 | StatsBomb Open Data | StatsBomb's open-data terms: credit with their logo | worked example and validation |
 
@@ -94,6 +96,8 @@ only in the course outlines as a tool learners install themselves.
 * EPTS-grade accuracy: from one broadcast or amateur camera, positions are estimates (a metre or two
   near the camera, more far away), and speeds are not reported from single frames.
 * Players off screen are not placed. A frame shows who the camera shows.
-* Shirt numbers too small or turned away stay blank.
+* Shirt numbers too small or turned away stay blank, and so does "checked before receiving" for
+  players under 80 px tall. On 640 x 360 broadcast clips players in open play are 30 to 55 px tall,
+  so both need 1080p video (a 1080p broadcast or a Pixellot hdMP4) to be read in open play.
 * Video rights stay with their owners: the pipeline reads video Afritech is allowed to use and
   publishes diagrams, never the footage.

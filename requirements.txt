@@ -10,4 +10,5 @@ pillow==13.0.0
 matplotlib==3.11.2
 opencv-python-headless==5.1.0.95
 onnxruntime==1.32.0
+rapidocr-onnxruntime==1.4.4   # shirt numbers (Apache-2.0); optional extra [ocr] of the package
 pytest==9.2.0
