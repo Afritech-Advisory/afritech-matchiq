@@ -33,6 +33,7 @@ from ..keyframe import CONFIDENCE_THRESHOLD, Ball, KeyFrame, Player
 from ..pitch import BOX_DEPTH
 from . import jersey, teams
 from .detect import BALL, PERSON
+from .calibrate import grass_mask
 from .panorama import PanoramaCalibration, line_mask, markings
 from .run import BALL_MIN, PERSON_MIN, FrameResult, Report, _track, collapsed
 
@@ -99,6 +100,11 @@ class BroadcastView:
         inl = inl.ravel().astype(bool)
         return src[inl], dst[inl]
 
+    def _inside(self, xy, margin):
+        with np.errstate(invalid="ignore"):
+            return (np.isfinite(xy).all(1) & (xy[:, 0] >= -margin) & (xy[:, 0] <= self.cal.length + margin)
+                    & (xy[:, 1] >= -margin) & (xy[:, 1] <= self.cal.width + margin))
+
     @staticmethod
     def _local(fit, pts):
         """Broadcast pixels -> panorama pixels by a local affine fit (NaN far from any match)."""
@@ -125,8 +131,11 @@ class BroadcastView:
         gx, gy = np.meshgrid(np.arange(40, w, 40), np.arange(h // 10, h, 20))
         g = np.stack([gx.ravel(), gy.ravel()], 1).astype(float)
         g = g[[cv2.pointPolygonTest(hull, (float(x), float(y)), True) > -20 for x, y in g]]
+        # only grass: houses and fences behind the far touchline are not on the ground
+        grass = cv2.erode(grass_mask(hd_bgr), np.ones((25, 25), np.uint8))
+        g = g[grass[g[:, 1].astype(int), g[:, 0].astype(int)] > 0] if len(g) else g
         xy = self.cal.to_pitch(self._local(fit, g) * 1.0) if len(g) else np.zeros((0, 2))
-        ok = np.isfinite(xy).all(1) if len(xy) else np.zeros(0, bool)
+        ok = self._inside(xy, 1.0) if len(xy) else np.zeros(0, bool)
         if ok.sum() < 8:
             return None, "matches do not reach the pitch"
         H, _ = cv2.findHomography(g[ok], xy[ok], cv2.RANSAC, 1.0)
