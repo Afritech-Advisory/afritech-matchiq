@@ -1,0 +1,112 @@
+"""Fixed panorama camera and its broadcast view: the parts that run without model weights or footage."""
+import os
+import shutil
+import subprocess
+
+import cv2
+import numpy as np
+import pytest
+
+from afritech_matchdata import PITCH_LENGTH as L, PITCH_WIDTH as W
+from afritech_matchdata.pipeline import fixed, panorama
+from afritech_matchdata.pitch import BOX_DEPTH
+
+# a side-on camera 8 m up, 12 m back from the near touchline of a 100 x 64 pitch, in work pixels
+PARAMS = np.array([50.0, -12.0, 8.0, 0.0, 20.0, 0.0, 600.0, 700.0, 960.0, 120.0, 0.0, 100.0, 64.0])
+
+
+def calibration(length=100.0, width=64.0):
+    return panorama.PanoramaCalibration(PARAMS.copy(), 0.9, 2.0, "", {}, np.zeros((2, panorama.N_MONO)),
+                                        (400, 1920), length, width)
+
+
+def test_markings_cover_the_pitch():
+    pts, tan = panorama.markings(100.0, 64.0, 0.5, tangents=True)
+    assert pts[:, 0].min() == pytest.approx(0) and pts[:, 0].max() == pytest.approx(100)
+    assert pts[:, 1].min() == pytest.approx(0, abs=1e-9) and pts[:, 1].max() == pytest.approx(64)
+    assert np.allclose(np.linalg.norm(tan, axis=1), 1.0)
+
+
+def test_pitch_to_image_and_back():
+    cal = calibration()
+    probe = np.array([[11.0, 32.0], [50.0, 10.0], [88.5, 50.0], [5.0, 60.0]])
+    img = cal.to_image(probe)
+    assert np.isfinite(img).all()
+    assert np.abs(cal.to_pitch(img) - probe).max() < 0.15
+
+
+def test_calibration_round_trips_through_a_dict():
+    cal = calibration()
+    back = panorama.PanoramaCalibration.from_dict(cal.as_dict())
+    probe = np.array([[30.0, 20.0], [70.0, 44.0]])
+    assert np.allclose(back.to_image(probe), cal.to_image(probe))
+    assert (back.length, back.width) == (100.0, 64.0)
+
+
+def test_no_markings_no_calibration():
+    c = panorama.calibrate(np.full((400, 1920, 3), (50, 140, 60), np.uint8))
+    assert not c.ok and c.params is None
+
+
+def test_normalise_keeps_penalty_areas_exact():
+    xy = np.array([[0.0, 0.0], [BOX_DEPTH, 32.0], [100.0 - BOX_DEPTH, 32.0], [100.0, 64.0], [50.0, 32.0]])
+    out = fixed.normalise(xy, 100.0, 64.0, attacked_goal_left=False)
+    assert np.allclose(out[:, 0], [0, BOX_DEPTH, L - BOX_DEPTH, L, L / 2])
+    assert np.allclose(out[:, 1], [0, W / 2, W / 2, W, W / 2])
+    flipped = fixed.normalise(xy, 100.0, 64.0, attacked_goal_left=True)
+    assert np.allclose(flipped, np.stack([L - out[:, 0], W - out[:, 1]], 1))
+
+
+def broadcast_view(H_img2pitch, length=100.0, width=64.0):
+    """A broadcast-like frame of the pitch drawn through a known homography: thick near lines, thin far ones."""
+    im = np.zeros((1080, 1920, 3), np.uint8)
+    im[:] = (50, 140, 60)
+    rng = np.random.default_rng(1)
+    im = np.clip(im.astype(int) + rng.integers(-12, 12, im.shape), 0, 255).astype(np.uint8)   # turf texture
+    Hi = np.linalg.inv(H_img2pitch)
+    pts = cv2.perspectiveTransform(panorama.markings(length, width, 0.1).reshape(-1, 1, 2), Hi).reshape(-1, 2)
+    for a, b in zip(pts[:-1], pts[1:]):
+        if np.hypot(*(a - b)) < 30 and (0 <= a).all() and a[0] < 1920 and a[1] < 1080:
+            cv2.line(im, tuple(a.astype(int)), tuple(b.astype(int)), (235, 235, 235), 3 if a[1] < 600 else 9,
+                     cv2.LINE_AA)
+    return im
+
+
+def test_line_snap_recovers_a_known_view():
+    # the right-hand penalty area seen from the side, as a broadcast cut would show it
+    pitch = np.array([[70.0, 0.0], [100.0, 0.0], [100.0, 64.0], [70.0, 64.0]])
+    img = np.array([[150.0, 1000.0], [1850.0, 900.0], [1500.0, 150.0], [500.0, 180.0]])
+    H_true, _ = cv2.findHomography(img, pitch)
+    im = broadcast_view(H_true)
+    view = fixed.BroadcastView(calibration())
+    # a starting guess 10 to 20 px off near the box, as the panorama match gave on real footage
+    shift = np.array([[1, 0, 0.3], [0, 1, -0.25], [0, 0, 1.0]])
+    H, detail = view.snap(shift @ H_true, im)
+    assert H is not None, detail
+    probe = np.array([[88.5, 32.0], [100.0, 32.0], [94.5, 20.0]])
+    u = cv2.perspectiveTransform(probe.reshape(-1, 1, 2), np.linalg.inv(H_true)).reshape(-1, 2)
+    back = cv2.perspectiveTransform(u.reshape(-1, 1, 2), H).reshape(-1, 2)
+    assert np.abs(back - probe).max() < 0.35
+    assert detail["line_error_m"] < 0.2
+
+
+def test_line_snap_refuses_a_frame_with_no_lines():
+    view = fixed.BroadcastView(calibration())
+    H, why = view.snap(np.eye(3), np.full((1080, 1920, 3), (50, 140, 60), np.uint8))
+    assert H is None and "white-line" in why
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not installed")
+def test_audio_offset_finds_a_known_delay(tmp_path):
+    from scipy.io import wavfile
+    rate = 8000
+    rng = np.random.default_rng(0)
+    env = np.repeat(rng.random(400) ** 4, rate // 10)              # 40 s of bursts: whistles, shouts, kicks
+    sound = (rng.standard_normal(len(env)) * env * 8000).astype(np.int16)
+    delay = 3.4                                                    # the second file starts 3.4 s later in the match
+    a, b = tmp_path / "broadcast.wav", tmp_path / "panorama.wav"
+    wavfile.write(a, rate, sound[: 30 * rate])
+    wavfile.write(b, rate, sound[int(delay * rate):])
+    off, strength = fixed.audio_offset(str(a), str(b), piece_s=20)
+    assert off == pytest.approx(-delay, abs=0.02)
+    assert strength > 0.5

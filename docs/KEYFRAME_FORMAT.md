@@ -68,6 +68,24 @@ a player off the pitch, and any player or ball under the confidence threshold.
 If the ball was not detected, every read that needs it stops with "the ball was not detected in this frame"
 instead of guessing.
 
+## Fixed panorama cameras (Pixellot and similar)
+
+Some match cameras film the whole pitch from one fixed head and also stream a 1080p view cut from it.
+`afritech_matchdata.pipeline.panorama` and `pipeline.fixed` use both, with no person clicking anything:
+
+1. **Pitch, once per match.** The panorama background (the median of frames spread over the match) is
+   fitted to the pitch markings. The pitch's own size is fitted too. Under a score of 0.6 nothing is placed.
+2. **Clock.** The two streams are matched by their sound (`fixed.audio_offset`). On the match we tested
+   the same segment number was 144.7 s apart in the two streams, so segment numbers alone are not enough.
+3. **Players.** Everyone is placed from the panorama (players there are 15 to 40 px tall). Feet more than
+   1.5 m off the pitch are left out (benches, crowd).
+4. **1080p view.** Each 1080p frame is mapped onto the pitch: image features matched to the panorama
+   give a starting guess, then the frame is snapped onto its own white lines. Its players are paired with
+   the panorama players within 2 m. If fewer than half pair up (a replay, a close-up) the 1080p frame is
+   not used. The paired 1080p boxes carry shirt numbers and the head-checks (`Pipeline.scan`).
+
+`examples/worked_example_panorama.py` runs the whole chain on two video files.
+
 ## Licences of everything the pipeline uses
 
 | component | licence | use |
@@ -79,7 +97,9 @@ instead of guessing.
 | numpy, pandas | BSD-3-Clause | |
 | pillow | MIT-CMU | stills |
 | matplotlib | PSF | pitch base |
-| opencv-python-headless | Apache-2.0 | lines, homography, video |
+| opencv-python-headless | Apache-2.0 | lines, homography, video, SIFT image features |
+| scipy 1.18.1 | BSD-3-Clause | panorama fit, pairing players across two views, matching the sound of two streams |
+| ffmpeg (command-line tool, run, never linked or shipped) | LGPL-2.1 or GPL, depending on the build | decodes the sound of two streams to find their clock offset |
 | onnxruntime | MIT | detector inference |
 | YOLOX ONNX weights (Megvii, release 0.1.1rc0) | Apache-2.0 | players and ball; downloaded and checked by sha256 |
 | RTMPose-m ONNX (MMPose model zoo, body7, 2023-05-04) | Apache-2.0 | 17 body keypoints for head direction ("checked before receiving"); downloaded from OpenMMLab and checked by sha256 |
