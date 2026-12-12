@@ -84,3 +84,13 @@ def test_events_pass_reception_cutback_and_gap():
     assert "pass" in kinds and "reception" in kinds and "cutback" in kinds
     gap = fr[:2] + [_f(2.0, (96.2, 29.5), [("A", 96, 30, "t2")])]
     assert not any(e.kind == "pass" for e in events.detect(gap))     # never bridged across a gap
+
+
+def test_collapsed_calibration_is_refused():
+    import numpy as np
+    from afritech_matchdata.pipeline.run import collapsed
+    bunched = np.array([[105.0, 25.2 + i * 0.06] for i in range(17)])      # the 47' goalmouth frame, 12 Dec 2026
+    assert collapsed(bunched) and "17 players" in collapsed(bunched)
+    spread = np.array([[90 + i, 20 + 2 * i] for i in range(8)], dtype=float)
+    assert collapsed(spread) is None
+    assert collapsed(bunched[:4]) is None

@@ -59,6 +59,21 @@ class Report:
                 "compute_s_per_frame": round(self.compute_s / max(1, len(self.frames)), 2)}
 
 
+COLLAPSE_MIN_PLAYERS = 6
+COLLAPSE_SPREAD_M = 4.0
+
+
+def collapsed(xy: np.ndarray) -> str | None:
+    """A bad homography can map players spread across the picture onto one spot of the pitch (seen on a
+    tight goalmouth shot, 12 Dec 2026). Six or more players inside a 4 m square is refused, not drawn."""
+    if len(xy) < COLLAPSE_MIN_PLAYERS:
+        return None
+    sx, sy = np.ptp(np.clip(xy[:, 0], 0, L)), np.ptp(np.clip(xy[:, 1], 0, W))
+    if max(sx, sy) < COLLAPSE_SPREAD_M:
+        return f"{len(xy)} players would stand within {max(sx, sy):.1f} m of each other"
+    return None
+
+
 class Pipeline:
     def __init__(self, kits: dict, detector: str = "yolox_m", threads: int | None = None):
         self.det = Detector(detector, threads=threads)
@@ -80,6 +95,9 @@ class Pipeline:
         if persons and len(on) < 0.7 * len(persons):
             return FrameResult(None, f"calibration rejected: {len(persons) - len(on)} of {len(persons)} players would stand off the pitch",
                                len(persons), compute_s=time.time() - t0)
+        why = collapsed(np.array([xy for _, xy in on]).reshape(-1, 2))
+        if why:
+            return FrameResult(None, f"calibration rejected: {why}", len(persons), compute_s=time.time() - t0)
         kit = teams.assign(bgr, [d for d, _ in on], self.kits)
         players, unknown, jr = [], 0, 0
         for (d, xy), (team, _) in zip(on, kit):
