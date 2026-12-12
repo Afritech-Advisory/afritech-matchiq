@@ -242,7 +242,9 @@ function keep(r){
  if(st.checked&&r.checked_before_receiving!=='yes')return false;
  return true;}
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15}):null;
-function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)return null;if(el._u)return el._u;
+function pageClip(id){return window.FTM_CLIP_SOURCE?window.FTM_CLIP_SOURCE(id):null;}
+function hasClip(id){return !!(id&&(document.getElementById('ftm-clip-'+id)||pageClip(id)));}
+function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)return pageClip(id);if(el._u)return el._u;
  var b=atob(el.textContent.trim()),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
  el._u=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));return el._u;}
 function draw(){
@@ -254,7 +256,7 @@ function draw(){
   var facts=(r.facts||[]).map(function(f){return '<span class="ftm-fact">'+f+'</span>';}).join('');
   c.innerHTML='<img alt="" loading="lazy" src="'+r.still+'"><div class="ftm-body"><div class="ftm-meta">'+r.meta+'</div>'+
    '<div class="ftm-title">'+r.title+'</div><p class="ftm-read">'+r.read+'</p><div class="ftm-facts">'+facts+'</div>'+
-   (r.clip&&document.getElementById('ftm-clip-'+r.clip)?'<button class="ftm-play" type="button">'+root.dataset.play+'</button>':'')+
+   (hasClip(r.clip)?'<button class="ftm-play" type="button">'+root.dataset.play+'</button>':'')+
    '<div class="ftm-src">'+r.source_label+'</div></div>';
   var b=c.querySelector('.ftm-play');
   if(b)b.addEventListener('click',function(){var v=c.querySelector('video');if(!v){v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');
@@ -267,7 +269,7 @@ root.querySelectorAll('button.chip').forEach(function(b){b.addEventListener('cli
  root.querySelectorAll('button.chip[data-k="'+k+'"]').forEach(function(o){o.setAttribute('aria-pressed','false');});
  if(k==='cutback'||k==='checked'){st[k]=!on;}else{st[k]=on?null:(k==='min_bypassed'?parseInt(v,10):v);}
  if(!on)b.setAttribute('aria-pressed','true');draw();});});
-draw();})();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',draw);else draw();})();
 </script><!-- ftm:end --></section>
 
 <section id="phases" class="section" role="tabpanel" aria-labelledby="t-phases">

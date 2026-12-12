@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import html
 import json
+import re
 import os
 
 import duckdb
@@ -124,7 +125,9 @@ function keep(r){
  if(st.checked&&r.checked_before_receiving!=='yes')return false;
  return true;}
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15}):null;
-function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)return null;if(el._u)return el._u;
+function pageClip(id){return window.FTM_CLIP_SOURCE?window.FTM_CLIP_SOURCE(id):null;}
+function hasClip(id){return !!(id&&(document.getElementById('ftm-clip-'+id)||pageClip(id)));}
+function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)return pageClip(id);if(el._u)return el._u;
  var b=atob(el.textContent.trim()),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
  el._u=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));return el._u;}
 function draw(){
@@ -136,7 +139,7 @@ function draw(){
   var facts=(r.facts||[]).map(function(f){return '<span class="ftm-fact">'+f+'</span>';}).join('');
   c.innerHTML='<img alt="" loading="lazy" src="'+r.still+'"><div class="ftm-body"><div class="ftm-meta">'+r.meta+'</div>'+
    '<div class="ftm-title">'+r.title+'</div><p class="ftm-read">'+r.read+'</p><div class="ftm-facts">'+facts+'</div>'+
-   (r.clip&&document.getElementById('ftm-clip-'+r.clip)?'<button class="ftm-play" type="button">'+root.dataset.play+'</button>':'')+
+   (hasClip(r.clip)?'<button class="ftm-play" type="button">'+root.dataset.play+'</button>':'')+
    '<div class="ftm-src">'+r.source_label+'</div></div>';
   var b=c.querySelector('.ftm-play');
   if(b)b.addEventListener('click',function(){var v=c.querySelector('video');if(!v){v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');
@@ -149,16 +152,19 @@ root.querySelectorAll('button.chip').forEach(function(b){b.addEventListener('cli
  root.querySelectorAll('button.chip[data-k="'+k+'"]').forEach(function(o){o.setAttribute('aria-pressed','false');});
  if(k==='cutback'||k==='checked'){st[k]=!on;}else{st[k]=on?null:(k==='min_bypassed'?parseInt(v,10):v);}
  if(!on)b.setAttribute('aria-pressed','true');draw();});});
-draw();})();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',draw);else draw();})();
 """
 
 
-def section_html(moments: list[dict], labels: dict | None = None, clips: dict[str, str] | None = None) -> str:
+def section_html(moments: list[dict], labels: dict | None = None, clips: dict[str, str] | None = None,
+                 clip_var: str | None = None) -> str:
     """The section (CSS + markup + data + script), ready to drop into a single-file dashboard.
 
     moments: dicts with COLUMNS plus meta, facts, source_label, clip_start, clip_end; still may be a
     path (embedded as a data URI) or a data URI. clips: {clip id: path to an MP4} embedded as base64.
     labels: visible wording (English by default; the site's i18n build translates it).
+    clip_var: name of a JavaScript object the page already holds ({clip id: video URL or data URI}),
+    so a dashboard that already embeds its goal clips is not given a second copy.
     """
     L = {"title": "Find the moment", "lede": "Pick a chip to find the key moments that match it, then open the frame or play the clip.",
          "phase": "Phase", "player": "Player", "team": "Team", "bypassed": "Opponents bypassed", "cutback": "Cutback available",
@@ -196,6 +202,11 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
     clip_blocks = ""
     for cid, path in (clips or {}).items():
         clip_blocks += f'<script type="text/plain" id="ftm-clip-{esc(cid)}">{base64.b64encode(open(path, "rb").read()).decode()}</script>'
+    if clip_var:
+        if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*", clip_var):
+            raise ValueError(f"clip_var must be a JavaScript name: {clip_var!r}")
+        clip_blocks += ("<script>window.FTM_CLIP_SOURCE=function(id){try{return (typeof %s!=='undefined'&&%s[id])||null;}"
+                        "catch(e){return null;}};</script>" % (clip_var, clip_var))
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!-- ftm:start --><style id="ftm-css">{CSS}</style>'
             f'<section id="ftm" class="ftm" data-one="{esc(L["one"])}" data-many="{esc(L["many"])}" data-play="{esc(L["play"])}">'

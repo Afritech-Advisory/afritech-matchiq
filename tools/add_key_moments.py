@@ -1,7 +1,7 @@
 """Put the "Find the moment" section into a single-file match dashboard (before its Sources).
 
     python tools/add_key_moments.py --moments docs/worked-example/japan-nigeria-auto/moments.json \
-        --page matches/2026-11-07-japan-nigeria-u17w-final/index.html [--inside goals] [--clip goal-39=path.mp4 ...]
+        --page matches/2026-11-07-japan-nigeria-u17w-final/index.html [--inside goals] [--clip goal-39=path.mp4 ... | --clip-var EMBEDDED_GOAL_MEDIA]
     python3 i18n/build.py      # then build the French, Kiswahili and Portuguese copies
 
 Running it again replaces the section (it sits between <!-- ftm:start --> and <!-- ftm:end -->).
@@ -25,6 +25,8 @@ def main(argv=None):
     ap.add_argument("--page", required=True)
     ap.add_argument("--inside", help="id of the tab or section to put it in (default: before Sources)")
     ap.add_argument("--clip", action="append", default=[], help="clip_id=path.mp4 (moment['clip'] names the id)")
+    ap.add_argument("--clip-var", help="name of a JavaScript object in the page that already holds the clips "
+                    "({clip id: data URI}); use it instead of --clip to avoid a second copy")
     a = ap.parse_args(argv)
     base = os.path.dirname(os.path.abspath(a.moments))
     moments = json.load(open(a.moments, encoding="utf-8"))
@@ -34,7 +36,7 @@ def main(argv=None):
             m["still"] = p if os.path.exists(p) else os.path.join(base, "stills", os.path.basename(p))
     clips = dict(c.split("=", 1) for c in a.clip)
     html = open(a.page, encoding="utf-8").read()
-    open(a.page, "w", encoding="utf-8").write(inject(html, section_html(moments, clips=clips), inside=a.inside))
+    open(a.page, "w", encoding="utf-8").write(inject(html, section_html(moments, clips=clips, clip_var=a.clip_var), inside=a.inside))
     print(f"{a.page}: {len(moments)} moments, {len(clips)} clips")
 
 

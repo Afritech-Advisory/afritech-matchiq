@@ -61,3 +61,10 @@ def test_inject_inside_a_tab_and_replace():
     assert one.index("X") < one.index('</section><section id="sources"')
     two = inject(one, "<!-- ftm:start -->Y<!-- ftm:end -->", inside="goals")
     assert "X" not in two and two.count("ftm:start") == 1
+
+
+def test_clip_var_reuses_page_clips_without_a_second_copy():
+    s = section_html([{**M[0], "clip": "39"}], clip_var="EMBEDDED_GOAL_MEDIA")
+    assert "EMBEDDED_GOAL_MEDIA[id]" in s and 'id="ftm-clip-' not in s
+    with pytest.raises(ValueError):
+        section_html(M, clip_var="x;alert(1)")
