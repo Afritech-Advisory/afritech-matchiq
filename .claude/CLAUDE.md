@@ -27,3 +27,14 @@ the master yourself.
 ## Type scale (Andrew, 29 Nov 2026, Gatekeeper 1D)
 - Same as the home site: body text 17px with 1.65 line height on every width; secondary notes and number-tile captions 16px; short labels (eyebrows, badges, source tags) 13px. Body text is never under 16px on a phone.
 - It lives in the "type scale v6" block of the shared bar CSS (sitebar.py), so every page gets it. On phones the three-across number tiles stack, one per row.
+
+## Andrew decides (Andrew, 13 Dec 2026, "I am the boss")
+- Andrew makes the calls on content, tools, order of work and what goes live. Where a choice is open, ask him a Gatekeeper question; don't decide it yourself.
+- A template he shares is there to take its ideas, its thought process and its visualisation. Build on them; don't replace them with your own approach.
+- Nothing goes on LinkedIn while the work behind it isn't ready. New published content waits in a pull request until he has seen it and merged it.
+
+## Professional standard, no shortcuts (Andrew, 13 Dec 2026, applies to every Afritech repo)
+In his words: "we're running a professional outfit here and not a unit in the hood so the standards that have been set and systems that we have developed cannot be ignored, sidestepped or can hallucinations etc be allowed out ... if Claude can't make it then ask Gemini or ChatGPT to do it and send it rather than doing a 3/10 pdf carousel for my LinkedIn pages."
+- **Standards and systems are followed, never sidestepped:** every rule, skill, template and check already set applies in full. If one can't be met, stop and say so; don't ship around it.
+- **No hallucinations go out:** every fact, number, name and claim comes from a checked source. Anything unconfirmed stays out.
+- **Below standard never ships:** if Claude can't make a deliverable to the set standard (for example a LinkedIn PDF carousel to Andrew's template), the work goes to Gemini or ChatGPT and their result is sent instead of a weak one.
