@@ -23,6 +23,7 @@ from PIL import Image  # noqa: E402
 from afritech_matchdata import PITCH_LENGTH as L, PITCH_WIDTH as W  # noqa: E402
 from afritech_matchdata import statsbomb360 as sb  # noqa: E402
 from afritech_matchdata.dashboard import section_html  # noqa: E402
+from ask_360 import build as question_reads  # noqa: E402  (same folder: the v1.2 reads for every action)
 from afritech_matchdata.geometry import defenders_bypassed, players_bypassed  # noqa: E402
 from afritech_matchdata.keyframe import dump  # noqa: E402
 from afritech_matchdata.telestration import Focus, Movement, Space, Still, Structure, Time, render_still  # noqa: E402
@@ -58,6 +59,7 @@ def main(cache, out):
     moments, keyframes, validation = [], [], []
     score = {"Croatia": 0, "Spain": 0}
     goals = []
+    event_of = {}
     for ev in data["events"]:
         t = ev["type"]["name"]
         if t == "Own Goal For":       # StatsBomb puts "For" on the team that benefits
@@ -91,6 +93,7 @@ def main(cache, out):
                              (f"{dist:.0f} m", "distance from the centre of the goal")])
         n += 1
         mid = f"goal-{n}"
+        event_of[mid] = ev["id"]
         for fmt in ("carousel", "navy"):
             render_still(still, fmt).save(os.path.join(out, "stills", f"{mid}-{fmt}.jpg"), quality=88)
         web = os.path.join(out, "stills", f"{mid}-web.jpg")
@@ -151,6 +154,7 @@ def main(cache, out):
         except Exception:
             still.cues = [cues[1], cues[2]]      # too few defenders visible for a line: arrow only
         mid = f"reception-{i}"
+        event_of[mid] = ev["id"]
         for fmt in ("carousel", "navy"):
             render_still(still, fmt).save(os.path.join(out, "stills", f"{mid}-{fmt}.jpg"), quality=88)
         web = os.path.join(out, "stills", f"{mid}-web.jpg")
@@ -165,11 +169,17 @@ def main(cache, out):
                             checked_before_receiving="not visible", source="360", still=web, clip=None,
                             meta=f"{minute} · {team}", facts=[f"{nb} bypassed", f"{db} of 5 defenders"],
                             source_label="Positions measured: StatsBomb Open Data 360 freeze frame"))
+    # v1.2: the reads "Ask your match" filters on, from the same event and freeze frame
+    reads = {m["id"]: m for m in question_reads(data, MATCH)[0]}
+    for m in moments:
+        r = reads[event_of[m["id"]]]
+        m.update({k: r[k] for k in ("minute", "action", "jersey", "defenders_bypassed", "lines_broken",
+                                    "midfield_line_broken", "control_state", "directness", "zone", "goal_start")})
     dump(keyframes, os.path.join(out, "keyframes.jsonl"))
     json.dump(validation, open(os.path.join(out, "players_bypassed_all_passes.json"), "w"), indent=0)
     json.dump([{k: v for k, v in m.items() if k != "still"} for m in moments], open(os.path.join(out, "moments.json"), "w"),
               indent=1, ensure_ascii=False)
-    page = PAGE.replace("{{SECTION}}", section_html(moments))
+    page = PAGE.replace("{{SECTION}}", section_html(moments, us="Spain"))
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(page)
     print(json.dumps({"goals_drawn": sum(1 for m in moments if m["phase"] == "Finish"),
                       "receptions_drawn": sum(1 for m in moments if m["id"].startswith("reception")),

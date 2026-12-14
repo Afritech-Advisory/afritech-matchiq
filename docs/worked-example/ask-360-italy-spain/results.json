@@ -1,0 +1,309 @@
+{
+ "match_id": 3795220,
+ "teams": [
+  "Italy",
+  "Spain"
+ ],
+ "credit": "Data: StatsBomb Open Data",
+ "moments": 3837,
+ "validation": {
+  "actions_checked": 2255,
+  "agree_opponents_bypassed": 2255,
+  "agree_back_five": 2255,
+  "agree_back_four": 2255,
+  "agree_back_three": 2255,
+  "share": 1.0,
+  "passes": 1199,
+  "carries": 1056,
+  "disagreements": []
+ },
+ "phase_summary": {
+  "Italy": {
+   "control_state": {
+    "seen_in": 1158,
+    "shares": {
+     "in control": 0.664,
+     "under pressure": 0.336
+    },
+    "label": "seen in 1158 moments"
+   },
+   "directness": {
+    "seen_in": 840,
+    "shares": {
+     "direct": 0.788,
+     "patient": 0.212
+    },
+    "label": "seen in 840 moments"
+   }
+  },
+  "Spain": {
+   "control_state": {
+    "seen_in": 2679,
+    "shares": {
+     "in control": 0.9,
+     "under pressure": 0.1
+    },
+    "label": "seen in 2679 moments"
+   },
+   "directness": {
+    "seen_in": 2348,
+    "shares": {
+     "direct": 0.376,
+     "patient": 0.624
+    },
+    "label": "seen in 2348 moments"
+   }
+  }
+ },
+ "possession_pace": {
+  "possessions": 167,
+  "percentiles_m_s": {
+   "10": 0.95,
+   "25": 1.75,
+   "50": 3.34,
+   "75": 5.31,
+   "90": 9.67
+  },
+  "direct_at": {
+   "1.5": 131,
+   "2.5": 110,
+   "3.0": 97
+  }
+ },
+ "answers": {
+  "Italy": [
+   {
+    "id": "bypass-3",
+    "question": "Which passes took out 3 or more of their players?",
+    "read": "Passes by Italy that took out 3 or more opponents.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND opponents_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 137,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:18 0' Emerson: pass",
+     "0:19 0' Ciro Immobile: pass",
+     "1:33 1' Giovanni Di Lorenzo: pass"
+    ]
+   },
+   {
+    "id": "midfield-line",
+    "question": "Where did we break their midfield line?",
+    "read": "Moments by Italy that broke the opponents' midfield line.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND midfield_line_broken ORDER BY period, minute, game_clock",
+    "moments": 135,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:18 0' Emerson: pass",
+     "1:33 1' Giovanni Di Lorenzo: pass",
+     "2:49 2' Leonardo Bonucci: pass"
+    ]
+   },
+   {
+    "id": "back-five",
+    "question": "When did their back five get bypassed?",
+    "read": "Moments by Italy that took out 3 or more of the opponents' back five (their five deepest outfield players).",
+    "sql": "SELECT * FROM moments WHERE team = ? AND defenders_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 136,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:18 0' Emerson: pass",
+     "0:19 0' Ciro Immobile: pass",
+     "1:33 1' Giovanni Di Lorenzo: pass"
+    ]
+   },
+   {
+    "id": "build-up-pace",
+    "question": "Which of our build-ups were patient, and which were direct?",
+    "read": "Moments by Italy, in the build-up phase, split into patient and direct.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND lower(phase) = ? AND directness IS NOT NULL ORDER BY directness, period, minute, game_clock",
+    "moments": 330,
+    "groups": {
+     "direct": 269,
+     "patient": 61
+    },
+    "not_in_this_data": [],
+    "first": [
+     "0:18 0' Emerson: pass",
+     "2:34 2' Leonardo Bonucci: pass",
+     "2:36 2' Gianluigi Donnarumma: reception"
+    ]
+   },
+   {
+    "id": "won-under-pressure",
+    "question": "When were we under pressure when we won the ball?",
+    "read": "Balls won by Italy with the player under pressure.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND lower(control_state) = ? ORDER BY period, minute, game_clock",
+    "moments": 28,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "1:24 1' Giorgio Chiellini: ball won",
+     "6:05 6' Leonardo Bonucci: ball won",
+     "9:16 9' Nicolò Barella: ball won"
+    ]
+   },
+   {
+    "id": "cutbacks",
+    "question": "Which cutbacks were available, and which did we take?",
+    "read": "Moments by Italy, where a cutback was available or taken, split by whether it was taken.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND cutback IN (?,?) ORDER BY cutback, period, minute, game_clock",
+    "moments": 2,
+    "groups": {
+     "available": 1,
+     "taken": 1
+    },
+    "not_in_this_data": [],
+    "first": [
+     "33:39 33' Lorenzo Insigne: carry",
+     "77:40 77' Matteo Pessina: pass"
+    ]
+   },
+   {
+    "id": "shoulder-check",
+    "question": "Did our receivers check their shoulder before the ball came?",
+    "read": "Receptions by Italy, where the receiver's head check before the ball could be read, split into checked and not checked.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND checked_before_receiving IN (?,?) ORDER BY checked_before_receiving, period, minute, game_clock",
+    "moments": 0,
+    "groups": null,
+    "not_in_this_data": [
+     "checked before receiving"
+    ],
+    "first": []
+   },
+   {
+    "id": "goal-starts",
+    "question": "How did each goal start?",
+    "read": "Moments that started a move ending in a goal.",
+    "sql": "SELECT * FROM moments WHERE goal_start ORDER BY period, minute, game_clock",
+    "moments": 2,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "59:05 59' Gianluigi Donnarumma: carry",
+     "79:19 79' Unai Simón: pass"
+    ]
+   }
+  ],
+  "Spain": [
+   {
+    "id": "bypass-3",
+    "question": "Which passes took out 3 or more of their players?",
+    "read": "Passes by Spain that took out 3 or more opponents.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND opponents_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 222,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:33 0' Aymeric Laporte: pass",
+     "0:55 0' Jordi Alba: pass",
+     "1:06 1' Aymeric Laporte: pass"
+    ]
+   },
+   {
+    "id": "midfield-line",
+    "question": "Where did we break their midfield line?",
+    "read": "Moments by Spain that broke the opponents' midfield line.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND midfield_line_broken ORDER BY period, minute, game_clock",
+    "moments": 281,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:33 0' Aymeric Laporte: pass",
+     "0:55 0' Jordi Alba: pass",
+     "1:06 1' Aymeric Laporte: pass"
+    ]
+   },
+   {
+    "id": "back-five",
+    "question": "When did their back five get bypassed?",
+    "read": "Moments by Spain that took out 3 or more of the opponents' back five (their five deepest outfield players).",
+    "sql": "SELECT * FROM moments WHERE team = ? AND defenders_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 214,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:33 0' Aymeric Laporte: pass",
+     "1:06 1' Aymeric Laporte: pass",
+     "1:20 1' César Azpilicueta: carry"
+    ]
+   },
+   {
+    "id": "build-up-pace",
+    "question": "Which of our build-ups were patient, and which were direct?",
+    "read": "Moments by Spain, in the build-up phase, split into patient and direct.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND lower(phase) = ? AND directness IS NOT NULL ORDER BY directness, period, minute, game_clock",
+    "moments": 473,
+    "groups": {
+     "direct": 246,
+     "patient": 227
+    },
+    "not_in_this_data": [],
+    "first": [
+     "0:02 0' Aymeric Laporte: carry",
+     "0:02 0' Aymeric Laporte: reception",
+     "0:03 0' Aymeric Laporte: pass"
+    ]
+   },
+   {
+    "id": "won-under-pressure",
+    "question": "When were we under pressure when we won the ball?",
+    "read": "Balls won by Spain with the player under pressure.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND lower(control_state) = ? ORDER BY period, minute, game_clock",
+    "moments": 19,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "6:50 6' Sergio Busquets: ball won",
+     "20:15 20' Sergio Busquets: ball won",
+     "23:07 23' Sergio Busquets: ball won"
+    ]
+   },
+   {
+    "id": "cutbacks",
+    "question": "Which cutbacks were available, and which did we take?",
+    "read": "Moments by Spain, where a cutback was available or taken, split by whether it was taken.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND cutback IN (?,?) ORDER BY cutback, period, minute, game_clock",
+    "moments": 3,
+    "groups": {
+     "available": 2,
+     "taken": 1
+    },
+    "not_in_this_data": [],
+    "first": [
+     "104:48 104' Marcos Llorente: pass",
+     "104:49 104' Gerard Moreno: carry",
+     "83:39 83' Álvaro Morata: pass"
+    ]
+   },
+   {
+    "id": "shoulder-check",
+    "question": "Did our receivers check their shoulder before the ball came?",
+    "read": "Receptions by Spain, where the receiver's head check before the ball could be read, split into checked and not checked.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND checked_before_receiving IN (?,?) ORDER BY checked_before_receiving, period, minute, game_clock",
+    "moments": 0,
+    "groups": null,
+    "not_in_this_data": [
+     "checked before receiving"
+    ],
+    "first": []
+   },
+   {
+    "id": "goal-starts",
+    "question": "How did each goal start?",
+    "read": "Moments that started a move ending in a goal.",
+    "sql": "SELECT * FROM moments WHERE goal_start ORDER BY period, minute, game_clock",
+    "moments": 2,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "59:05 59' Gianluigi Donnarumma: carry",
+     "79:19 79' Unai Simón: pass"
+    ]
+   }
+  ]
+ },
+ "compute_s": 8.5
+}

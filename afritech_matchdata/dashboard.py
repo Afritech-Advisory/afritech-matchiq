@@ -8,6 +8,12 @@ existing offline rule). No free-text AI box in v1.
 
 Chips: phase, player, team, opponents bypassed >= N, cutback available, checked before receiving.
 A chip whose read exists for no moment is hidden, never shown with zeros.
+
+Saved questions (v1.2, "Ask your match"): buttons above the chips, one per saved coach question
+(saved_questions.yaml) whose reads exist in this match. Pressing one applies its filter, shows the
+"How we read your question" line above the results and, where the question splits its answer (patient
+or direct, cutback taken or not), groups the cards. The page script mirrors ask.to_sql
+(ask.spec_filter_reference is its Python twin, tested against DuckDB). No free-text box in the file.
 """
 from __future__ import annotations
 
@@ -21,18 +27,32 @@ import duckdb
 
 SQL = open(os.path.join(os.path.dirname(__file__), "queries", "moments.sql"), encoding="utf-8").read()
 COLUMNS = ("id", "match_id", "period", "game_clock", "phase", "team", "player", "title", "read",
-           "opponents_bypassed", "cutback", "checked_before_receiving", "source", "still", "clip")
+           "opponents_bypassed", "cutback", "checked_before_receiving", "source", "still", "clip",
+           # v1.2, all optional: what "Ask your match" filters on
+           "minute", "action", "jersey", "defenders_bypassed", "lines_broken", "midfield_line_broken",
+           "control_state", "directness", "zone", "goal_start",
+           # their three and four deepest outfield players, for a back three or back four
+           "back_four_bypassed", "back_three_bypassed")
+TYPES = {"period": "INTEGER", "opponents_bypassed": "INTEGER", "minute": "INTEGER", "jersey": "INTEGER",
+         "defenders_bypassed": "INTEGER", "lines_broken": "INTEGER", "midfield_line_broken": "BOOLEAN",
+         "goal_start": "BOOLEAN", "back_four_bypassed": "INTEGER", "back_three_bypassed": "INTEGER"}
 BYPASS_STEPS = (1, 3, 5, 8)
+
+
+def _minute(m):
+    if m.get("minute") is not None:
+        return int(m["minute"])
+    try:
+        return int(str(m.get("game_clock")).split(":")[0])
+    except (TypeError, ValueError):
+        return None
 
 
 def moments_table(moments: list[dict]) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(":memory:")
-    con.execute("""CREATE TABLE moments (id VARCHAR, match_id VARCHAR, period INTEGER, game_clock VARCHAR,
-                   phase VARCHAR, team VARCHAR, player VARCHAR, title VARCHAR, read VARCHAR,
-                   opponents_bypassed INTEGER, cutback VARCHAR, checked_before_receiving VARCHAR,
-                   source VARCHAR, still VARCHAR, clip VARCHAR)""")
+    con.execute("CREATE TABLE moments (" + ", ".join(f"{c} {TYPES.get(c, 'VARCHAR')}" for c in COLUMNS) + ")")
     con.executemany("INSERT INTO moments VALUES (" + ",".join("?" * len(COLUMNS)) + ")",
-                    [[m.get(c) for c in COLUMNS] for m in moments])
+                    [[_minute(m) if c == "minute" else m.get(c) for c in COLUMNS] for m in moments])
     return con
 
 
@@ -106,6 +126,12 @@ CSS = """
 .ftm .ftm-src{font-size:13px;color:#4A5A7A;margin-top:6px}
 .ftm .ftm-play{font:800 15px/1 Montserrat,Arial,sans-serif;background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;margin-top:6px}
 .ftm video{width:100%;border-radius:10px;margin-top:8px;background:#000}
+.ftm .ftm-ask{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.ftm button.ask{font:700 15px/1.3 Montserrat,Arial,sans-serif;text-align:left;border:2px solid var(--n);background:#fff;color:var(--n);border-radius:12px;padding:10px 14px;cursor:pointer;min-height:44px;max-width:100%}
+.ftm button.ask[aria-pressed=true]{background:var(--n);color:#fff}
+.ftm .ftm-howread{background:var(--bb);border-left:4px solid var(--b);border-radius:8px;padding:10px 12px;font-size:16px;line-height:1.5;margin:10px 0}
+.ftm .ftm-howread b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--bl)}
+.ftm .ftm-group{grid-column:1/-1;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--bl);margin:6px 0 -4px}
 @media (max-width:600px){.ftm{padding:14px}.ftm .ftm-lab{min-width:100%}.ftm .ftm-list{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ftm .ftm-card{transition:none;opacity:1;transform:none}}
 """
@@ -114,8 +140,32 @@ JS = r"""
 (function(){
 var M=window.FTM_MOMENTS||[],C=window.FTM_CHIPS||{},root=document.getElementById('ftm');
 if(!root)return;
-var st={phase:null,player:null,team:null,min_bypassed:null,cutback:false,checked:false};
-var list=root.querySelector('.ftm-list'),count=root.querySelector('.ftm-count');
+var st={phase:null,player:null,team:null,min_bypassed:null,cutback:false,checked:false,spec:null};
+var list=root.querySelector('.ftm-list'),count=root.querySelector('.ftm-count'),how=root.querySelector('.ftm-howread');
+var US=root.dataset.us||null;
+function low(v){return typeof v==='string'?v.toLowerCase():v;}
+function keepSpec(r,s){
+ if(!s)return true;
+ if(s.actions&&s.actions.indexOf(r.action)<0)return false;
+ if(s.team==='us'&&r.team!==US)return false;
+ if(s.team==='them'&&(r.team===null||r.team===undefined||r.team===US))return false;
+ if(s.team&&s.team!=='us'&&s.team!=='them'&&r.team!==s.team)return false;
+ if(s.player&&r.player!==s.player)return false;
+ if(s.jersey!=null&&r.jersey!==s.jersey)return false;
+ if(s.periods&&s.periods.indexOf(r.period)<0)return false;
+ if(s.minute_from!=null&&!(r.minute!=null&&r.minute>=s.minute_from))return false;
+ if(s.minute_to!=null&&!(r.minute!=null&&r.minute<=s.minute_to))return false;
+ var ks=['phase','zone','control_state','directness'];
+ for(var i=0;i<ks.length;i++){if(s[ks[i]]&&low(r[ks[i]])!==s[ks[i]].toLowerCase())return false;}
+ if((s.group_by==='directness'||s.group_by==='control_state')&&r[s.group_by]==null)return false;
+ if(s.min_bypassed!=null&&!(r.opponents_bypassed!=null&&r.opponents_bypassed>=s.min_bypassed))return false;
+ var bc={3:'back_three_bypassed',4:'back_four_bypassed'}[s.back_line]||'defenders_bypassed';
+ if(s.min_defenders_bypassed!=null&&!(r[bc]!=null&&r[bc]>=s.min_defenders_bypassed))return false;
+ if(s.midfield_line_broken&&!r.midfield_line_broken)return false;
+ if(s.cutback&&s.cutback.indexOf(r.cutback)<0)return false;
+ if(s.checked&&s.checked.indexOf(r.checked_before_receiving)<0)return false;
+ if(s.goal_start&&!r.goal_start)return false;
+ return true;}
 function keep(r){
  if(st.phase!==null&&r.phase!==st.phase)return false;
  if(st.player!==null&&r.player!==st.player)return false;
@@ -123,7 +173,7 @@ function keep(r){
  if(st.min_bypassed!==null&&!(r.opponents_bypassed!==null&&r.opponents_bypassed>=st.min_bypassed))return false;
  if(st.cutback&&r.cutback!=='available'&&r.cutback!=='taken')return false;
  if(st.checked&&r.checked_before_receiving!=='yes')return false;
- return true;}
+ return keepSpec(r,st.spec);}
 var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15}):null;
 function pageClip(id){return window.FTM_CLIP_SOURCE?window.FTM_CLIP_SOURCE(id):null;}
 function hasClip(id){return !!(id&&(document.getElementById('ftm-clip-'+id)||pageClip(id)));}
@@ -131,12 +181,16 @@ function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)retur
  var b=atob(el.textContent.trim()),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
  el._u=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));return el._u;}
 function draw(){
- var rows=M.filter(keep);
+ var rows=M.filter(keep),g=st.spec&&st.spec.group_by,last;
+ if(g)rows=rows.slice().sort(function(a,b){return String(a[g]).localeCompare(String(b[g]));});
  count.textContent=rows.length+' '+(rows.length===1?root.dataset.one:root.dataset.many);
  list.innerHTML='';
  rows.forEach(function(r){
+  if(g&&r[g]!==last){last=r[g];var h=document.createElement('div');h.className='ftm-group';h.textContent=r[g];list.appendChild(h);}
   var c=document.createElement('article');c.className='ftm-card';
-  var facts=(r.facts||[]).map(function(f){return '<span class="ftm-fact">'+f+'</span>';}).join('');
+  var fs=(r.facts||[]).slice();
+  if(r.opponents_bypassed!==null&&r.opponents_bypassed!==undefined){fs=fs.filter(function(f){return !/^\d+ bypassed$/.test(f);});fs.unshift(root.dataset.bypassed+': '+r.opponents_bypassed);}
+  var facts=fs.map(function(f){return '<span class="ftm-fact">'+f+'</span>';}).join('');
   c.innerHTML='<img alt="" loading="lazy" src="'+r.still+'"><div class="ftm-body"><div class="ftm-meta">'+r.meta+'</div>'+
    '<div class="ftm-title">'+r.title+'</div><p class="ftm-read">'+r.read+'</p><div class="ftm-facts">'+facts+'</div>'+
    (hasClip(r.clip)?'<button class="ftm-play" type="button">'+root.dataset.play+'</button>':'')+
@@ -147,8 +201,20 @@ function draw(){
    if(r.clip_end)v.addEventListener('timeupdate',function(){if(v.currentTime>=r.clip_end)v.pause();});b.after(v);}v.play();});
   list.appendChild(c);if(io&&!matchMedia('(prefers-reduced-motion: reduce)').matches)io.observe(c);else c.classList.add('in');
  });}
+function clearAsk(){st.spec=null;if(how)how.hidden=true;root.querySelectorAll('button.ask').forEach(function(o){o.setAttribute('aria-pressed','false');});}
+root.querySelectorAll('button.ask').forEach(function(b){b.addEventListener('click',function(){
+ var on=b.getAttribute('aria-pressed')==='true';
+ st.phase=st.player=st.team=st.min_bypassed=null;st.cutback=st.checked=false;
+ root.querySelectorAll('button.chip').forEach(function(o){o.setAttribute('aria-pressed','false');});
+ clearAsk();
+ if(!on){var q=(window.FTM_SAVED||{})[b.dataset.q];st.spec=q.spec;b.setAttribute('aria-pressed','true');
+  if(how){how.querySelector('span').textContent=q.read;how.hidden=false;}
+  // chips that say the same thing light up too
+  if(q.spec.phase){var c=root.querySelector('button.chip[data-k="phase"][data-v="'+q.spec.phase+'"]');if(c)c.setAttribute('aria-pressed','true');}}
+ draw();});});
 root.querySelectorAll('button.chip').forEach(function(b){b.addEventListener('click',function(){
  var k=b.dataset.k,v=b.dataset.v,on=b.getAttribute('aria-pressed')==='true';
+ clearAsk();
  root.querySelectorAll('button.chip[data-k="'+k+'"]').forEach(function(o){o.setAttribute('aria-pressed','false');});
  if(k==='cutback'||k==='checked'){st[k]=!on;}else{st[k]=on?null:(k==='min_bypassed'?parseInt(v,10):v);}
  if(!on)b.setAttribute('aria-pressed','true');draw();});});
@@ -157,7 +223,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 
 def section_html(moments: list[dict], labels: dict | None = None, clips: dict[str, str] | None = None,
-                 clip_var: str | None = None) -> str:
+                 clip_var: str | None = None, saved: list[dict] | None = None, us: str | None = None) -> str:
     """The section (CSS + markup + data + script), ready to drop into a single-file dashboard.
 
     moments: dicts with COLUMNS plus meta, facts, source_label, clip_start, clip_end; still may be a
@@ -165,11 +231,15 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
     labels: visible wording (English by default; the site's i18n build translates it).
     clip_var: name of a JavaScript object the page already holds ({clip id: video URL or data URI}),
     so a dashboard that already embeds its goal clips is not given a second copy.
+    saved: saved questions ({id, question, spec}); None means the package's saved_questions.yaml, [] none.
+    us: the team the dashboard is for ("we" and "our" in the saved questions). Without it, questions that
+    say "we" are left out. A question is shown only when this match carries the reads it needs.
     """
     L = {"title": "Find the moment", "lede": "Pick a chip to find the key moments that match it, then open the frame or play the clip.",
          "phase": "Phase", "player": "Player", "team": "Team", "bypassed": "Opponents bypassed", "cutback": "Cutback available",
          "checked": "Checked before receiving", "one": "moment", "many": "moments", "play": "Play the clip",
-         "at_least": "at least", "yes": "Yes"}
+         "at_least": "at least", "yes": "Yes", "ask": "Ask your match", "howread": "How we read your question",
+         "ask_lede": "Or press a question a coach would ask: the answer shows how we read it, then the moments."}
     L.update(labels or {})
     con = moments_table(moments)
     rows = query(con)
@@ -182,7 +252,10 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
         if still and not str(still).startswith("data:"):
             still = data_uri(still)
         data.append({**{k: r[k] for k in ("id", "phase", "team", "player", "opponents_bypassed", "cutback",
-                                          "checked_before_receiving", "clip")},
+                                          "checked_before_receiving", "clip", "period", "minute", "action", "jersey",
+                                          "defenders_bypassed", "lines_broken", "midfield_line_broken",
+                                          "control_state", "directness", "zone", "goal_start",
+                                          "back_four_bypassed", "back_three_bypassed")},
                      "title": m["title"], "read": m["read"], "meta": m.get("meta", ""), "facts": m.get("facts", []),
                      "source_label": m.get("source_label", ""), "still": still,
                      "clip_start": m.get("clip_start"), "clip_end": m.get("clip_end")})
@@ -199,6 +272,21 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
                   row("min_bypassed", L["bypassed"], chips["bypassed"], lambda n: f"{n}+") +
                   (row("cutback", L["cutback"], [L["yes"]]) if chips["cutback"] else "") +
                   (row("checked", L["checked"], [L["yes"]]) if chips["checked"] else ""))
+    from . import ask as _ask
+    saved = _ask.saved_questions() if saved is None else saved
+    shown = {}
+    for q in saved:
+        if q["spec"].get("team") in ("us", "them") and not us:
+            continue
+        if _ask.missing_reads(con, q["spec"]) or not _ask.run(con, q["spec"], us):
+            continue
+        shown[q["id"]] = {"spec": q["spec"], "read": _ask.read_line(q["spec"], us=us), "question": q["question"]}
+    ask_html = ""
+    if shown:
+        bs = "".join(f'<button class="ask" type="button" data-q="{esc(k)}" aria-pressed="false">{esc(v["question"])}</button>'
+                     for k, v in shown.items())
+        ask_html = (f'<div class="ftm-lab">{esc(L["ask"])}</div><p class="ftm-lede">{esc(L["ask_lede"])}</p>'
+                    f'<div class="ftm-ask">{bs}</div>')
     clip_blocks = ""
     for cid, path in (clips or {}).items():
         clip_blocks += f'<script type="text/plain" id="ftm-clip-{esc(cid)}">{base64.b64encode(open(path, "rb").read()).decode()}</script>'
@@ -209,10 +297,13 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
                         "catch(e){return null;}};</script>" % (clip_var, clip_var))
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!-- ftm:start --><style id="ftm-css">{CSS}</style>'
-            f'<section id="ftm" class="ftm" data-one="{esc(L["one"])}" data-many="{esc(L["many"])}" data-play="{esc(L["play"])}">'
-            f'<h2>{esc(L["title"])}</h2><p class="ftm-lede">{esc(L["lede"])}</p>{chips_html}'
+            f'<section id="ftm" class="ftm" data-one="{esc(L["one"])}" data-many="{esc(L["many"])}" data-play="{esc(L["play"])}"'
+            f' data-bypassed="{esc(L["bypassed"])}" data-us="{esc(us or "")}">'
+            f'<h2>{esc(L["title"])}</h2><p class="ftm-lede">{esc(L["lede"])}</p>{ask_html}{chips_html}'
+            f'<p class="ftm-howread" hidden><b>{esc(L["howread"])}</b><span></span></p>'
             f'<div class="ftm-count" aria-live="polite"></div><div class="ftm-list"></div></section>'
-            f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False)};</script>'
+            f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False)};'
+            f'window.FTM_SAVED={json.dumps(shown, ensure_ascii=False).replace("</", "<\\/")};</script>'
             f'<script>{JS}</script><!-- ftm:end -->')
 
 

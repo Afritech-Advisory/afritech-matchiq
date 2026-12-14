@@ -203,3 +203,29 @@ def cutback_available(frame: KeyFrame, team: str | None = None, max_pass: float 
         if blockers <= 1:
             return True
     return False
+
+
+def lines_broken(start_frame: KeyFrame, end_ball, team: str | None = None) -> list[str] | None:
+    """Which of the opponents' three lines (back, midfield, front) an action took the ball past.
+
+    The defending team's visible outfield players are split into three lines (line_heights); a line is
+    broken when the ball starts short of its mean depth and ends beyond it. Opponents are held where they
+    stood at the start (one freeze frame), as players_bypassed does with end_ball. Returns the names of the
+    broken lines, or None when fewer than 3 outfield opponents are visible (no lines to read)."""
+    team = team or start_frame.team_in_possession
+    if team is None:
+        raise GeometryError("say which team is on the ball")
+    f = start_frame.normalised()
+    sx, _ = _ball_xy(f.ball)
+    ex, _ = _ball_xy(end_ball)
+    if start_frame.attacking_direction == "left":
+        ex = L - ex
+    opp = sorted({p.team for p in f.players if p.team != team and p.team != "referee"})
+    if not opp:
+        return None
+    try:
+        lines = line_heights(f, opp[0], 3)
+    except GeometryError:
+        return None
+    names = ("back", "midfield", "front")
+    return [n for n, ln in zip(names, lines) if sx < ln.x <= ex]

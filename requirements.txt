@@ -11,5 +11,6 @@ matplotlib==3.11.2
 opencv-python-headless==5.1.0.95
 onnxruntime==1.32.0
 scipy==1.18.1             # panorama fit, player linking, sound match (BSD-3-Clause)
+pyyaml==6.0.3             # saved questions and question vocabulary for Ask your match (MIT)
 rapidocr-onnxruntime==1.4.4   # shirt numbers (Apache-2.0); optional extra [ocr] of the package
 pytest==9.2.0

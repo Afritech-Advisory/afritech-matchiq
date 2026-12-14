@@ -109,7 +109,8 @@ time per frame on 4 CPU cores with no graphics card: 44 minutes for 58 s of vide
 | kloppy 3.19.1 | BSD-3-Clause | readers |
 | mplsoccer | MIT | pitch drawing, grid conversion |
 | databallpy | MIT | tracking and event sync, only when both exist |
-| duckdb | MIT | "Find the moment" queries |
+| duckdb | MIT | "Find the moment" and "Ask your match" queries |
+| PyYAML 6.0.3 | MIT | the "Ask your match" vocabulary and saved questions |
 | numpy, pandas | BSD-3-Clause | |
 | pillow | MIT-CMU | stills |
 | matplotlib | PSF | pitch base |

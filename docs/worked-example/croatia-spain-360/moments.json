@@ -19,7 +19,17 @@
    "6 goal-side",
    "11 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 37,
+  "action": "goal",
+  "jersey": 22,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "under pressure",
+  "directness": "direct",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "goal-2",
@@ -41,7 +51,17 @@
    "3 goal-side",
    "5 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 56,
+  "action": "goal",
+  "jersey": 2,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "under pressure",
+  "directness": "direct",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "goal-3",
@@ -63,7 +83,17 @@
    "1 goal-side",
    "13 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 76,
+  "action": "goal",
+  "jersey": 11,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "goal-4",
@@ -85,7 +115,17 @@
    "1 goal-side",
    "1 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 84,
+  "action": "goal",
+  "jersey": 18,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "in control",
+  "directness": null,
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "goal-5",
@@ -107,7 +147,17 @@
    "1 goal-side",
    "6 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 91,
+  "action": "goal",
+  "jersey": 15,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "goal-6",
@@ -129,7 +179,17 @@
    "3 goal-side",
    "12 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 99,
+  "action": "goal",
+  "jersey": 7,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "in control",
+  "directness": "patient",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "goal-7",
@@ -151,7 +211,17 @@
    "3 goal-side",
    "9 m"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 102,
+  "action": "goal",
+  "jersey": 21,
+  "defenders_bypassed": null,
+  "lines_broken": null,
+  "midfield_line_broken": null,
+  "control_state": "under pressure",
+  "directness": "direct",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "reception-1",
@@ -173,7 +243,17 @@
    "10 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 3,
+  "action": "pass",
+  "jersey": 24,
+  "defenders_bypassed": 5,
+  "lines_broken": 3,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "patient",
+  "zone": "final third",
+  "goal_start": false
  },
  {
   "id": "reception-2",
@@ -195,7 +275,17 @@
    "9 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 3,
+  "action": "pass",
+  "jersey": 8,
+  "defenders_bypassed": 5,
+  "lines_broken": 2,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "patient",
+  "zone": "final third",
+  "goal_start": false
  },
  {
   "id": "reception-3",
@@ -217,7 +307,17 @@
    "10 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 5,
+  "action": "pass",
+  "jersey": 22,
+  "defenders_bypassed": 5,
+  "lines_broken": 3,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "box",
+  "goal_start": false
  },
  {
   "id": "reception-4",
@@ -239,7 +339,17 @@
    "10 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 10,
+  "action": "pass",
+  "jersey": 10,
+  "defenders_bypassed": 5,
+  "lines_broken": 3,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "final third",
+  "goal_start": false
  },
  {
   "id": "reception-5",
@@ -261,7 +371,17 @@
    "9 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 35,
+  "action": "pass",
+  "jersey": 12,
+  "defenders_bypassed": 5,
+  "lines_broken": 2,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "patient",
+  "zone": "final third",
+  "goal_start": false
  },
  {
   "id": "reception-6",
@@ -283,7 +403,17 @@
    "8 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 40,
+  "action": "pass",
+  "jersey": 5,
+  "defenders_bypassed": 5,
+  "lines_broken": 2,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "patient",
+  "zone": "final third",
+  "goal_start": false
  },
  {
   "id": "reception-7",
@@ -305,7 +435,17 @@
    "9 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 51,
+  "action": "pass",
+  "jersey": 11,
+  "defenders_bypassed": 5,
+  "lines_broken": 2,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "middle third",
+  "goal_start": false
  },
  {
   "id": "reception-8",
@@ -327,7 +467,17 @@
    "9 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 62,
+  "action": "pass",
+  "jersey": 21,
+  "defenders_bypassed": 5,
+  "lines_broken": 3,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "middle third",
+  "goal_start": false
  },
  {
   "id": "reception-9",
@@ -349,7 +499,17 @@
    "10 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 85,
+  "action": "pass",
+  "jersey": 5,
+  "defenders_bypassed": 5,
+  "lines_broken": 3,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "final third",
+  "goal_start": false
  },
  {
   "id": "reception-10",
@@ -371,6 +531,16 @@
    "10 bypassed",
    "5 of 5 defenders"
   ],
-  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame"
+  "source_label": "Positions measured: StatsBomb Open Data 360 freeze frame",
+  "minute": 117,
+  "action": "pass",
+  "jersey": 25,
+  "defenders_bypassed": 5,
+  "lines_broken": 3,
+  "midfield_line_broken": true,
+  "control_state": "in control",
+  "directness": "direct",
+  "zone": "final third",
+  "goal_start": false
  }
 ]
