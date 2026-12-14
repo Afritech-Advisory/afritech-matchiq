@@ -88,7 +88,10 @@ def finish(astra_dir: str, match_dir: str, ref_path: str, out_dir: str, match_la
 def ready_types(s: dict) -> list[str]:
     if s.get("mode") == "events":
         return [k for k, v in s.get("events", {}).items() if v.get("band") == "client-ready"]
-    return sorted({f"{r['metric']} ({r['team']}, {r['period']})" for r in s.get("counts", [])
+    counts = s.get("counts", [])
+    if not isinstance(counts, list):  # edited footage: team totals not scored
+        return []
+    return sorted({f"{r['metric']} ({r['team']}, {r['period']})" for r in counts
                    if r.get("band") == "client-ready"})
 
 

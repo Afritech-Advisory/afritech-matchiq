@@ -31,3 +31,9 @@ def test_edited_footage_scores_only_what_it_shows(tmp_path):
     assert res["edited_footage"]["key_moments_shown"] == 1        # 70' is not in the film
     assert res["key_moments"]["n"] == 1 and res["key_moments"]["recall"] == 1.0
     assert "not_scored" in res["counts"]
+
+
+def test_headline_with_team_totals_not_scored():
+    from afritech_matchdata.autotag.finish import headline
+    s = {"mode": "counts", "counts": {"not_scored": "team totals need the whole match"}}
+    assert "client-ready alone: none" in headline("Edited film", s, None, None)
