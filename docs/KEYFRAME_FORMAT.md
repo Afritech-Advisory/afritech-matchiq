@@ -98,7 +98,7 @@ Some match cameras film the whole pitch from one fixed head and also stream a 10
 On the two goal windows we tested (56 and 60 frames, all with the pitch fitted), the 1080p view was
 placed in 47 and 55 frames (10 and 23 of them by following), and paired players were a median 1.18 m and 2.48 m
 apart after the ground correction, against 2.23 m and 3.68 m without it. It took about 23 s of computer
-time per frame on 4 CPU cores with no graphics card: 44 minutes for 1 minute of video.
+time per frame on 4 CPU cores with no graphics card: 44 minutes for 58 s of video, about 46 minutes per minute of video.
 
 `examples/worked_example_panorama.py` runs the whole chain on two video files.
 
