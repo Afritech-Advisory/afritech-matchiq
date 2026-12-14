@@ -171,3 +171,15 @@ def test_finish_scores_astra_and_writes_verified_numbers(match_dir, tmp_path):
     assert res["corrections"]["neutral"] == 1     # outcome is not part of the match: neither fixed nor broke
     cost = json.load(open(out / "score_astra.json"))["astra_cost"]
     assert "not testable in the app" in cost["note"] and cost["astra_wall_min"] == 30.0
+
+
+def test_score_without_a_run_writes_a_not_run_scorecard(tmp_path):
+    import json as _json
+    from afritech_matchdata.autotag.__main__ import main
+    (tmp_path / "m").mkdir()
+    ref = tmp_path / "reference.json"
+    ref.write_text(_json.dumps({"mode": "counts", "teams": {}, "counts": []}))
+    out = tmp_path / "out"
+    assert main(["score", str(tmp_path / "m"), "--reference", str(ref), "--out", str(out), "--label", "X"]) == 2
+    assert "not run" in (out / "scorecard.csv").read_text()
+    assert (out / "scorecard.pdf").stat().st_size > 1000

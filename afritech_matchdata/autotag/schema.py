@@ -44,7 +44,6 @@ DEFAULT_TOLERANCE_S = 2.0   # types the method does not name (clearance, cross, 
 SOURCE_AUTO = "Estimated automatically from match video by Afritech Sports"
 SOURCE_ASTRA = "Corrected by Astra after checking the video"
 SOURCE_REFERENCE = "Our MatchIQ report (verified)"
-SOURCE_FOTMOB = "FotMob (Opta) via our MatchIQ report"
 
 PERIOD_BUCKET = {1: "1H", 2: "2H", 3: "ET", 4: "ET", 5: "PEN"}
 

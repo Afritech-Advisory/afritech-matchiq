@@ -44,8 +44,16 @@ def main(argv=None) -> int:
         from . import scorecard as card
         from .finish import _load_auto, headline
         from .score import score_match
-        timeline, story, run_ = _load_auto(a.match_dir)
         os.makedirs(a.out, exist_ok=True)
+        if not os.path.exists(os.path.join(a.match_dir, "auto", "tags.csv")):
+            label = a.label or os.path.basename(os.path.normpath(a.match_dir))
+            rows = card.rows_for(label, None, None)
+            card.write_csv(rows, os.path.join(a.out, "scorecard.csv"))
+            line = f"{label}: not scored. The automatic run has not been made (no match footage in the folder)."
+            card.render_pdf(rows, line, os.path.join(a.out, "scorecard.pdf"), logo=a.logo)
+            print(line)
+            return 2
+        timeline, story, run_ = _load_auto(a.match_dir)
         res = score_match(os.path.join(a.match_dir, "auto", "tags.csv"), a.reference, timeline=timeline,
                           story=story, run=run_)
         json.dump(res, open(os.path.join(a.out, "score_code.json"), "w"), indent=1, default=str)

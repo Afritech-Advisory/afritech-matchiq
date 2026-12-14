@@ -11,8 +11,8 @@ import os
 from .schema import write_rows
 
 PENDING = "after Astra's check"
-SOURCE_LINE = ("Reference: our verified MatchIQ reports for both matches; FotMob (Opta) team numbers for Palmeiras v "
-               "Sundowns. Machine outputs: estimated automatically from match video by Afritech Sports, corrected "
+SOURCE_LINE = ("Reference: our verified MatchIQ report for each match, and the team numbers named in its "
+               "reference file. Machine outputs: estimated automatically from match video by Afritech Sports, corrected "
                "by Astra where shown.")
 NAVY, GREEN, PAGE, CARD, INK = "#1B2C55", "#16843D", "#EEF1F7", "#E4EAF3", "#0E1B3F"
 COLUMNS = ("match", "block", "item", "team", "period", "reference", "code", "astra", "change", "band_code",
@@ -95,12 +95,10 @@ def render_pdf(rows: list[dict], verdict: str, path: str, top_corrections: list[
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib import font_manager
-    fdir = os.path.join(os.path.dirname(__file__), "..", "assets", "fonts")
-    for f in ("Montserrat-VF.ttf",):
-        fp = os.path.join(fdir, f)
-        if os.path.exists(fp):
-            font_manager.fontManager.addfont(fp)
-            plt.rcParams["font.family"] = "Montserrat"
+    import textwrap
+    for fp in _static_fonts():
+        font_manager.fontManager.addfont(fp)
+        plt.rcParams["font.family"] = "Montserrat"
     fig = plt.figure(figsize=(8.27, 11.69), facecolor=PAGE)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_axis_off()
@@ -109,8 +107,9 @@ def render_pdf(rows: list[dict], verdict: str, path: str, top_corrections: list[
     y = 0.965
     ax.text(0.05, y, "AFRITECH SPORTS · ASTRA MATCHIQ TEST · SCORECARD", fontsize=8, color=GREEN, weight="bold")
     y -= 0.03
-    ax.text(0.05, y, verdict, fontsize=11.5, color=NAVY, weight="bold", wrap=True, va="top")
-    y -= 0.065
+    lines = textwrap.wrap(verdict, 78)
+    ax.text(0.05, y, "\n".join(lines), fontsize=11.5, color=NAVY, weight="bold", va="top", linespacing=1.4)
+    y -= 0.03 + 0.019 * len(lines)
     for block in ("Status", "Event tagging", "Match story", "Positions", "Cost and time"):
         br = [r for r in rows if r.get("block") == block]
         if not br:
@@ -127,6 +126,9 @@ def render_pdf(rows: list[dict], verdict: str, path: str, top_corrections: list[
             ax.text(0.05, y + 0.002, label[:70], fontsize=7, color=INK)
             ax.text(0.62, y + 0.002, str(r.get("code", ""))[:22], fontsize=7, color=INK, weight="bold")
             ax.text(0.78, y + 0.002, str(r.get("astra", ""))[:22], fontsize=7, color="#106A30")
+            if r.get("note"):
+                y -= 0.017
+                ax.text(0.06, y + 0.004, str(r["note"])[:110], fontsize=6.5, color="#4A5878", style="italic")
             y -= 0.021
             if y < 0.16:
                 break
@@ -136,11 +138,11 @@ def render_pdf(rows: list[dict], verdict: str, path: str, top_corrections: list[
     ax.text(0.05, 0.12, "THREE CORRECTIONS THAT MATTERED MOST", fontsize=8, color=GREEN, weight="bold")
     tc = top_corrections or []
     if not tc:
-        ax.text(0.05, 0.10, PENDING.capitalize() + ".", fontsize=8, color=INK)
+        ax.text(0.05, 0.10, "Filled in at stage 3, " + PENDING + ".", fontsize=8, color=INK)
     for i, r in enumerate(tc[:3]):
         ax.text(0.05, 0.10 - i * 0.018, f"{i + 1}. {r.get('class', '')}: {r.get('field', '')} on {r.get('tag_id', '')}"
                 f" ({(r.get('reason') or '')[:80]})", fontsize=7, color=INK)
-    ax.text(0.05, 0.035, SOURCE_LINE, fontsize=6.3, color=INK, wrap=True, va="top")
+    ax.text(0.05, 0.045, "\n".join(textwrap.wrap(SOURCE_LINE, 150)), fontsize=6.3, color=INK, va="top")
     ax.text(0.05, 0.012, "Afritech Sports · andrewrukidi@gmail.com · WhatsApp +254 723 859 787 · +1 404 578 9519",
             fontsize=6.3, color=NAVY)
     if logo and os.path.exists(logo):
@@ -150,3 +152,28 @@ def render_pdf(rows: list[dict], verdict: str, path: str, top_corrections: list[
         fig.axes[-1].set_axis_off()
     fig.savefig(path, facecolor=PAGE)
     plt.close(fig)
+
+
+def _static_fonts() -> list[str]:
+    """Matplotlib draws a variable font at its lightest weight only, so cut static Regular and Bold once."""
+    import tempfile
+    src = os.path.join(os.path.dirname(__file__), "..", "assets", "fonts", "Montserrat-VF.ttf")
+    if not os.path.exists(src):
+        return []
+    out_dir = os.path.join(tempfile.gettempdir(), "afritech-montserrat")
+    os.makedirs(out_dir, exist_ok=True)
+    out = []
+    for name, wght in (("Regular", 400), ("Bold", 700)):
+        fp = os.path.join(out_dir, f"Montserrat-{name}.ttf")
+        if not os.path.exists(fp):
+            try:
+                from fontTools.ttLib import TTFont
+                from fontTools.varLib.instancer import instantiateVariableFont
+                f = instantiateVariableFont(TTFont(src), {"wght": wght})
+                f["name"].setName(name, 2, 3, 1, 0x409)
+                f["OS/2"].usWeightClass = wght
+                f.save(fp)
+            except Exception:
+                return [src]
+        out.append(fp)
+    return out
