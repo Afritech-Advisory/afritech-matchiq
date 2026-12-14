@@ -128,3 +128,54 @@ def test_alignment_refuses_unrelated_feet():
     rng = np.random.default_rng(4)
     A, _ = fixed._align(rng.uniform(0, 105, (3, 2)), rng.uniform(0, 105, (15, 2)))
     assert A is None
+
+
+def test_camera_move_between_two_frames():
+    rng = np.random.default_rng(5)
+    tex = cv2.GaussianBlur((rng.random((1080, 1920)) * 255).astype(np.uint8), (0, 0), 3)
+    prev = cv2.cvtColor(cv2.normalize(tex, None, 0, 255, cv2.NORM_MINMAX), cv2.COLOR_GRAY2BGR)
+    T = np.array([[1.0, 0, -24.0], [0, 1, 10.0], [0, 0, 1]])          # the camera pans: content moves left
+    cur = cv2.warpPerspective(prev, T, (1920, 1080), borderMode=cv2.BORDER_REFLECT)
+    view = fixed.BroadcastView(calibration())
+    G, n = view.step(view.step_features(prev), view.step_features(cur))
+    assert G is not None and n >= fixed.STEP_MIN_INLIERS
+    p = np.array([[960.0, 540.0], [300.0, 800.0]])
+    assert np.abs(fixed._apply(G, p) - fixed._apply(np.linalg.inv(T), p)).max() < 1.0
+
+
+def test_follow_carries_a_fit_through_a_pan_and_stops_at_a_cut():
+    view = fixed.BroadcastView(calibration())
+    H0 = np.array([[0.05, 0, 0], [0, 0.05, 0], [0, 0, 1.0]])
+    pan = np.array([[1.0, 0, 30.0], [0, 1, 0], [0, 0, 1]])             # this frame's pixels -> previous frame's
+    views = [dict(H=H0, detail={"line_error_m": 0.1}, G=None, line_pts=None, shape=(1080, 1920), view=view)]
+    views += [dict(H=None, detail={"reason": "x"}, G=pan, line_pts=None, shape=(1080, 1920), view=view) for _ in range(8)]
+    views[5]["G"] = None                                                # a cut before frame 5
+    fixed.follow(views)
+    assert [v["detail"].get("followed_steps") for v in views[1:5]] == [1, 2, 3, 4]
+    assert np.allclose(views[3]["H"], H0 @ pan @ pan @ pan)
+    assert all(v["H"] is None for v in views[5:])
+
+
+def test_follow_gives_up_after_the_step_limit():
+    view = fixed.BroadcastView(calibration())
+    n = fixed.FOLLOW_MAX_STEPS + 3
+    views = [dict(H=np.eye(3), detail={}, G=None, line_pts=None, shape=(1080, 1920), view=view)]
+    views += [dict(H=None, detail={}, G=np.eye(3), line_pts=None, shape=(1080, 1920), view=view) for _ in range(n)]
+    fixed.follow(views)
+    assert sum(v["H"] is not None for v in views[1:]) == fixed.FOLLOW_MAX_STEPS
+
+
+def test_ground_correction_learns_a_local_shift_and_fades_away_from_it():
+    rng = np.random.default_rng(6)
+    g = fixed.GroundCorrection()
+    shift = np.array([1.2, -0.8])
+    for frame in range(10):                                             # the panorama is out near one goal
+        pano = rng.uniform([0, 20], [16, 48], (60, 2))
+        g.add(pano, pano + shift + rng.normal(0, 0.4, (60, 2)), f"f{frame}")
+    near = g(np.array([[8.0, 34.0]]))[0]
+    assert np.abs(near - shift).max() < 0.2
+    assert np.abs(g(np.array([[80.0, 34.0]]))[0]).max() < 0.01
+    c = g.check()
+    assert c["panorama_error_after_m_held_out"] < 0.7 < c["panorama_error_before_m"]
+    back = fixed.GroundCorrection.from_dict(g.as_dict())
+    assert np.allclose(back(np.array([[8.0, 34.0]])), g(np.array([[8.0, 34.0]])), atol=0.02)

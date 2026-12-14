@@ -2,8 +2,11 @@
 
 The pitch is fitted once from the panorama (pipeline.panorama), the clock offset between the two
 streams is found from their sound (pipeline.fixed.audio_offset), and then each window goes through
-PanoramaPipeline: players placed from the panorama, ball, tall boxes and shirt numbers from the
-broadcast view, head-checks read from the broadcast view by Pipeline.scan. No person clicks anything.
+PanoramaPipeline in two passes. Pass one detects players and fits every broadcast frame (following the
+view from frame to frame where one frame shows too few lines) and collects ground points seen in both
+views. Between the passes those points give the panorama's ground correction. Pass two places players
+from the corrected panorama, with ball, tall boxes and shirt numbers from the broadcast view;
+head-checks are read from the broadcast view by Pipeline.scan. No person clicks anything.
 
     AFRITECH_MODEL_DIR=<models> python examples/worked_example_panorama.py --out <folder> \\
         --pano pano.mp4 --hd broadcast.mp4 --kit "Home=blue" --kit "Away=white" --kit referee=red \\
@@ -11,7 +14,8 @@ broadcast view, head-checks read from the broadcast view by Pipeline.scan. No pe
 
 A window is minute:attacking:defending:scorer:start_s:end_s, in broadcast seconds. Use the broadcast's
 own windows: replays are found and left out automatically, but they cost compute.
-The pitch fit is saved to <out>/panorama_calibration.json and reused when present.
+The pitch fit is saved to <out>/panorama_calibration.json and reused when present; the ground points
+are saved to <out>/ground_correction.json.
 """
 from __future__ import annotations
 
@@ -71,12 +75,23 @@ def main(a):
     offset, strength = audio_offset(a.hd, a.pano)
     pp = PanoramaPipeline(pipe, cal, attacked_goal_left=a.attacked_goal_left, overlay_boxes=a.overlay)
     report, moments, all_kfs, all_events, scans = [], [], [], [], []
-    for spec in a.window:
+    observed = []
+    for spec in a.window:                                 # pass one for every window
         minute, att, dfd, scorer, s0, s1 = spec.split(":")
         cid = f"goal-{minute}"
-        rep = pp.clip(a.pano, a.hd, match_id=a.match_id, period=a.period, offset_s=offset, fps=a.fps,
-                      start_s=float(s0), end_s=float(s1), team_in_possession=att,
-                      progress=lambda t, r: print(f"{cid} {t:.1f}s {r.reason} placed {r.n_placed}", flush=True))
+        observed.append(pp.observe(a.pano, a.hd, match_id=a.match_id, period=a.period, offset_s=offset, fps=a.fps,
+                                   start_s=float(s0), end_s=float(s1), team_in_possession=att,
+                                   progress=lambda t, o, cid=cid: print(
+                                       f"{cid} {t:.1f}s fit {'yes' if o.hd and o.hd['H'] is not None else 'no'}",
+                                       flush=True)))
+    json.dump(pp.ground.as_dict(), open(os.path.join(a.out, "ground_correction.json"), "w"))
+    ground = pp.ground.check()
+    print("ground correction", ground, flush=True)
+    for spec, ob in zip(a.window, observed):              # pass two, with every window's ground points
+        minute, att, dfd, scorer, s0, s1 = spec.split(":")
+        cid = f"goal-{minute}"
+        rep = pp.place(ob, progress=lambda t, r, cid=cid: print(f"{cid} {t:.1f}s {r.reason} placed {r.n_placed}",
+                                                                 flush=True))
         kfs = [f.keyframe for f in rep.frames if f.keyframe is not None]
         found = ev.detect(kfs)
         all_kfs += kfs
@@ -84,8 +99,19 @@ def main(a):
                             confidence=e.confidence) for e in found]
         s = rep.summary()
         live = [kf for kf in kfs if kf.extra["broadcast"].get("live")]
+        errs = sorted(kf.extra["broadcast"]["line_error_m"] for kf in live if kf.extra["broadcast"].get("line_error_m") is not None)
+        gaps = sorted(kf.extra["broadcast"]["panorama_vs_broadcast_m"] for kf in live
+                      if kf.extra["broadcast"].get("panorama_vs_broadcast_m") is not None)
+        def med(key):
+            v = sorted(kf.extra["broadcast"][key] for kf in live if kf.extra["broadcast"].get(key) is not None)
+            return v[len(v) // 2] if v else None
+        fitted = [kf for kf in kfs if "line_error_m" in kf.extra["broadcast"] or "followed_steps" in kf.extra["broadcast"]]
         s.update(clip=cid, seconds_of_video=round(len(rep.frames) / a.fps, 1), broadcast_live_frames=len(live),
-                 broadcast_line_error_m=sorted(kf.extra["broadcast"]["line_error_m"] for kf in live)[len(live) // 2] if live else None,
+                 broadcast_fitted_frames=len(fitted),
+                 broadcast_followed_frames=sum(1 for kf in fitted if "followed_steps" in kf.extra["broadcast"]),
+                 broadcast_line_error_m=errs[len(errs) // 2] if errs else None,
+                 panorama_vs_broadcast_m=gaps[len(gaps) // 2] if gaps else None,
+                 paired_gap_m=med("paired_gap_m"), paired_gap_uncorrected_m=med("paired_gap_uncorrected_m"),
                  events={k: sum(1 for e in found if e.kind == k) for k in ("pass", "reception", "carry", "cutback", "corner")})
         report.append(s)
         n = 0
@@ -140,6 +166,7 @@ def main(a):
                "panorama": {"confidence": round(cal.confidence, 3), "pitch_fitted_m": [cal.length, cal.width],
                             **{k: v for k, v in cal.detail.items() if k != "anchors"}},
                "clock_offset_s": offset, "clock_match_strength": round(strength, 3),
+               "ground_correction": ground,
                "pose_model": "RTMPose-m (MMPose, Apache-2.0)" if pipe.pose else None,
                "shirt_numbers_read": sum(1 for kf in all_kfs for p in kf.players if p.jersey),
                "players_with_broadcast_box": sum(1 for kf in all_kfs for bx in kf.extra.get("boxes", []) if bx),
