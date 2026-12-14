@@ -80,13 +80,25 @@ Some match cameras film the whole pitch from one fixed head and also stream a 10
 3. **Players.** Everyone is placed from the panorama (players there are 15 to 40 px tall). Feet more than
    0.5 m off the pitch are left out (benches, staff, crowd), and no kit keeps more than 11 players: the
    least confident extras are left out and counted.
-4. **1080p view.** Each 1080p frame is mapped onto the pitch: image features matched to the panorama
-   give a starting guess, then the frame is snapped onto its own white lines. The two views then place
-   the same players 1 to 3 m apart far from the camera (the panorama fit is the looser of the two), so a
-   small correction (shift, turn, scale) is fitted between the two sets of feet before pairing them within
-   2 m. If fewer than 5, or under 40 % of the 1080p players, pair up (a replay, a close-up), the 1080p
-   frame is not used. The paired 1080p boxes carry shirt numbers and the head-checks (`Pipeline.scan`).
-   Positions always come from the panorama, so they do not jump when the 1080p view cuts.
+4. **Ground correction, once per match.** The panorama fit is looser far from the camera. Wherever a
+   1080p frame snaps cleanly onto its white lines, the players' feet in both views give ground points.
+   A smooth correction field (Gaussian weights, 4 m smoothing) is fitted from them and applied to every
+   panorama position. On the match we tested: 2,597 ground points kept from 59 frames, median panorama error
+   1.98 m before and 0.84 m after, each point predicted from the other frames only (largest correction 3.78 m).
+   The first pass places the 1080p frames (step 5) to collect these points; the second pass uses the corrected positions.
+5. **1080p view.** Each 1080p frame is mapped onto the pitch: image features matched to the panorama
+   give a starting guess, then the frame is snapped onto its own white lines. When a frame shows too few
+   lines to snap (the camera is looking at open grass), it is followed from the last snapped frame by
+   matching image features between the two 1080p frames; after 6 frames without a snap it is dropped.
+   A small correction (shift, turn, scale) is then fitted between the two sets of feet before pairing
+   them within 2 m. If fewer than 5, or under 40 % of the 1080p players, pair up (a replay, a close-up),
+   the 1080p frame is not used. The paired 1080p boxes carry shirt numbers and the head-checks
+   (`Pipeline.scan`). Positions always come from the panorama, so they do not jump when the 1080p view cuts.
+
+On the two goal windows we tested (56 and 60 frames, all with the pitch fitted), the 1080p view was
+placed in 47 and 55 frames (10 and 23 of them by following), and paired players were a median 1.18 m and 2.48 m
+apart after the ground correction, against 2.23 m and 3.68 m without it. It took about 23 s of computer
+time per frame on 4 CPU cores with no graphics card: 44 minutes for 1 minute of video.
 
 `examples/worked_example_panorama.py` runs the whole chain on two video files.
 
