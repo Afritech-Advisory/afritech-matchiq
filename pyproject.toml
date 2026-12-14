@@ -12,6 +12,7 @@ dependencies = [
   "kloppy==3.19.1", "mplsoccer==1.8.1", "databallpy==0.8.1", "duckdb==2.0.1", "numpy==2.2.6", "pandas==2.3.3",
   "pillow==13.0.0", "matplotlib==3.11.2", "opencv-python-headless==5.1.0.95", "onnxruntime==1.32.0",
   "pyyaml==6.0.3",
+  "scipy==1.18.1",
 ]
 
 [project.optional-dependencies]
