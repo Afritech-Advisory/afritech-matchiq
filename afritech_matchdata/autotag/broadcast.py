@@ -136,6 +136,28 @@ def fit_clock(period: int, reads: list[tuple[float, float]], kickoff_video_s: fl
                     "kick-off time in match.json")
 
 
+class EditedClock:
+    """Edited footage (a film cut from the match): the clock jumps between scenes, so each moment takes the
+    nearest scoreboard read within EDITED_MAX_GAP_S, carried on by the time since that read. No read near: no
+    clock (the tag keeps its video time only)."""
+    MAX_GAP_S = 8.0
+
+    def __init__(self, reads: list[tuple[float, float]]):
+        self.reads = sorted(reads)
+
+    def clock(self, t: float) -> float | None:
+        best = min(self.reads, key=lambda r: abs(r[0] - t), default=None)
+        if best is None or abs(best[0] - t) > self.MAX_GAP_S:
+            return None
+        return best[1] + (t - best[0])
+
+
+def period_of(clock_s: float) -> int:
+    """Period from a running match clock (minutes 0-45, 45-90, 90-105, 105-120)."""
+    m = clock_s / 60.0
+    return 1 if m < 45 else 2 if m < 90 else 3 if m < 105 else 4
+
+
 def clock_text(clock_s: float, period: int) -> str:
     """Broadcast style: added time shown as 45+2:10 after the period's nominal end."""
     end = {1: 45, 2: 90, 3: 105, 4: 120}.get(period)
