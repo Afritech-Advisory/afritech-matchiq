@@ -20,6 +20,7 @@ questions:
   spec:
     team: us
     min_defenders_bypassed: 3
+    back_line: 5
 - id: build-up-pace
   question: Which of our build-ups were patient, and which were direct?
   spec:

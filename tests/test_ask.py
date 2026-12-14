@@ -51,7 +51,20 @@ def test_counts_and_back_five():
     assert p("passes that took out more than 2 opponents").spec["min_bypassed"] == 3
     assert p("passes that took out three or more players").spec["min_bypassed"] == 3
     s = p("passes that took out 2 or more of their back five").spec
-    assert s["min_defenders_bypassed"] == 2 and "min_bypassed" not in s
+    assert s["min_defenders_bypassed"] == 2 and "min_bypassed" not in s and s["back_line"] == 5
+
+
+def test_back_line_size_is_read_or_asked():
+    assert p("passes that took out 2 or more of their back four").spec["back_line"] == 4
+    assert p("carries through their back three").spec["back_line"] == 3
+    a = p("passes that took out 3 or more of their defenders")
+    assert a.back_line_unsaid and a.spec["back_line"] is None and "how many are in it" in a.read
+    ms = _random_moments()
+    ans = ask.ask(ms, "passes that beat their back line", us="Spain")
+    assert ans["ask_back"] == ask.BACK_QUESTION and ans["rows"] == [] and ans["sql"] is None
+    ans = ask.ask(ms, "passes that took out 2 or more of their back three", us="Spain")
+    assert ans["ask_back"] is None and "back_three_bypassed >= ?" in ans["sql"]
+    assert all(r["back_three_bypassed"] >= 2 for r in ans["rows"])
 
 
 def test_team_and_player_names():
@@ -115,6 +128,7 @@ def _random_moments(n=300, seed=7):
             control_state=rnd.choice(["in control", "under pressure", "contested", None]),
             directness=rnd.choice(["direct", "patient", None]),
             opponents_bypassed=rnd.choice([None, 0, 1, 2, 3, 5, 9]), defenders_bypassed=rnd.choice([None, 0, 2, 3, 5]),
+            back_four_bypassed=rnd.choice([None, 0, 2, 4]), back_three_bypassed=rnd.choice([None, 0, 1, 3]),
             lines_broken=rnd.choice([None, 0, 1, 2]), midfield_line_broken=rnd.choice([None, True, False]),
             cutback=rnd.choice([None, "available", "taken", "none"]),
             checked_before_receiving=rnd.choice([None, "yes", "no", "not visible"]),
@@ -128,7 +142,8 @@ def test_sql_matches_page_filter():
     con = moments_table(ms)
     specs = [q["spec"] for q in ask.saved_questions()] + [
         p("shots by #10 between 60 and 75").spec, p("goals in extra time").spec,
-        p("passes by Croatia in the box under pressure").spec, p("carries in direct attacks").spec]
+        p("passes by Croatia in the box under pressure").spec, p("carries in direct attacks").spec,
+        p("passes past 2 or more of their back four").spec, p("carries past 2+ of their back three").spec]
     for s in specs:
         got = [r["id"] for r in ask.run(con, s, us="Spain")]
         want = ask.spec_filter_reference(ms, s, us="Spain")

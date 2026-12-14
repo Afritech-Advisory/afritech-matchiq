@@ -30,10 +30,12 @@ COLUMNS = ("id", "match_id", "period", "game_clock", "phase", "team", "player", 
            "opponents_bypassed", "cutback", "checked_before_receiving", "source", "still", "clip",
            # v1.2, all optional: what "Ask your match" filters on
            "minute", "action", "jersey", "defenders_bypassed", "lines_broken", "midfield_line_broken",
-           "control_state", "directness", "zone", "goal_start")
+           "control_state", "directness", "zone", "goal_start",
+           # their three and four deepest outfield players, for a back three or back four
+           "back_four_bypassed", "back_three_bypassed")
 TYPES = {"period": "INTEGER", "opponents_bypassed": "INTEGER", "minute": "INTEGER", "jersey": "INTEGER",
          "defenders_bypassed": "INTEGER", "lines_broken": "INTEGER", "midfield_line_broken": "BOOLEAN",
-         "goal_start": "BOOLEAN"}
+         "goal_start": "BOOLEAN", "back_four_bypassed": "INTEGER", "back_three_bypassed": "INTEGER"}
 BYPASS_STEPS = (1, 3, 5, 8)
 
 
@@ -157,7 +159,8 @@ function keepSpec(r,s){
  for(var i=0;i<ks.length;i++){if(s[ks[i]]&&low(r[ks[i]])!==s[ks[i]].toLowerCase())return false;}
  if((s.group_by==='directness'||s.group_by==='control_state')&&r[s.group_by]==null)return false;
  if(s.min_bypassed!=null&&!(r.opponents_bypassed!=null&&r.opponents_bypassed>=s.min_bypassed))return false;
- if(s.min_defenders_bypassed!=null&&!(r.defenders_bypassed!=null&&r.defenders_bypassed>=s.min_defenders_bypassed))return false;
+ var bc={3:'back_three_bypassed',4:'back_four_bypassed'}[s.back_line]||'defenders_bypassed';
+ if(s.min_defenders_bypassed!=null&&!(r[bc]!=null&&r[bc]>=s.min_defenders_bypassed))return false;
  if(s.midfield_line_broken&&!r.midfield_line_broken)return false;
  if(s.cutback&&s.cutback.indexOf(r.cutback)<0)return false;
  if(s.checked&&s.checked.indexOf(r.checked_before_receiving)<0)return false;
@@ -251,7 +254,8 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
         data.append({**{k: r[k] for k in ("id", "phase", "team", "player", "opponents_bypassed", "cutback",
                                           "checked_before_receiving", "clip", "period", "minute", "action", "jersey",
                                           "defenders_bypassed", "lines_broken", "midfield_line_broken",
-                                          "control_state", "directness", "zone", "goal_start")},
+                                          "control_state", "directness", "zone", "goal_start",
+                                          "back_four_bypassed", "back_three_bypassed")},
                      "title": m["title"], "read": m["read"], "meta": m.get("meta", ""), "facts": m.get("facts", []),
                      "source_label": m.get("source_label", ""), "still": still,
                      "clip_start": m.get("clip_start"), "clip_end": m.get("clip_end")})

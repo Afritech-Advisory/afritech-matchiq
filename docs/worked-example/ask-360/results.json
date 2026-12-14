@@ -10,6 +10,8 @@
   "actions_checked": 2159,
   "agree_opponents_bypassed": 2159,
   "agree_back_five": 2159,
+  "agree_back_four": 2159,
+  "agree_back_three": 2159,
   "share": 1.0,
   "passes": 1188,
   "carries": 971,
@@ -51,6 +53,21 @@
     },
     "label": "seen in 2185 moments"
    }
+  }
+ },
+ "possession_pace": {
+  "possessions": 173,
+  "percentiles_m_s": {
+   "10": 0.95,
+   "25": 1.65,
+   "50": 3.04,
+   "75": 5.38,
+   "90": 9.97
+  },
+  "direct_at": {
+   "1.5": 133,
+   "2.5": 103,
+   "3.0": 90
   }
  },
  "answers": {
@@ -291,5 +308,5 @@
    }
   ]
  },
- "compute_s": 7.5
+ "compute_s": 6.6
 }

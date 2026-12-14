@@ -23,7 +23,9 @@ Add `--xml answer.xml` to write the answer as a Sportscode timeline (needs `matc
    "no. 10". Minutes are "between 60 and 75", "60-75", "after 80 minutes", "the last 15 minutes" and
    "in the 84th minute".
 2. The words after a count say what is counted. "opponents" or "players" means Opponents bypassed. "back
-   five", "back line" or "defenders" means the five deepest outfield opponents.
+   five", "back four" or "back three" means the five, four or three deepest outfield opponents. "Back
+   line", "defenders" or "defence" with no number is not guessed: the answer asks "How many players are
+   in their back line: 3, 4 or 5?" and runs nothing until the question says.
 3. The vocabulary in `afritech_matchdata/ask_vocab.yaml` matches the longest phrase first. It covers
    actions, teams ("we", "they"), halves and extra time, phases, zones, pressure, direct or patient attacks,
    cutbacks, head checks and goal starts. Team and player names come from the match itself.
@@ -69,12 +71,12 @@ When Claude answers a question about a match:
 | read | where it comes from |
 |---|---|
 | Opponents bypassed | Opponents goal-side of the ball at the start of a pass or carry that are no longer goal-side of it at the end. A backward action counts 0. With one freeze frame, the opponents are held where they stood. |
-| Back five bypassed | The same, counting only the five deepest outfield opponents. "Back five" with no number is read as 3 or more. |
+| Back five, four or three bypassed | The same, counting only the five, four or three deepest outfield opponents. "Back five" with no count is read as 3 or more of them. |
 | Lines broken, midfield line | The defending team's visible outfield players split into three lines. A line is broken when the ball starts short of its mean depth and ends beyond it. Needs at least 3 visible outfield opponents. |
 | Phase | Where the action started: build-up (first third), progression (middle third), final third. Goals are "finish". |
 | Zone | Where the action ended: box, final third, middle third, defensive third. |
 | Control | Under pressure (the data's pressure flag), contested (duels and 50-50s), otherwise in control. |
-| Direct or patient | Per possession that gained at least 10 m towards goal: direct when it gained ground at 1.5 m/s or faster from its first action to its furthest point, otherwise patient. Possessions that gained less are not given either value. |
+| Direct or patient | Per possession that gained at least 10 m towards goal: direct when it gained ground at 1.5 m/s or faster from its first action to its furthest point, otherwise patient. Possessions that gained less are not given either value. The 1.5 m/s line is provisional until it is settled on the two proof matches below. |
 | Cutback | Taken when the data marks it. Available when the ball is near the byline, wide of the six-yard box, and a team-mate stands between the penalty spot and the six-yard line with at most one opponent across the pass. |
 | Goal start | The first action of a possession that ended in a goal. Own goals are not counted. |
 
@@ -100,7 +102,7 @@ actions) and runs the eight saved questions for each team. Results are in
 **Opponents bypassed check.** All 2,159 passes and carries with a freeze frame and an end location (1,188
 passes, 971 carries) were counted twice. The first count is the package's `geometry.players_bypassed`,
 on the package's pitch grid. The second is a separate count written straight on StatsBomb's raw 120 x 80
-grid. They agree on 2,159 of 2,159, for all opponents and for the back five. Ten passes are also counted
+grid. They agree on 2,159 of 2,159, for all opponents and for the back five, four and three. Ten passes are also counted
 by hand in `tests/test_statsbomb_validation.py`. This checks that the code follows the definition. It is
 not a comparison with Hudl StatsBomb's own published values, which are not in the free data.
 
@@ -117,6 +119,21 @@ not a comparison with Hudl StatsBomb's own published values, which are not in th
 
 Head checks need video. A 360 freeze frame does not show which way a player is looking, so that question
 answers "not in this data" rather than zero.
+
+**Second proof match: Italy 1-1 Spain (Euro 2020 semi-final, StatsBomb match 3795220).** Same build,
+results in `docs/worked-example/ask-360-italy-spain/results.json` (moments not stored; rebuild with
+`python examples/ask_360.py --match 3795220 --out DIR`). The two counts agree on 2,255 of 2,255 passes and
+carries (1,199 passes, 1,056 carries), for all opponents and for the back five, four and three.
+
+How fast possessions that gained at least 10 m moved, the reading behind "direct or patient":
+
+| | Croatia v Spain | Italy v Spain |
+|---|---|---|
+| possessions | 173 | 167 |
+| speed at the 10th, 25th, 50th, 75th, 90th percentile (m/s) | 0.95, 1.65, 3.04, 5.38, 9.97 | 0.95, 1.75, 3.34, 5.31, 9.67 |
+| direct at 1.5 m/s | 133 (77 %) | 131 (78 %) |
+| direct at 2.5 m/s | 103 (60 %) | 110 (66 %) |
+| direct at 3.0 m/s | 90 (52 %) | 97 (58 %) |
 
 The worked example page `docs/worked-example/croatia-spain-360/index.html` carries the saved questions on
 its 17 drawn moments, asked for Spain.

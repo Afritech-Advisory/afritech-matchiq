@@ -13,7 +13,8 @@ MATCH_DIR holds moments.json (the key moments of one match, as the worked exampl
 Patterns read before the vocabulary:
   counts        "3 or more", "3+", "at least 3", "more than 2" (= 3 or more); numbers up to twenty in words
                 too. The words after the count say what is counted: opponents (Opponents bypassed) or their
-                back five / back line / defenders (the five deepest outfield opponents).
+                back three / four / five (their three, four or five deepest outfield opponents). A back
+                line, defenders or defence with no number is not guessed: the answer asks how many.
   shirt numbers "#10", "number 10", "shirt 10", "no. 10"
   minutes       "between 60 and 75", "minute 60 to 75", "60-75", "after 80 minutes" / "after the 80th minute",
                 "before 30 minutes", "in the 84th minute", "the last 15 minutes" (of normal time, 75-90),
@@ -45,11 +46,27 @@ ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 # what a spec filters on, in the order the read line names it
 FIELDS = ("actions", "team", "player", "jersey", "periods", "minute_from", "minute_to", "phase", "zone",
           "control_state", "directness", "min_bypassed", "min_defenders_bypassed", "midfield_line_broken",
-          "cutback", "checked", "goal_start", "group_by")
+          "back_line", "cutback", "checked", "goal_start", "group_by")
 ACTION_WORDS = {"pass": "passes", "carry": "carries", "reception": "receptions", "shot": "shots", "goal": "goals",
                 "ball won": "balls won", "key frame": "key frames"}
-BACK_NOUNS = ("back five", "back 5", "back four", "back 4", "back line", "backline", "back-line", "defensive line",
-              "last line", "defenders", "defence", "defense", "five deepest", "5 deepest")
+BACK_NOUNS = ("back five", "back 5", "back four", "back 4", "back three", "back 3", "back line", "backline",
+              "back-line", "defensive line", "last line", "defenders", "defence", "defense", "five deepest",
+              "5 deepest", "four deepest", "4 deepest", "three deepest", "3 deepest")
+# how many deepest outfield opponents a back-line phrase means; None = the question did not say
+BACK_SIZES = {"five": 5, "5": 5, "four": 4, "4": 4, "three": 3, "3": 3}
+BACK_COLUMNS = {5: "defenders_bypassed", 4: "back_four_bypassed", 3: "back_three_bypassed"}
+BACK_WORDS = {5: "five", 4: "four", 3: "three"}
+BACK_QUESTION = ("How many players are in their back line: 3, 4 or 5? Ask again with \"back three\", "
+                 "\"back four\" or \"back five\".")
+
+
+def _back_size(noun: str):
+    return next((n for w, n in BACK_SIZES.items() if re.search(rf"\b{w}\b", noun)), None)
+
+
+def back_column(spec: dict) -> str:
+    """The moments column for the back line a spec asks about (five when a saved question does not say)."""
+    return BACK_COLUMNS[spec.get("back_line") or 5]
 COUNT = (r"(?:(\d+) ?(?:\+|or more|and more|plus|or over)|(?:at least|minimum of) (\d+)|(?:more than|over) (\d+))"
          r"(?: (?:of )?(?:their |the |our )?(" + "|".join(BACK_NOUNS) +
          r"|opponents|opponent|players|player|men|opposition players))?")
@@ -64,6 +81,7 @@ class Asked:
     spec: dict
     read: str
     unknown: list = field(default_factory=list)
+    back_line_unsaid: bool = False   # asked about their back line without saying how many are in it
 
 
 def load_vocab(path: str = VOCAB_PATH) -> dict:
@@ -105,7 +123,8 @@ def _phrases(vocab: dict) -> list[tuple[list[str], str, object]]:
         add(ps, "checked", v)
     add(vocab["bypass"]["verbs"], "bypass", "verb")
     add(vocab["bypass"]["opponents"], "bypass", "opponents")
-    add(vocab["bypass"]["back five"], "bypass", "back five")
+    for k in ("back five", "back four", "back three", "back line"):
+        add(vocab["bypass"][k], "bypass", k)
     add(vocab["bypass"]["midfield line"], "bypass", "midfield line")
     add(vocab["goal_start"], "goal_start", True)
     add(vocab["stopwords"], "stop", None)
@@ -142,6 +161,8 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
         n = int(m.group(1) or m.group(2) or (int(m.group(3)) + 1))
         back = (m.group(4) or "") in BACK_NOUNS
         put("min_defenders_bypassed" if back else "min_bypassed", n)
+        if back:
+            put("back_line", _back_size(m.group(4)))
         text = text[:m.start()] + " \x00 " + text[m.end():]
     m = re.search(r"(?:#|\bshirt number |\bnumber |\bno\.? ?|\bshirt )(\d{1,2})\b", text)
     if m:
@@ -236,10 +257,24 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
     byp = seen.pop("bypass", [])
     if "midfield line" in byp:
         spec["midfield_line_broken"] = True
-    elif "back five" in byp and "min_defenders_bypassed" not in spec and "verb" in byp:
+    elif any(b.startswith("back") for b in byp) and "min_defenders_bypassed" not in spec and "verb" in byp:
         spec["min_defenders_bypassed"] = 3
     elif "verb" in byp and "min_bypassed" not in spec and "min_defenders_bypassed" not in spec:
         spec["min_bypassed"] = 1
+    # the size of their back line: from the count's own noun, else from a back-line phrase in the question
+    unsaid = False
+    if "min_defenders_bypassed" in spec:
+        sizes = [n for n in seen.pop("back_line", []) if n is not None]
+        sizes += [{"back five": 5, "back four": 4, "back three": 3}[b] for b in byp if b in ("back five", "back four", "back three")]
+        sizes = list(dict.fromkeys(sizes))
+        if len(sizes) == 1:
+            spec["back_line"] = sizes[0]
+        elif len(sizes) > 1:
+            spec["back_line"] = sizes[0]
+            unknown.append(f"(more than one back line: {', '.join(map(str, sizes))}; used {sizes[0]})")
+        else:
+            unsaid = True
+            spec["back_line"] = None
     # "their players", "their back five", "their midfield line": the actions are ours
     if "team" not in spec and re.search(r"\btheir\b", _norm(question)) and (
             "min_bypassed" in spec or "min_defenders_bypassed" in spec or spec.get("midfield_line_broken")):
@@ -247,7 +282,7 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
     if spec.get("checked") and "actions" not in spec:
         spec["actions"] = ["reception"]
     spec = {k: spec[k] for k in FIELDS if k in spec}
-    return Asked(question, spec, read_line(spec, unknown), unknown)
+    return Asked(question, spec, read_line(spec, unknown), unknown, unsaid)
 
 
 def _team_words(team, us=None, them=None):
@@ -297,8 +332,13 @@ def read_line(spec: dict, unknown=(), us=None, them=None) -> str:
     if spec.get("min_bypassed") is not None:
         parts.append(f"that took out {spec['min_bypassed']} or more opponents")
     if spec.get("min_defenders_bypassed") is not None:
-        parts.append(f"that took out {spec['min_defenders_bypassed']} or more of the opponents' back five "
-                     f"(their five deepest outfield players)")
+        if not ("back_line" in spec and spec["back_line"] is None):
+            k = BACK_WORDS[spec.get("back_line") or 5]
+            parts.append(f"that took out {spec['min_defenders_bypassed']} or more of the opponents' back {k} "
+                         f"(their {k} deepest outfield players)")
+        else:
+            parts.append(f"that took out {spec['min_defenders_bypassed']} or more of the opponents' back line "
+                         f"(how many are in it? see below)")
     if spec.get("midfield_line_broken"):
         parts.append("that broke the opponents' midfield line")
     if spec.get("cutback"):
@@ -365,7 +405,7 @@ def to_sql(spec: dict, us: str | None = None, them: str | None = None) -> tuple[
     if spec.get("min_bypassed") is not None:
         w("opponents_bypassed >= ?", int(spec["min_bypassed"]))
     if spec.get("min_defenders_bypassed") is not None:
-        w("defenders_bypassed >= ?", int(spec["min_defenders_bypassed"]))
+        w(f"{back_column(spec)} >= ?", int(spec["min_defenders_bypassed"]))
     if spec.get("midfield_line_broken"):
         w("midfield_line_broken")
     if spec.get("cutback"):
@@ -389,7 +429,7 @@ def run(con, spec: dict, us: str | None = None, them: str | None = None) -> list
 def needs(spec: dict) -> list[str]:
     """Columns a spec needs to have data at all (used to say "not in this data" instead of "none")."""
     out = [k for k in ("phase", "zone", "control_state", "directness") if spec.get(k) or spec.get("group_by") == k]
-    for k, col in (("min_bypassed", "opponents_bypassed"), ("min_defenders_bypassed", "defenders_bypassed"),
+    for k, col in (("min_bypassed", "opponents_bypassed"), ("min_defenders_bypassed", back_column(spec)),
                    ("midfield_line_broken", "midfield_line_broken"), ("cutback", "cutback"),
                    ("checked", "checked_before_receiving"), ("goal_start", "goal_start"), ("jersey", "jersey"),
                    ("player", "player")):
@@ -419,10 +459,15 @@ def ask(moments: list[dict], question: str, us: str | None = None, them: str | N
     players = sorted({m["player"] for m in moments if m.get("player")})
     teams = sorted({m["team"] for m in moments if m.get("team")})
     a = parse(question, players, teams, vocab)
+    read = read_line(a.spec, a.unknown, us, them)
+    if a.back_line_unsaid:
+        # never guess the size of their back line: ask, and run nothing until the coach says
+        return {"question": question, "spec": a.spec, "read": read, "sql": None, "args": [], "rows": [],
+                "not_in_this_data": [], "ask_back": BACK_QUESTION}
     rows = run(con, a.spec, us, them)
     sql, args = to_sql(a.spec, us, them)
-    return {"question": question, "spec": a.spec, "read": read_line(a.spec, a.unknown, us, them), "sql": sql,
-            "args": args, "rows": rows, "not_in_this_data": missing_reads(con, a.spec)}
+    return {"question": question, "spec": a.spec, "read": read, "sql": sql,
+            "args": args, "rows": rows, "not_in_this_data": missing_reads(con, a.spec), "ask_back": None}
 
 
 def saved_questions(path: str = SAVED_PATH) -> list[dict]:
@@ -462,8 +507,9 @@ def spec_filter_reference(rows: list[dict], spec: dict, us: str | None = None, t
         if spec.get("min_bypassed") is not None and not (r.get("opponents_bypassed") is not None
                                                          and r["opponents_bypassed"] >= spec["min_bypassed"]):
             continue
+        bc = back_column(spec)
         if spec.get("min_defenders_bypassed") is not None and not (
-                r.get("defenders_bypassed") is not None and r["defenders_bypassed"] >= spec["min_defenders_bypassed"]):
+                r.get(bc) is not None and r[bc] >= spec["min_defenders_bypassed"]):
             continue
         if spec.get("midfield_line_broken") and not r.get("midfield_line_broken"):
             continue
@@ -523,6 +569,9 @@ def main(argv=None):
         print(f"How we read your question: {e}")
         return 2
     print(f"How we read your question: {ans['read']}")
+    if ans["ask_back"]:
+        print(ans["ask_back"])
+        return 3
     if ans["not_in_this_data"]:
         print("Not in this match's data: " + ", ".join(ans["not_in_this_data"]) + ". The answer below cannot include it.")
     if a.sql:

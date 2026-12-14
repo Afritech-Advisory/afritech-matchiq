@@ -6,12 +6,13 @@
 --   checked_before_receiving ('yes' | 'no' | 'not visible' | NULL),
 --   source, still, clip
 --   and, from v1.2 (all optional): minute, action, jersey, defenders_bypassed, lines_broken,
---   midfield_line_broken, control_state, directness, zone, goal_start
+--   midfield_line_broken, control_state, directness, zone, goal_start, back_four_bypassed,
+--   back_three_bypassed
 -- Parameters are bound by the dashboard build, one chip each; NULL means "any".
 SELECT id, match_id, period, game_clock, phase, team, player, title, read,
        opponents_bypassed, cutback, checked_before_receiving, source, still, clip,
        minute, action, jersey, defenders_bypassed, lines_broken, midfield_line_broken,
-       control_state, directness, zone, goal_start
+       control_state, directness, zone, goal_start, back_four_bypassed, back_three_bypassed
 FROM moments
 WHERE ($phase IS NULL OR phase = $phase)
   AND ($player IS NULL OR player = $player)

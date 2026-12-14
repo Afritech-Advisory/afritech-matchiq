@@ -70,8 +70,9 @@ def zone_of(x, y):
     return "final third" if x >= 80 else "middle third" if x >= 40 else "defensive third"
 
 
-def directness(events):
-    """{possession: 'direct' | 'patient'} for possessions that gained at least 10 m."""
+def directness(events, speeds=None):
+    """{possession: 'direct' | 'patient'} for possessions that gained at least 10 m. speeds, if a list,
+    gets each such possession's speed (m/s), for checking the threshold."""
     out, by = {}, {}
     for e in events:
         by.setdefault((e["period"], e["possession"]), []).append(e)
@@ -88,6 +89,8 @@ def directness(events):
         if gain < DIRECT_MIN_GAIN_M:
             continue
         dt = max(0.5, _secs(best) + best.get("duration", 0) - t0)
+        if speeds is not None:
+            speeds.append(gain / dt)
         out[key] = "direct" if gain / dt >= DIRECT_SPEED_M_S else "patient"
     return out
 
@@ -135,7 +138,8 @@ def build(data, match_id):
                  phase="build-up" if x < 40 else "progression" if x < 80 else "final third", zone=zone_of(zx, zy),
                  control_state=cs, directness=direct.get(key) if ev["team"]["name"] == ev["possession_team"]["name"] else None,
                  goal_start=first_of_goal, source="360", still=None, clip=None, source_label=sb.CREDIT,
-                 opponents_bypassed=None, defenders_bypassed=None, lines_broken=None, midfield_line_broken=None,
+                 opponents_bypassed=None, defenders_bypassed=None, back_four_bypassed=None,
+                 back_three_bypassed=None, lines_broken=None, midfield_line_broken=None,
                  cutback="taken" if ev.get("pass", {}).get("cut_back") else None, checked_before_receiving=None)
         fr = frames.get(ev["id"])
         if fr is not None and act in ("pass", "carry") and end:
@@ -143,13 +147,17 @@ def build(data, match_id):
             eb = sb.end_location(ev)
             nb = players_bypassed(kf, end_ball=eb)
             nd = players_bypassed(kf, end_ball=eb, deepest=5)
+            n4 = players_bypassed(kf, end_ball=eb, deepest=4)
+            n3 = players_bypassed(kf, end_ball=eb, deepest=3)
             lb = lines_broken(kf, eb)
-            m.update(opponents_bypassed=nb, defenders_bypassed=nd,
+            m.update(opponents_bypassed=nb, defenders_bypassed=nd, back_four_bypassed=n4, back_three_bypassed=n3,
                      lines_broken=None if lb is None else len(lb), midfield_line_broken=None if lb is None else "midfield" in lb)
             if m["cutback"] is None and x >= 80 and cutback_available(kf):
                 m["cutback"] = "available"
             checks.append(dict(id=ev["id"], action=act, ours=nb, definition=independent(ev, fr),
-                               ours_back5=nd, definition_back5=independent(ev, fr, deepest=5)))
+                               ours_back5=nd, definition_back5=independent(ev, fr, deepest=5),
+                               ours_back4=n4, definition_back4=independent(ev, fr, deepest=4),
+                               ours_back3=n3, definition_back3=independent(ev, fr, deepest=3)))
         what = {"pass": "pass", "carry": "carry", "reception": "reception", "shot": "shot", "goal": "goal",
                 "ball won": "ball won"}[act]
         m["title"] = f"{ev['minute']}' {m['player'] or m['team']}: {what}"
@@ -168,6 +176,16 @@ def main(a):
     teams = [t["team_name"] for t in data["lineups"]]
     agree = sum(c["ours"] == c["definition"] for c in checks)
     agree5 = sum(c["ours_back5"] == c["definition_back5"] for c in checks)
+    agree4 = sum(c["ours_back4"] == c["definition_back4"] for c in checks)
+    agree3 = sum(c["ours_back3"] == c["definition_back3"] for c in checks)
+    speeds = []
+    directness(data["events"], speeds)
+    speeds.sort()
+
+    def pct(p):
+        return round(speeds[min(len(speeds) - 1, int(p / 100 * len(speeds)))], 2) if speeds else None
+    pace = dict(possessions=len(speeds), percentiles_m_s={p: pct(p) for p in (10, 25, 50, 75, 90)},
+                direct_at={str(t): sum(v >= t for v in speeds) for t in (1.5, 2.5, 3.0)})
     answers = {}
     con = moments_table(moments)
     for us in teams:
@@ -185,12 +203,12 @@ def main(a):
                                     first=[f"{r['game_clock']} {r['title']}" for r in rows[:3]]))
     summary = dict(match_id=a.match, teams=teams, credit=sb.CREDIT, moments=len(moments),
                    validation=dict(actions_checked=len(checks), agree_opponents_bypassed=agree,
-                                   agree_back_five=agree5,
+                                   agree_back_five=agree5, agree_back_four=agree4, agree_back_three=agree3,
                                    share=round(agree / max(1, len(checks)), 4),
                                    passes=sum(c["action"] == "pass" for c in checks),
                                    carries=sum(c["action"] == "carry" for c in checks),
                                    disagreements=[c for c in checks if c["ours"] != c["definition"]][:10]),
-                   phase_summary=ask.phase_summary(moments), answers=answers,
+                   phase_summary=ask.phase_summary(moments), possession_pace=pace, answers=answers,
                    compute_s=round(time.time() - t0, 1))
     json.dump(summary, open(os.path.join(a.out, "results.json"), "w"), indent=1, ensure_ascii=False)
     json.dump(moments, open(os.path.join(a.out, "moments.json"), "w"), ensure_ascii=False)

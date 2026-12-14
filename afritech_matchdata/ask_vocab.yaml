@@ -65,8 +65,12 @@ bypass:
           beats, went past, go past, got past, get past, eliminated, eliminate, eliminates, broke, break, breaks, broken,
           breaking, through, past]
   opponents: [opponents, opponent, players, player, of their players, of the opponents, opposition players, men, defenders out]
-  back five: [back five, back 5, back four, back 4, back line, back-line, backline, defensive line, last line,
-              five deepest, deepest five, defenders, defence, defense, their defence, their defense]
+  back five: [back five, back 5, five deepest, deepest five, 5 deepest]
+  back four: [back four, back 4, four deepest, deepest four, 4 deepest]
+  back three: [back three, back 3, three deepest, deepest three, 3 deepest]
+  # no number: the answer asks how many are in their back line (Andrew, Gatekeeper 2D, 14 Dec 2026)
+  back line: [back line, back-line, backline, defensive line, last line, defenders, defence, defense, their defence,
+              their defense]
   midfield line: [midfield line, middle line, midfield lines, their midfield, the midfield, midfield block, midfield unit]
 
 goal_start: [each goal start, goals start, goal start, start of each goal, how each goal started, build-up to each goal,
