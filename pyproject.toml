@@ -19,7 +19,7 @@ dependencies = [
 ocr = ["rapidocr-onnxruntime==1.4.4"]
 
 [tool.setuptools]
-packages = ["afritech_matchdata", "afritech_matchdata.pipeline"]
+packages = ["afritech_matchdata", "afritech_matchdata.pipeline", "afritech_matchdata.autotag"]
 
 [tool.setuptools.package-data]
 afritech_matchdata = ["assets/*", "assets/fonts/*", "queries/*.sql", "*.yaml", "LICENSE"]
