@@ -11,6 +11,7 @@ requires-python = ">=3.12"
 dependencies = [
   "kloppy==3.19.1", "mplsoccer==1.8.1", "databallpy==0.8.1", "duckdb==2.0.1", "numpy==2.2.6", "pandas==2.3.3",
   "pillow==13.0.0", "matplotlib==3.11.2", "opencv-python-headless==5.1.0.95", "onnxruntime==1.32.0",
+  "pyyaml==6.0.3",
 ]
 
 [project.optional-dependencies]
@@ -20,4 +21,4 @@ ocr = ["rapidocr-onnxruntime==1.4.4"]
 packages = ["afritech_matchdata", "afritech_matchdata.pipeline"]
 
 [tool.setuptools.package-data]
-afritech_matchdata = ["assets/*", "assets/fonts/*", "queries/*.sql", "LICENSE"]
+afritech_matchdata = ["assets/*", "assets/fonts/*", "queries/*.sql", "*.yaml", "LICENSE"]

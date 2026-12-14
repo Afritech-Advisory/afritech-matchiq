@@ -1,0 +1,57 @@
+# Saved questions for "Ask your match" (afritech_matchdata.ask). Each spec is what ask.parse reads from the
+# question with no team names given; "us" is the team the report or dashboard is for. Tests check that the
+# parse still gives exactly this spec, so a vocabulary change cannot quietly change a saved question.
+# "back five" with no number is read as 3 or more of the five deepest outfield opponents.
+questions:
+- id: bypass-3
+  question: Which passes took out 3 or more of their players?
+  spec:
+    actions:
+    - pass
+    team: us
+    min_bypassed: 3
+- id: midfield-line
+  question: Where did we break their midfield line?
+  spec:
+    team: us
+    midfield_line_broken: true
+- id: back-five
+  question: When did their back five get bypassed?
+  spec:
+    team: us
+    min_defenders_bypassed: 3
+- id: build-up-pace
+  question: Which of our build-ups were patient, and which were direct?
+  spec:
+    team: us
+    phase: build-up
+    group_by: directness
+- id: won-under-pressure
+  question: When were we under pressure when we won the ball?
+  spec:
+    actions:
+    - ball won
+    team: us
+    control_state: under pressure
+- id: cutbacks
+  question: Which cutbacks were available, and which did we take?
+  spec:
+    team: us
+    cutback:
+    - available
+    - taken
+    group_by: cutback
+- id: shoulder-check
+  question: Did our receivers check their shoulder before the ball came?
+  spec:
+    actions:
+    - reception
+    team: us
+    checked:
+    - 'yes'
+    - 'no'
+    group_by: checked_before_receiving
+- id: goal-starts
+  question: How did each goal start?
+  spec:
+    goal_start: true

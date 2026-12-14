@@ -1,0 +1,85 @@
+# "Ask your match" vocabulary (afritech_matchdata.ask). Plain words -> filters over the moments table.
+# Phrases are matched longest first, in lower case, after numbers written as words become digits.
+# A word that is in none of these lists is reported in the "How we read your question" line: never guessed.
+# Numbers, shirt numbers and minutes are read by patterns in ask.py (see the docstring there).
+
+actions:
+  pass: [pass, passes, passing, passed]
+  carry: [carry, carries, carried, dribble, dribbles, run with the ball, runs with the ball, drive, drives]
+  reception: [reception, receptions, receive, received, receiver, receivers, receiving]
+  shot: [shot, shots, shoot, shooting, effort, efforts, chance, chances]
+  goal: [goal, goals, scored, score]
+  ball won: [won the ball, win the ball, won it back, win it back, regain, regains, regained, recovery, recoveries,
+             recover, recovered, interception, interceptions, tackle, tackles, ball won, balls won]
+  key frame: [key frame, key frames, moment, moments, situation, situations]
+
+teams:
+  us: [we, us, our, ours, my team, my side]
+  them: [they, them, the opponent, the opposition, opposition, the other team]
+
+periods:
+  1: [first half, 1st half, before half-time, before half time, before the break]
+  2: [second half, 2nd half, after half-time, after half time, after the break]
+  3: [extra time, extra-time, first half of extra time]
+  5: [penalties, shoot-out, shootout]
+
+phases:
+  build-up: [build-up, build-ups, build up, build ups, buildup, buildups, building up, from the back, playing out]
+  progression: [progression, progressions, progressing, middle phase]
+  final third: [final third phase, attack, attacks, attacking, in possession in the final third]
+  finish: [finish, finishes, finishing, end product]
+  transition: [transition, transitions, counter, counters, counter-attack, counter-attacks, counter attack, counter attacks, on the break]
+
+zones:
+  box: [in the box, into the box, the box, box, penalty area, the area, inside the area]
+  final third: [final third, last third, attacking third]
+  middle third: [middle third, midfield, middle of the pitch, middle of the park]
+  defensive third: [defensive third, own third, our third, own box, deep]
+  wide: [wide, wing, wings, flank, flanks, out wide]
+
+control_state:
+  under pressure: [under pressure, pressed, pressured, under pressing, with pressure, tight]
+  in control: [in control, comfortable, under no pressure, with time, time on the ball, free]
+  contested: [contested, 50-50, fifty-fifty, duel, duels, loose ball, loose balls]
+
+directness:
+  direct: [direct, directly, quick, quickly, fast, long ball, long balls, vertical, straight]
+  patient: [patient, patiently, slow, slowly, short passing, keep the ball, kept the ball, possession play]
+
+cutback:
+  marker: [cutback, cutbacks, cut-back, cut-backs, cut back, cut backs, pull-back, pull-backs, pull back]
+  available: [available, on, open, there, possible]
+  taken: [take, took, taken, played, used, chose]
+  missed: [missed, not taken, ignored, wasted]
+
+checked:
+  marker: [check their shoulder, checked their shoulder, check his shoulder, check her shoulder, check shoulders,
+           shoulder check, shoulder checks, scan, scanned, scanning, scans, look over their shoulder,
+           looked over their shoulder, head check, head checks, check, checked, checks, look, looked]
+  yes: [did check, did scan]
+  no: [did not check, didn't check, never checked, did not scan, didn't scan, without checking, without scanning]
+
+# "took out 3 or more of their players", "bypassed", "beat" ... the count words come from the number patterns.
+bypass:
+  verbs: [took out, take out, takes out, taken out, taking out, bypass, bypassed, bypasses, bypassing, beat, beaten,
+          beats, went past, go past, got past, get past, eliminated, eliminate, eliminates, broke, break, breaks, broken,
+          breaking, through, past]
+  opponents: [opponents, opponent, players, player, of their players, of the opponents, opposition players, men, defenders out]
+  back five: [back five, back 5, back four, back 4, back line, back-line, backline, defensive line, last line,
+              five deepest, deepest five, defenders, defence, defense, their defence, their defense]
+  midfield line: [midfield line, middle line, midfield lines, their midfield, the midfield, midfield block, midfield unit]
+
+goal_start: [each goal start, goals start, goal start, start of each goal, how each goal started, build-up to each goal,
+             build-up to the goals, led to a goal, led to goals, lead to a goal, leading to a goal, ended in a goal,
+             ended in goals, end in a goal]
+
+# Known words that carry no filter on their own.
+stopwords: [a, an, the, of, in, on, at, by, to, for, with, from, into, out, and, or, but, which, what, where, when, how,
+            who, whom, whose, why, did, do, does, done, doing, was, were, is, are, be, been, being, get, got, gets,
+            getting, it, its, this, that, these, those, there, here, show, me, find, list, give, all, any, every, each,
+            more, most, many, much, some, ones, one, them, their, theirs, his, her, he, she, him, before, after, came,
+            come, comes, coming, arrived, arrives, team, side, times, time, please, can, could, would, should, i, you,
+            your, my, let, see, watch, clips, clip, play, plays, happened, happen, did, made, make, makes, start,
+            started, starts, line, lines, ever, also, than, only, just, so, then, up, down, over, under, behind,
+            between, minute, minutes, min, mins, half, game, match, during, while, about, as, if, not, no, yes,
+            have, has, had, shoulder, shoulders, head, ball]
