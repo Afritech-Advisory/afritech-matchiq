@@ -1,0 +1,54 @@
+{
+  "about": "Every MatchIQ 3D pitch analysis. tools/pitch3d_pages.py builds the match pages and the collection page (pitch-3d/) from this file, and the home site (afritechsports.github.io) builds its 3D collection from the published copy at https://afritech-advisory.github.io/afritech-matchiq/data/pitch-3d.json, so a new entry here joins both on the next build. Newest first.",
+  "analyses": [
+    {
+      "folder": "2026-11-17-kenya-south-africa-afcon-q",
+      "dataset": "kenya-v-south-africa",
+      "date": "2026-11-17",
+      "date_text": "17 November 2026",
+      "competition": "2027 Africa Cup of Nations qualifiers · Group D",
+      "fixture": "Kenya 1-2 South Africa",
+      "place": "Nyayo National Stadium, Nairobi",
+      "passages": 3,
+      "events": 9,
+      "summary": "The three goals, rebuilt on a 3D pitch with the threat each pass added and the coaching point each goal raises.",
+      "tagging": "eye",
+      "page": "film",
+      "sources": []
+    },
+    {
+      "folder": "2026-11-13-south-africa-kenya-afcon-q",
+      "dataset": "south-africa-v-kenya",
+      "date": "2026-11-13",
+      "date_text": "13 November 2026",
+      "competition": "2027 Africa Cup of Nations qualifiers · Group D",
+      "fixture": "South Africa 2-2 Kenya",
+      "place": "Johannesburg",
+      "passages": 10,
+      "events": 39,
+      "summary": "Ten passages from both halves, the four goals included, replayed on a 3D pitch with the threat each pass added and the coaching point each passage raises.",
+      "tagging": "eye",
+      "page": "new",
+      "sources": [
+        {"title": "Nation Africa | Battling Kenya hold South Africa in Johannesburg", "url": "https://nation.africa/kenya/sports/football/battling-kenya-hold-south-africa-in-johannesburg-5670310"}
+      ]
+    },
+    {
+      "folder": "2026-11-11-kenya-ivory-coast-u23-afcon-q",
+      "dataset": "kenya-u23-v-ivory-coast-u23",
+      "date": "2026-11-11",
+      "date_text": "11 November 2026",
+      "competition": "U-23 Africa Cup of Nations qualifiers · Second round, first leg",
+      "fixture": "Kenya U23 2-1 Ivory Coast U23",
+      "place": "Nyayo National Stadium, Nairobi",
+      "passages": 5,
+      "events": 28,
+      "summary": "Five second-half passages, the three goals included, replayed on a 3D pitch with the threat each pass added and the coaching point each passage raises.",
+      "tagging": "eye",
+      "page": "new",
+      "sources": [
+        {"title": "CAF | U-23 AFCON Qualifiers: Kenya stun Côte d'Ivoire, Cameroon and Mali cruise as Ghana and Algeria suffer defeats", "url": "https://www.cafonline.com/caf-u-23-africa-cup-of-nations/news/u-23-afcon-qualifiers-kenya-stun-cote-divoire-cameroon-and-mali-cruise-as-ghana-and-algeria-suffer-defeats/"}
+      ]
+    }
+  ]
+}

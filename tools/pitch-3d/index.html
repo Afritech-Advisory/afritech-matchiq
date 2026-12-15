@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title><!--MATCH_TITLE--></title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="<!--MATCH_DESC-->">
+<meta name="robots" content="index,follow">
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a class="brand" href="https://afritechsports.github.io/" aria-label="Afritech Sports"><img src="./src/assets/logo.webp" alt="Afritech Sports Technology and Innovation Group Limited" width="40" height="45"></a>
+    <div class="match">
+      <p class="eyebrow" id="eyebrow">MatchIQ 3D pitch analysis</p>
+      <h1><span class="team-name t0" id="team-0"></span> <span class="score" id="score">0–0</span> <span class="team-name t1" id="team-1"></span></h1>
+      <p class="intro">For coaches and analysts: press Play to replay each passage on a 3D pitch, with the coaching notes read aloud.</p>
+    </div>
+    <nav class="exits" aria-label="Afritech Sports">
+      <a class="chip" href="../"><i data-lucide="arrow-left"></i><span>Match page</span></a>
+      <a class="chip talk" href="https://afritechsports.github.io/?src=matchiq-3d#talk"><i data-lucide="message-circle"></i><span>Talk to us</span></a>
+    </nav>
+    <div class="views" role="group" aria-label="Camera view">
+      <button class="chip" data-view="broadcast" aria-pressed="true"><i data-lucide="video"></i><span>Broadcast</span></button>
+      <button class="chip" data-view="tactical" aria-pressed="false"><i data-lucide="layout-grid"></i><span>Tactical</span></button>
+      <button class="chip" data-view="goal" aria-pressed="false"><i data-lucide="goal"></i><span>Behind goal</span></button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="view" id="view">
+      <div id="scene" aria-label="3D pitch. Drag to orbit, pinch or scroll to zoom, click a player or ball path to inspect it."></div>
+      <div id="labels" aria-hidden="true"></div>
+      <div class="now" id="now" aria-live="polite"></div>
+      <div class="layers" role="group" aria-label="Layers">
+        <button class="chip" id="threat" aria-label="Threat surface"><i data-lucide="flame"></i><span id="threat-label">Threat</span></button>
+        <button class="chip" id="toggle-labels" aria-pressed="true"><i data-lucide="tag"></i><span>Values</span></button>
+        <button class="chip" id="toggle-grid" aria-pressed="true"><i data-lucide="grid-3x3"></i><span>Zones</span></button>
+      </div>
+      <p class="hint"><i data-lucide="mouse-pointer-click"></i>Click a player or ball path to inspect · drag to orbit</p>
+      <section class="card" id="card" hidden aria-live="polite"></section>
+      <p class="caption" id="caption" hidden></p>
+    </div>
+    <div class="timeline" role="group" aria-label="Playback">
+      <button class="icon-btn primary" id="play" aria-label="Play"><i data-lucide="play"></i></button>
+      <button class="icon-btn" id="step-back" aria-label="Back one frame"><i data-lucide="step-back"></i></button>
+      <button class="icon-btn" id="step-fwd" aria-label="Forward one frame"><i data-lucide="step-forward"></i></button>
+      <div class="track">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <input id="scrub" type="range" min="0" max="100" step="1" value="0" aria-label="Clip frame">
+      </div>
+      <div class="readout">
+        <output id="clock" for="scrub">0:00</output>
+        <span id="frame">frame 0</span>
+      </div>
+      <button class="icon-btn" id="restart" aria-label="Restart sequence"><i data-lucide="rotate-ccw"></i></button>
+      <button class="chip" id="speed" aria-label="Playback speed">1×</button>
+      <button class="icon-btn" id="voice" aria-pressed="true" aria-label="Voice notes on"><i data-lucide="volume-2"></i></button>
+    </div>
+  </main>
+
+  <aside class="panel">
+    <nav class="seqs" id="seqs" aria-label="Sequences"></nav>
+    <div class="totals" id="totals"></div>
+    <div class="tabs" role="tablist" aria-label="Sidebar">
+      <button class="tab" role="tab" id="tab-events" aria-controls="pane-events" aria-selected="true">Events</button>
+      <button class="tab" role="tab" id="tab-notes" aria-controls="pane-notes" aria-selected="false">Coaching notes</button>
+      <button class="tab" role="tab" id="tab-clip" aria-controls="pane-clip" aria-selected="false">Match clip</button>
+    </div>
+
+    <div id="pane-events" role="tabpanel" aria-labelledby="tab-events">
+      <ol class="events" id="events"></ol>
+    </div>
+
+    <div id="pane-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+      <div>
+        <p class="kicker">From the tagged events</p>
+        <p id="voice-help">Read aloud when you press Play. Turn the voice off with the speaker button.</p>
+        <ul id="notes"></ul>
+      </div>
+      <div>
+        <label for="coach-notes" class="kicker">Your notes on this sequence</label>
+        <textarea id="coach-notes" rows="5" placeholder="Type coaching points here. They are saved in this browser only."
+         ></textarea>
+        <p id="notes-status">Saved in this browser only. Not shared with other viewers.</p>
+      </div>
+    </div>
+
+    <div id="pane-clip" role="tabpanel" aria-labelledby="tab-clip" hidden>
+      <div>
+        <!-- Video slot. The clip loads from clip.src beside this page (see the dataset); the device picker is the fallback. -->
+        <video id="clip" muted playsinline preload="metadata"></video>
+        <div id="clip-empty">
+          Load the match clip to watch it alongside the 3D pitch.
+        </div>
+      </div>
+      <label id="clip-pick" class="chip" for="clip-file"><i data-lucide="upload"></i><span>Load clip from this device</span></label>
+      <input id="clip-file" type="file" accept="video/*">
+      <p id="clip-status">
+        Load the match clip from your device and it plays in step with the timeline, frame for frame.
+      </p>
+    </div>
+
+    <div class="legend">
+      <span><i class="sw arc t0"></i><span id="legend-0">Ball path</span></span>
+      <span><i class="sw arc t1"></i><span id="legend-1">Ball path</span></span>
+      <span><i class="sw dash"></i>Carry</span>
+      <span><i class="sw ring"></i>Duel or regain</span>
+      <span><i class="sw wash"></i>Threat, low to high</span>
+    </div>
+    <details class="source">
+      <summary><i data-lucide="info"></i>About this analysis</summary>
+      <dl id="source"></dl>
+    </details>
+  </aside>
+</div>
+<!-- Tracking dataset. In the built page it can be edited here with no rebuild. Source: matches/<match>.json -->
+<script type="application/json" id="tracking-data">
+<!--MATCH_DATA-->
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
