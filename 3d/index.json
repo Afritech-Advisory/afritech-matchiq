@@ -1,0 +1,94 @@
+{
+ "index": {
+  "en": "https://afritech-advisory.github.io/afritech-matchiq/3d/",
+  "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/3d/",
+  "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/3d/",
+  "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/3d/"
+ },
+ "matches": [
+  {
+   "date": "2026-11-17",
+   "title": {
+    "en": "Kenya 1-2 South Africa",
+    "fr": "Kenya 1-2 Afrique du Sud",
+    "sw": "Kenya 1-2 Afrika Kusini",
+    "pt": "Quênia 1-2 África do Sul"
+   },
+   "competition": {
+    "en": "2027 Africa Cup of Nations qualifiers · Group D",
+    "fr": "Éliminatoires de la Coupe d'Afrique des nations 2027 · Groupe D",
+    "sw": "Mechi za kufuzu Kombe la Mataifa ya Afrika 2027 · Kundi D",
+    "pt": "Eliminatórias da Copa Africana de Nações 2027 · Grupo D"
+   },
+   "when": {
+    "en": "17 November 2026 · Nyayo National Stadium, Nairobi",
+    "fr": "17 novembre 2026 · Stade national Nyayo, Nairobi",
+    "sw": "17 Novemba 2026 · Uwanja wa Taifa wa Nyayo, Nairobi",
+    "pt": "17 de novembro de 2026 · Estádio Nacional Nyayo, Nairóbi"
+   },
+   "tagging": "by-eye",
+   "url": {
+    "en": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/matches/2026-11-17-kenya-south-africa-afcon-q/#3d"
+   }
+  },
+  {
+   "date": "2026-11-13",
+   "title": {
+    "en": "South Africa 2-2 Kenya",
+    "fr": "Afrique du Sud 2-2 Kenya",
+    "sw": "Afrika Kusini 2-2 Kenya",
+    "pt": "África do Sul 2-2 Quênia"
+   },
+   "competition": {
+    "en": "2027 Africa Cup of Nations qualifiers · Group D",
+    "fr": "Éliminatoires de la Coupe d'Afrique des nations 2027 · Groupe D",
+    "sw": "Mechi za kufuzu Kombe la Mataifa ya Afrika 2027 · Kundi D",
+    "pt": "Eliminatórias da Copa Africana de Nações 2027 · Grupo D"
+   },
+   "when": {
+    "en": "13 November 2026 · Orlando Stadium, Johannesburg",
+    "fr": "13 novembre 2026 · Orlando Stadium, Johannesburg",
+    "sw": "13 Novemba 2026 · Uwanja wa Orlando, Johannesburg",
+    "pt": "13 de novembro de 2026 · Estádio Orlando, Joanesburgo"
+   },
+   "tagging": "by-eye",
+   "url": {
+    "en": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/matches/2026-11-13-south-africa-kenya-afcon-q/"
+   }
+  },
+  {
+   "date": "2026-11-11",
+   "title": {
+    "en": "Kenya U23 2-1 Ivory Coast U23",
+    "fr": "Kenya U23 2-1 Côte d'Ivoire U23",
+    "sw": "Kenya U23 2-1 Ivory Coast U23",
+    "pt": "Quênia Sub-23 2-1 Costa do Marfim Sub-23"
+   },
+   "competition": {
+    "en": "2027 U-23 Africa Cup of Nations qualifiers · First leg",
+    "fr": "Éliminatoires de la CAN U23 2027 · Match aller",
+    "sw": "Mechi za kufuzu AFCON U23 2027 · Mkondo wa kwanza",
+    "pt": "Eliminatórias da Copa Africana Sub-23 2027 · Jogo de ida"
+   },
+   "when": {
+    "en": "11 November 2026 · Nyayo National Stadium, Nairobi",
+    "fr": "11 novembre 2026 · Stade national Nyayo, Nairobi",
+    "sw": "11 Novemba 2026 · Uwanja wa Taifa wa Nyayo, Nairobi",
+    "pt": "11 de novembro de 2026 · Estádio Nacional Nyayo, Nairóbi"
+   },
+   "tagging": "by-eye",
+   "url": {
+    "en": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/"
+   }
+  }
+ ]
+}

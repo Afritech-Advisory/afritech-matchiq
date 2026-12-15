@@ -1,0 +1,517 @@
+{
+ "3D pitch analysis": {
+  "fr": "Analyse 3D sur terrain",
+  "sw": "Uchambuzi wa uwanja wa 3D",
+  "pt": "Análise 3D em campo"
+ },
+ "Tagged by eye from broadcast footage": {
+  "fr": "Marquage à l'œil sur images de diffusion",
+  "sw": "Matukio yaliwekwa kwa macho kutoka video ya matangazo",
+  "pt": "Marcação a olho a partir das imagens da transmissão"
+ },
+ "{team} ball path": {
+  "fr": "Trajectoire du ballon, {team}",
+  "sw": "Njia ya mpira, {team}",
+  "pt": "Trajetória da bola, {team}"
+ },
+ "{team} goal": {
+  "fr": "But de {team}",
+  "sw": "Goli la {team}",
+  "pt": "Gol de {team}"
+ },
+ "Threat: off": {
+  "fr": "Menace : désactivée",
+  "sw": "Hatari: imezimwa",
+  "pt": "Ameaça: desligada"
+ },
+ "Threat: {team}": {
+  "fr": "Menace : {team}",
+  "sw": "Hatari: {team}",
+  "pt": "Ameaça: {team}"
+ },
+ "Pause": {
+  "fr": "Pause",
+  "sw": "Simamisha",
+  "pt": "Pausar"
+ },
+ "Play": {
+  "fr": "Lecture",
+  "sw": "Cheza",
+  "pt": "Reproduzir"
+ },
+ "Threat added, {team}": {
+  "fr": "Menace créée, {team}",
+  "sw": "Hatari iliyoongezwa, {team}",
+  "pt": "Ameaça criada, {team}"
+ },
+ "Shot quality": {
+  "fr": "Qualité du tir",
+  "sw": "Ubora wa shuti",
+  "pt": "Qualidade da finalização"
+ },
+ "No shot": {
+  "fr": "Pas de tir",
+  "sw": "Hakuna shuti",
+  "pt": "Sem finalização"
+ },
+ "Tagged events": {
+  "fr": "Actions marquées",
+  "sw": "Matukio yaliyowekwa alama",
+  "pt": "Ações marcadas"
+ },
+ "No.": {
+  "fr": "N°",
+  "sw": "Na.",
+  "pt": "Nº"
+ },
+ "Goal": {
+  "fr": "But",
+  "sw": "Goli",
+  "pt": "Gol"
+ },
+ "incomplete": {
+  "fr": "incomplète",
+  "sw": "haikufika",
+  "pt": "incompleta"
+ },
+ "Voice notes on": {
+  "fr": "Notes lues à voix haute",
+  "sw": "Sauti ya maelezo imewashwa",
+  "pt": "Narração ligada"
+ },
+ "Voice notes off": {
+  "fr": "Notes non lues",
+  "sw": "Sauti ya maelezo imezimwa",
+  "pt": "Narração desligada"
+ },
+ "Read aloud when you press Play. Turn the voice off with the speaker button.": {
+  "fr": "Lues à voix haute quand vous appuyez sur Lecture. Coupez la voix avec le bouton haut-parleur.",
+  "sw": "Husomwa kwa sauti unapobonyeza Cheza. Zima sauti kwa kitufe cha spika.",
+  "pt": "Lidas em voz alta quando você aperta Reproduzir. Desligue a voz no botão do alto-falante."
+ },
+ "This browser cannot read the notes aloud.": {
+  "fr": "Ce navigateur ne peut pas lire les notes à voix haute.",
+  "sw": "Kivinjari hiki hakiwezi kusoma maelezo kwa sauti.",
+  "pt": "Este navegador não consegue ler as notas em voz alta."
+ },
+ "Saved in this browser only. Not shared with other viewers.": {
+  "fr": "Enregistrées dans ce navigateur uniquement. Non partagées avec les autres lecteurs.",
+  "sw": "Huhifadhiwa kwenye kivinjari hiki pekee. Hazionekani kwa watazamaji wengine.",
+  "pt": "Salvas apenas neste navegador. Não são compartilhadas com outros leitores."
+ },
+ "This browser is not allowing saved notes. Copy your text before closing.": {
+  "fr": "Ce navigateur n'enregistre pas les notes. Copiez votre texte avant de fermer.",
+  "sw": "Kivinjari hiki hakiruhusu kuhifadhi maelezo. Nakili maandishi yako kabla ya kufunga.",
+  "pt": "Este navegador não permite salvar notas. Copie o texto antes de fechar."
+ },
+ "Key frames": {
+  "fr": "Images clés",
+  "sw": "Picha muhimu",
+  "pt": "Quadros-chave"
+ },
+ "Key frames: match broadcast, used for match analysis with the permission of the rights holder.": {
+  "fr": "Images clés : diffusion du match, utilisées pour l'analyse avec l'autorisation du détenteur des droits.",
+  "sw": "Picha muhimu: matangazo ya mechi, zimetumika kwa uchambuzi kwa ruhusa ya mwenye haki.",
+  "pt": "Quadros-chave: transmissão da partida, usados para análise com a permissão do detentor dos direitos."
+ },
+ "zone": {
+  "fr": "zone",
+  "sw": "eneo",
+  "pt": "zona"
+ },
+ "Start": {
+  "fr": "Départ",
+  "sw": "Mwanzo",
+  "pt": "Início"
+ },
+ "End": {
+  "fr": "Arrivée",
+  "sw": "Mwisho",
+  "pt": "Fim"
+ },
+ "Distance": {
+  "fr": "Distance",
+  "sw": "Umbali",
+  "pt": "Distância"
+ },
+ "fixed value": {
+  "fr": "valeur fixée",
+  "sw": "thamani iliyowekwa",
+  "pt": "valor fixo"
+ },
+ "Threat": {
+  "fr": "Menace",
+  "sw": "Hatari",
+  "pt": "Ameaça"
+ },
+ "not credited": {
+  "fr": "non comptée",
+  "sw": "haikuhesabiwa",
+  "pt": "não contabilizada"
+ },
+ "Threat here": {
+  "fr": "Menace ici",
+  "sw": "Hatari hapa",
+  "pt": "Ameaça aqui"
+ },
+ "Clicked point": {
+  "fr": "Point choisi",
+  "sw": "Sehemu uliyobofya",
+  "pt": "Ponto clicado"
+ },
+ "up": {
+  "fr": "de haut",
+  "sw": "juu",
+  "pt": "de altura"
+ },
+ "Clip frame": {
+  "fr": "Image du clip",
+  "sw": "Fremu ya klipu",
+  "pt": "Quadro do clipe"
+ },
+ "Close": {
+  "fr": "Fermer",
+  "sw": "Funga",
+  "pt": "Fechar"
+ },
+ "Pressure on the ball": {
+  "fr": "Pression sur le porteur",
+  "sw": "Shinikizo kwa mwenye mpira",
+  "pt": "Pressão na bola"
+ },
+ "The surrounding players are out of shot at this moment. The ring marks the 5 m zone around the ball.": {
+  "fr": "Les joueurs autour sont hors champ à ce moment. Le cercle marque la zone de 5 m autour du ballon.",
+  "sw": "Wachezaji wa karibu hawaonekani kwenye picha wakati huu. Duara linaonyesha eneo la mita 5 kuzunguka mpira.",
+  "pt": "Os jogadores ao redor estão fora da imagem neste momento. O anel marca a zona de 5 m em volta da bola."
+ },
+ "Watch the video": {
+  "fr": "Voir la vidéo",
+  "sw": "Tazama video",
+  "pt": "Ver o vídeo"
+ },
+ "Match": {
+  "fr": "Match",
+  "sw": "Mechi",
+  "pt": "Partida"
+ },
+ "Timing": {
+  "fr": "Temps",
+  "sw": "Muda",
+  "pt": "Tempo"
+ },
+ "The footage has no match clock or scoreboard, so every time on this page is minutes and seconds into the clip, not the match minute.": {
+  "fr": "Les images n'affichent ni chronomètre ni score : chaque temps sur cette page est compté en minutes et secondes depuis le début du clip, et non en minute de match.",
+  "sw": "Video haina saa ya mechi wala ubao wa matokeo, kwa hiyo kila muda kwenye ukurasa huu ni dakika na sekunde tangu mwanzo wa klipu, si dakika ya mechi.",
+  "pt": "As imagens não mostram relógio nem placar, então cada tempo nesta página é contado em minutos e segundos do clipe, e não no minuto da partida."
+ },
+ "Footage": {
+  "fr": "Images",
+  "sw": "Video",
+  "pt": "Imagens"
+ },
+ "Data": {
+  "fr": "Données",
+  "sw": "Data",
+  "pt": "Dados"
+ },
+ "Tagged by eye: we tagged {n} events across {s} sequences on a 105 × 68 m pitch.": {
+  "fr": "Marquage à l'œil : nous avons marqué {n} actions sur {s} séquences, sur un terrain de 105 × 68 m.",
+  "sw": "Imewekwa kwa macho: tuliweka alama matukio {n} katika mfululizo {s} kwenye uwanja wa mita 105 × 68.",
+  "pt": "Marcação a olho: marcamos {n} ações em {s} sequências, num campo de 105 × 68 m."
+ },
+ "Threat and xG": {
+  "fr": "Menace et xG",
+  "sw": "Hatari na xG",
+  "pt": "Ameaça e xG"
+ },
+ "The threat surface shows how likely possession in each area is to lead to a goal, rising toward the penalty box, and lifts where the selected team built threat in the sequence on screen. Shot quality (xG) comes from shot distance and goal angle.": {
+  "fr": "La surface de menace montre la probabilité qu'une possession dans chaque zone mène à un but ; elle monte vers la surface de réparation et s'élève là où l'équipe choisie a créé du danger dans la séquence affichée. La qualité du tir (xG) dépend de la distance et de l'angle de tir.",
+  "sw": "Uso wa hatari unaonyesha uwezekano wa umiliki wa mpira katika kila eneo kuzaa goli; unapanda kuelekea eneo la hatari, na huinuka pale timu iliyochaguliwa ilipojenga hatari katika mfululizo ulio kwenye skrini. Ubora wa shuti (xG) unatokana na umbali wa shuti na pembe ya goli.",
+  "pt": "A superfície de ameaça mostra a probabilidade de a posse em cada zona levar a um gol; ela sobe em direção à grande área e se eleva onde o time escolhido criou perigo na sequência na tela. A qualidade da finalização (xG) vem da distância e do ângulo do chute."
+ },
+ "Next": {
+  "fr": "Ensuite",
+  "sw": "Kinachofuata",
+  "pt": "Próximo passo"
+ },
+ "Full-match footage lets us extend this to every possession and every player on the pitch.": {
+  "fr": "Avec les images du match entier, nous étendons ce travail à chaque possession et à chaque joueur sur le terrain.",
+  "sw": "Video ya mechi nzima inaturuhusu kupanua uchambuzi huu kwa kila umiliki wa mpira na kila mchezaji uwanjani.",
+  "pt": "Com as imagens da partida inteira, ampliamos este trabalho para cada posse e cada jogador em campo."
+ },
+ "clip": {
+  "fr": "clip",
+  "sw": "klipu",
+  "pt": "clipe"
+ },
+ "frame": {
+  "fr": "image",
+  "sw": "fremu",
+  "pt": "quadro"
+ },
+ "{n} opponent within 5 m, nearest about {d} m. Read from the frame by eye.": {
+  "fr": "{n} adversaire à moins de 5 m, le plus proche à environ {d} m. Lu à l'œil sur l'image.",
+  "sw": "Mpinzani {n} ndani ya mita 5, aliye karibu zaidi takriban mita {d}. Imesomwa kwa macho kutoka kwenye picha.",
+  "pt": "{n} adversário a menos de 5 m, o mais próximo a cerca de {d} m. Lido a olho no quadro."
+ },
+ "{n} opponents within 5 m, nearest about {d} m. Read from the frame by eye.": {
+  "fr": "{n} adversaires à moins de 5 m, le plus proche à environ {d} m. Lu à l'œil sur l'image.",
+  "sw": "Wapinzani {n} ndani ya mita 5, aliye karibu zaidi takriban mita {d}. Imesomwa kwa macho kutoka kwenye picha.",
+  "pt": "{n} adversários a menos de 5 m, o mais próximo a cerca de {d} m. Lido a olho no quadro."
+ },
+ "Build-up": {
+  "fr": "Construction",
+  "sw": "Ujenzi wa shambulizi",
+  "pt": "Construção"
+ },
+ "Strike": {
+  "fr": "Frappe",
+  "sw": "Shuti",
+  "pt": "Finalização"
+ },
+ "Ball in the net": {
+  "fr": "Ballon au fond",
+  "sw": "Mpira wavuni",
+  "pt": "Bola na rede"
+ },
+ "Key frame": {
+  "fr": "Image clé",
+  "sw": "Picha muhimu",
+  "pt": "Quadro-chave"
+ },
+ "Throw-in": {
+  "fr": "Touche",
+  "sw": "Kurusha",
+  "pt": "Lateral"
+ },
+ "Pass": {
+  "fr": "Passe",
+  "sw": "Pasi",
+  "pt": "Passe"
+ },
+ "Cross": {
+  "fr": "Centre",
+  "sw": "Krosi",
+  "pt": "Cruzamento"
+ },
+ "Carry": {
+  "fr": "Conduite",
+  "sw": "Kukimbia na mpira",
+  "pt": "Condução"
+ },
+ "Take-on": {
+  "fr": "Dribble",
+  "sw": "Chenga",
+  "pt": "Drible"
+ },
+ "Shot": {
+  "fr": "Tir",
+  "sw": "Shuti",
+  "pt": "Finalização"
+ },
+ "Clearance": {
+  "fr": "Dégagement",
+  "sw": "Kuondoa hatari",
+  "pt": "Afastamento"
+ },
+ "Recovery": {
+  "fr": "Récupération",
+  "sw": "Kurejesha mpira",
+  "pt": "Recuperação"
+ },
+ "Tackle": {
+  "fr": "Tacle",
+  "sw": "Kukaba",
+  "pt": "Desarme"
+ },
+ "Keeper claim": {
+  "fr": "Prise du gardien",
+  "sw": "Kipa anadaka",
+  "pt": "Defesa do goleiro"
+ },
+ "Keeper kick": {
+  "fr": "Dégagement du gardien",
+  "sw": "Teke la kipa",
+  "pt": "Tiro de meta do goleiro"
+ },
+ "Saved": {
+  "fr": "Arrêté",
+  "sw": "Limeokolewa",
+  "pt": "Defendido"
+ },
+ "Off target": {
+  "fr": "Non cadré",
+  "sw": "Nje ya lango",
+  "pt": "Para fora"
+ },
+ "high": {
+  "fr": "forte",
+  "sw": "juu",
+  "pt": "alta"
+ },
+ "medium": {
+  "fr": "moyenne",
+  "sw": "wastani",
+  "pt": "média"
+ },
+ "low": {
+  "fr": "faible",
+  "sw": "chini",
+  "pt": "baixa"
+ },
+ "Camera view": {
+  "fr": "Vue caméra",
+  "sw": "Mwonekano wa kamera",
+  "pt": "Visão da câmera"
+ },
+ "3D pitch. Drag to orbit, pinch or scroll to zoom, click a player or ball path to inspect it.": {
+  "fr": "Terrain 3D. Faites glisser pour tourner, pincez ou faites défiler pour zoomer, cliquez sur un joueur ou une trajectoire pour l'examiner.",
+  "sw": "Uwanja wa 3D. Buruta kuzungusha, bana au sogeza kukuza, bofya mchezaji au njia ya mpira kuikagua.",
+  "pt": "Campo 3D. Arraste para girar, use pinça ou rolagem para ampliar, clique num jogador ou trajetória para examinar."
+ },
+ "Layers": {
+  "fr": "Calques",
+  "sw": "Tabaka",
+  "pt": "Camadas"
+ },
+ "Threat surface": {
+  "fr": "Surface de menace",
+  "sw": "Uso wa hatari",
+  "pt": "Superfície de ameaça"
+ },
+ "Playback": {
+  "fr": "Lecture",
+  "sw": "Uchezaji",
+  "pt": "Reprodução"
+ },
+ "Back one frame": {
+  "fr": "Image précédente",
+  "sw": "Rudi fremu moja",
+  "pt": "Voltar um quadro"
+ },
+ "Forward one frame": {
+  "fr": "Image suivante",
+  "sw": "Songa fremu moja",
+  "pt": "Avançar um quadro"
+ },
+ "Restart sequence": {
+  "fr": "Relancer la séquence",
+  "sw": "Anza mfululizo upya",
+  "pt": "Reiniciar sequência"
+ },
+ "Playback speed": {
+  "fr": "Vitesse de lecture",
+  "sw": "Kasi ya uchezaji",
+  "pt": "Velocidade"
+ },
+ "Sequences": {
+  "fr": "Séquences",
+  "sw": "Mifululizo",
+  "pt": "Sequências"
+ },
+ "Sidebar": {
+  "fr": "Panneau latéral",
+  "sw": "Upau wa pembeni",
+  "pt": "Painel lateral"
+ },
+ "Type coaching points here. They are saved in this browser only.": {
+  "fr": "Notez ici vos points de coaching. Ils sont enregistrés dans ce navigateur uniquement.",
+  "sw": "Andika hoja za ukocha hapa. Zinahifadhiwa kwenye kivinjari hiki pekee.",
+  "pt": "Escreva aqui seus pontos de treino. Eles ficam salvos apenas neste navegador."
+ },
+ "Broadcast": {
+  "fr": "Diffusion",
+  "sw": "Matangazo",
+  "pt": "Transmissão"
+ },
+ "Tactical": {
+  "fr": "Tactique",
+  "sw": "Kimbinu",
+  "pt": "Tática"
+ },
+ "Behind goal": {
+  "fr": "Derrière le but",
+  "sw": "Nyuma ya goli",
+  "pt": "Atrás do gol"
+ },
+ "Values": {
+  "fr": "Valeurs",
+  "sw": "Thamani",
+  "pt": "Valores"
+ },
+ "Zones": {
+  "fr": "Zones",
+  "sw": "Maeneo",
+  "pt": "Zonas"
+ },
+ "Click a player or ball path to inspect · drag to orbit": {
+  "fr": "Cliquez sur un joueur ou une trajectoire pour l'examiner · faites glisser pour tourner",
+  "sw": "Bofya mchezaji au njia ya mpira kuikagua · buruta kuzungusha",
+  "pt": "Clique num jogador ou trajetória para examinar · arraste para girar"
+ },
+ "frame 0": {
+  "fr": "image 0",
+  "sw": "fremu 0",
+  "pt": "quadro 0"
+ },
+ "Events": {
+  "fr": "Actions",
+  "sw": "Matukio",
+  "pt": "Ações"
+ },
+ "Coaching notes": {
+  "fr": "Notes de coaching",
+  "sw": "Maelezo ya ukocha",
+  "pt": "Notas de treino"
+ },
+ "Match clip": {
+  "fr": "Clip du match",
+  "sw": "Klipu ya mechi",
+  "pt": "Clipe da partida"
+ },
+ "From the tagged events": {
+  "fr": "D'après les actions marquées",
+  "sw": "Kutoka kwa matukio yaliyowekwa alama",
+  "pt": "A partir das ações marcadas"
+ },
+ "Your notes on this sequence": {
+  "fr": "Vos notes sur cette séquence",
+  "sw": "Maelezo yako kuhusu mfululizo huu",
+  "pt": "Suas notas sobre esta sequência"
+ },
+ "Load the match clip to watch it alongside the 3D pitch.": {
+  "fr": "Chargez le clip du match pour le voir à côté du terrain 3D.",
+  "sw": "Pakia klipu ya mechi uitazame pamoja na uwanja wa 3D.",
+  "pt": "Carregue o clipe da partida para vê-lo ao lado do campo 3D."
+ },
+ "Load clip from this device": {
+  "fr": "Charger le clip depuis cet appareil",
+  "sw": "Pakia klipu kutoka kifaa hiki",
+  "pt": "Carregar o clipe deste aparelho"
+ },
+ "Load the match clip from your device and it plays in step with the timeline, frame for frame.": {
+  "fr": "Chargez le clip du match depuis votre appareil : il suit la frise image par image.",
+  "sw": "Pakia klipu ya mechi kutoka kifaa chako na itacheza sambamba na mstari wa muda, fremu kwa fremu.",
+  "pt": "Carregue o clipe da partida do seu aparelho e ele acompanha a linha do tempo, quadro a quadro."
+ },
+ "Ball path": {
+  "fr": "Trajectoire du ballon",
+  "sw": "Njia ya mpira",
+  "pt": "Trajetória da bola"
+ },
+ "Duel or regain": {
+  "fr": "Duel ou récupération",
+  "sw": "Pambano au kurejesha mpira",
+  "pt": "Duelo ou recuperação"
+ },
+ "Threat, low to high": {
+  "fr": "Menace, de faible à forte",
+  "sw": "Hatari, chini hadi juu",
+  "pt": "Ameaça, de baixa a alta"
+ },
+ "About this analysis": {
+  "fr": "À propos de cette analyse",
+  "sw": "Kuhusu uchambuzi huu",
+  "pt": "Sobre esta análise"
+ }
+}
