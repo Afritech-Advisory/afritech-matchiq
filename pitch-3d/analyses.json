@@ -1,0 +1,139 @@
+{
+ "analyses": [
+  {
+   "url": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-17-kenya-south-africa-afcon-q/",
+   "pitch": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-17-kenya-south-africa-afcon-q/3d/",
+   "poster": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-17-kenya-south-africa-afcon-q/poster.webp",
+   "date": "2026-11-17",
+   "tagging": "eye",
+   "passages": 3,
+   "events": 9,
+   "fixture": {
+    "en": "Kenya 1-2 South Africa",
+    "fr": "Kenya 1-2 Afrique du Sud",
+    "sw": "Kenya 1-2 Afrika Kusini",
+    "pt": "Quênia 1-2 África do Sul"
+   },
+   "competition": {
+    "en": "2027 Africa Cup of Nations qualifiers · Group D",
+    "fr": "Éliminatoires de la Coupe d'Afrique des nations 2027 · Groupe D",
+    "sw": "Mechi za kufuzu Kombe la Mataifa ya Afrika 2027 · Kundi D",
+    "pt": "Eliminatórias da Copa Africana de Nações 2027 · Grupo D"
+   },
+   "meta": {
+    "en": "17 November 2026 · Nyayo National Stadium, Nairobi",
+    "fr": "17 novembre 2026 · Stade national Nyayo, Nairobi",
+    "sw": "17 Novemba 2026 · Uwanja wa Taifa wa Nyayo, Nairobi",
+    "pt": "17 de novembro de 2026 · Estádio Nacional Nyayo, Nairóbi"
+   },
+   "lead": {
+    "en": "For coaches and analysts: the three goals, rebuilt on a 3D pitch with the threat each pass added and the coaching point each goal raises.",
+    "fr": "Pour les entraîneurs et les analystes : les trois buts, reconstruits sur un terrain 3D avec la menace apportée par chaque passe et le point de coaching que soulève chaque but.",
+    "sw": "Kwa makocha na wachambuzi: mabao matatu, yamejengwa upya kwenye uwanja wa 3D, yakionyesha tishio lililoongezwa na kila pasi na funzo la ukocha la kila bao.",
+    "pt": "Para treinadores e analistas: os três gols, reconstruídos num campo 3D com a ameaça que cada passe acrescentou e o ponto de treino que cada gol levanta."
+   },
+   "tag": {
+    "en": "Tagged by eye",
+    "fr": "Relevé à l’œil",
+    "sw": "Alama kwa macho",
+    "pt": "Marcação a olho"
+   },
+   "alt": {
+    "en": "The 3D pitch for Kenya 1-2 South Africa: ball paths, threat values and the goal list",
+    "fr": "Le terrain 3D de Kenya 1-2 Afrique du Sud : trajectoires du ballon, valeurs de menace et liste des buts",
+    "sw": "Uwanja wa 3D wa Kenya 1-2 Afrika Kusini: njia za mpira, thamani za tishio na orodha ya mabao",
+    "pt": "O campo 3D de Quênia 1-2 África do Sul: trajetórias da bola, valores de ameaça e lista de gols"
+   }
+  },
+  {
+   "url": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-13-south-africa-kenya-afcon-q/",
+   "pitch": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-13-south-africa-kenya-afcon-q/3d/",
+   "poster": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-13-south-africa-kenya-afcon-q/poster.webp",
+   "date": "2026-11-13",
+   "tagging": "eye",
+   "passages": 10,
+   "events": 39,
+   "fixture": {
+    "en": "South Africa 2-2 Kenya",
+    "fr": "Afrique du Sud 2-2 Kenya",
+    "sw": "Afrika Kusini 2-2 Kenya",
+    "pt": "África do Sul 2-2 Quênia"
+   },
+   "competition": {
+    "en": "2027 Africa Cup of Nations qualifiers · Group D",
+    "fr": "Éliminatoires de la Coupe d'Afrique des nations 2027 · Groupe D",
+    "sw": "Mechi za kufuzu Kombe la Mataifa ya Afrika 2027 · Kundi D",
+    "pt": "Eliminatórias da Copa Africana de Nações 2027 · Grupo D"
+   },
+   "meta": {
+    "en": "13 November 2026 · Johannesburg",
+    "fr": "13 novembre 2026 · Johannesburg",
+    "sw": "13 Novemba 2026 · Johannesburg",
+    "pt": "13 de novembro de 2026 · Joanesburgo"
+   },
+   "lead": {
+    "en": "For coaches and analysts: ten passages from both halves, the four goals included, replayed on a 3D pitch with the threat each pass added and the coaching point each passage raises.",
+    "fr": "Pour les entraîneurs et les analystes : dix séquences des deux périodes, dont les quatre buts, rejouées sur un terrain 3D avec la menace apportée par chaque passe et le point de coaching que soulève chaque séquence.",
+    "sw": "Kwa makocha na wachambuzi: matukio kumi ya vipindi vyote viwili, pamoja na mabao manne, yamerudiwa kwenye uwanja wa 3D, yakionyesha tishio lililoongezwa na kila pasi na funzo la ukocha la kila tukio.",
+    "pt": "Para treinadores e analistas: dez lances dos dois tempos, incluindo os quatro gols, reproduzidos num campo 3D com a ameaça que cada passe acrescentou e o ponto de treino que cada lance levanta."
+   },
+   "tag": {
+    "en": "Tagged by eye",
+    "fr": "Relevé à l’œil",
+    "sw": "Alama kwa macho",
+    "pt": "Marcação a olho"
+   },
+   "alt": {
+    "en": "The 3D pitch for South Africa 2-2 Kenya: ball paths, threat values and the passage list",
+    "fr": "Le terrain 3D d’Afrique du Sud 2-2 Kenya : trajectoires du ballon, valeurs de menace et liste des séquences",
+    "sw": "Uwanja wa 3D wa Afrika Kusini 2-2 Kenya: njia za mpira, thamani za tishio na orodha ya matukio",
+    "pt": "O campo 3D de África do Sul 2-2 Quênia: trajetórias da bola, valores de ameaça e lista de lances"
+   }
+  },
+  {
+   "url": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+   "pitch": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/3d/",
+   "poster": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/poster.webp",
+   "date": "2026-11-11",
+   "tagging": "eye",
+   "passages": 5,
+   "events": 28,
+   "fixture": {
+    "en": "Kenya U23 2-1 Ivory Coast U23",
+    "fr": "Kenya U23 2-1 Côte d'Ivoire U23",
+    "sw": "Kenya U23 2-1 Côte d'Ivoire U23",
+    "pt": "Quênia Sub-23 2-1 Costa do Marfim Sub-23"
+   },
+   "competition": {
+    "en": "U-23 Africa Cup of Nations qualifiers · Second round, first leg",
+    "fr": "Éliminatoires de la Coupe d'Afrique des nations U-23 · Deuxième tour, match aller",
+    "sw": "Mechi za kufuzu Kombe la Mataifa ya Afrika U-23 · Raundi ya pili, mkondo wa kwanza",
+    "pt": "Eliminatórias da Copa Africana de Nações Sub-23 · Segunda fase, jogo de ida"
+   },
+   "meta": {
+    "en": "11 November 2026 · Nyayo National Stadium, Nairobi",
+    "fr": "11 novembre 2026 · Stade national Nyayo, Nairobi",
+    "sw": "11 Novemba 2026 · Uwanja wa Taifa wa Nyayo, Nairobi",
+    "pt": "11 de novembro de 2026 · Estádio Nacional Nyayo, Nairóbi"
+   },
+   "lead": {
+    "en": "For coaches and analysts: five second-half passages, the three goals included, replayed on a 3D pitch with the threat each pass added and the coaching point each passage raises.",
+    "fr": "Pour les entraîneurs et les analystes : cinq séquences de la seconde période, dont les trois buts, rejouées sur un terrain 3D avec la menace apportée par chaque passe et le point de coaching que soulève chaque séquence.",
+    "sw": "Kwa makocha na wachambuzi: matukio matano ya kipindi cha pili, pamoja na mabao matatu, yamerudiwa kwenye uwanja wa 3D, yakionyesha tishio lililoongezwa na kila pasi na funzo la ukocha la kila tukio.",
+    "pt": "Para treinadores e analistas: cinco lances do segundo tempo, incluindo os três gols, reproduzidos num campo 3D com a ameaça que cada passe acrescentou e o ponto de treino que cada lance levanta."
+   },
+   "tag": {
+    "en": "Tagged by eye",
+    "fr": "Relevé à l’œil",
+    "sw": "Alama kwa macho",
+    "pt": "Marcação a olho"
+   },
+   "alt": {
+    "en": "The 3D pitch for Kenya U23 2-1 Ivory Coast U23: ball paths, threat values and the passage list",
+    "fr": "Le terrain 3D de Kenya U23 2-1 Côte d'Ivoire U23 : trajectoires du ballon, valeurs de menace et liste des séquences",
+    "sw": "Uwanja wa 3D wa Kenya U23 2-1 Côte d'Ivoire U23: njia za mpira, thamani za tishio na orodha ya matukio",
+    "pt": "O campo 3D de Quênia Sub-23 2-1 Costa do Marfim Sub-23: trajetórias da bola, valores de ameaça e lista de lances"
+   }
+  }
+ ]
+}

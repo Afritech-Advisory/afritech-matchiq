@@ -207,14 +207,14 @@ def main():
         if a["page"] == "new":
             f.write_text(match_page(a))
         else:
-            src = re.sub(r"<!-- pitch3d:start -->.*?<!-- pitch3d:end -->", "", f.read_text(), flags=re.S)
+            src = re.sub(r"[ ]*<!-- pitch3d:start -->.*?<!-- pitch3d:end -->\n", "", f.read_text(), flags=re.S)
             src = src.replace('  <div class="cta">', film_block(a) + '\n  <div class="cta">', 1)
             f.write_text(src)
     (ROOT / "pitch-3d").mkdir(exist_ok=True)
     (ROOT / "pitch-3d/index.html").write_text(collection())
     # Library home: a card for each 3D-only match in the Matches grid, plus the collection link
     home = ROOT / "index.html"
-    h = re.sub(r"<!-- pitch3d-cards:start -->.*?<!-- pitch3d-cards:end -->\n?", "", home.read_text(), flags=re.S)
+    h = re.sub(r"\n[ ]*<!-- pitch3d-cards:start -->.*?<!-- pitch3d-cards:end -->\n?[ ]*", "\n    ", home.read_text(), flags=re.S)
     cards = "".join(
         f'\n    <a class="card" href="matches/{a["folder"]}/">\n      <div class="comp">{E(a["competition"])}</div>\n'
         f'      <div class="score">{E(a["fixture"])}</div>\n      <div class="meta">{E(a["date_text"])} · {E(a["place"])}</div>\n'
@@ -223,7 +223,7 @@ def main():
     block = f'<!-- pitch3d-cards:start -->{cards.lstrip()}\n    <!-- pitch3d-cards:end -->\n    '
     anchor = '<a class="card" href="matches/2026-11-07-japan-nigeria-u17w-final/">'
     h = h.replace(anchor, block + anchor, 1)
-    h = re.sub(r"<!-- pitch3d-link:start -->.*?<!-- pitch3d-link:end -->\n?", "", h, flags=re.S)
+    h = re.sub(r"\n[ ]*<!-- pitch3d-link:start -->.*?<!-- pitch3d-link:end -->\n?[ ]*", "\n  ", h, flags=re.S)
     link = ('<!-- pitch3d-link:start --><p class="sub p3-link">Matches rebuilt on a 3D pitch: '
             '<a href="pitch-3d/">see the 3D pitch analyses</a></p><!-- pitch3d-link:end -->\n  ')
     h = h.replace('  <div class="grid">\n', '  ' + link + '<div class="grid">\n', 1)
@@ -231,5 +231,30 @@ def main():
     print(f"{len(DATA['analyses'])} analyses: match pages, pitch-3d/ and the library cards written")
 
 
+def export():
+    """pitch-3d/analyses.json: the list in four languages, read by the home site's 3D index at build time."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("strings", ROOT / "i18n/strings.py")
+    st = importlib.util.module_from_spec(spec); spec.loader.exec_module(st)
+    tr = {r[0]: r for r in st.S}
+
+    def four(en):
+        if en not in tr:
+            raise SystemExit(f"Add French, Kiswahili and Portuguese to i18n/strings.py for: {en}")
+        return dict(zip(("en", "fr", "sw", "pt"), tr[en]))
+    out = []
+    for a in DATA["analyses"]:
+        lead = "For coaches and analysts: " + a["summary"][0].lower() + a["summary"][1:]
+        out.append({"url": BASE + f"matches/{a['folder']}/", "pitch": BASE + f"matches/{a['folder']}/3d/",
+                    "poster": BASE + f"matches/{a['folder']}/poster.webp", "date": a["date"], "tagging": a["tagging"],
+                    "passages": a["passages"], "events": a["events"], "fixture": four(a["fixture"]),
+                    "competition": four(a["competition"]), "meta": four(f"{a['date_text']} · {a['place']}"),
+                    "lead": four(lead), "tag": four(TAG[a["tagging"]]),
+                    "alt": four(f"The 3D pitch for {a['fixture']}: ball paths, threat values and the "
+                                f"{'goal' if a['page'] == 'film' else 'passage'} list")})
+    (ROOT / "pitch-3d/analyses.json").write_text(json.dumps({"analyses": out}, ensure_ascii=False, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     main()
+    export()
