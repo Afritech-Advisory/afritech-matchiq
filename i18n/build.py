@@ -47,7 +47,8 @@ def switcher(rel, lang):
 
 def add_switch(html, rel, lang):
     html = re.sub(r"<!-- afs-lang:start -->.*?<!-- afs-lang:end -->", "", html, flags=re.S)
-    html = re.sub(r'<link rel="alternate" hreflang=[^>]*>', "", html)
+    # BeautifulSoup reorders attributes (href, hreflang, rel), so match any order
+    html = re.sub(r'<link\b(?=[^>]*\brel="alternate")(?=[^>]*\bhreflang=)[^>]*>', "", html)
     alt = "".join(f'<link rel="alternate" hreflang="{h}" href="{BASE + ("" if c == "en" else c + "/") + rel}">' for c, _, h in LANGS)
     html = html.replace("</head>", alt + "</head>", 1)
     i = html.find("<!-- afs-bar:end -->")
