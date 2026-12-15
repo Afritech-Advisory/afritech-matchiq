@@ -109,11 +109,6 @@
   "sw": "Picha muhimu",
   "pt": "Quadros-chave"
  },
- "Key frames: match broadcast, used for match analysis with the permission of the rights holder.": {
-  "fr": "Images clés : diffusion du match, utilisées pour l'analyse avec l'autorisation du détenteur des droits.",
-  "sw": "Picha muhimu: matangazo ya mechi, zimetumika kwa uchambuzi kwa ruhusa ya mwenye haki.",
-  "pt": "Quadros-chave: transmissão da partida, usados para análise com a permissão do detentor dos direitos."
- },
  "zone": {
   "fr": "zone",
   "sw": "eneo",
@@ -513,5 +508,10 @@
   "fr": "À propos de cette analyse",
   "sw": "Kuhusu uchambuzi huu",
   "pt": "Sobre esta análise"
+ },
+ "Key frames from the official broadcast, used for match analysis.": {
+  "fr": "Images clés tirées de la diffusion officielle, utilisées pour l'analyse du match.",
+  "sw": "Picha muhimu kutoka matangazo rasmi, zimetumika kwa uchambuzi wa mechi.",
+  "pt": "Quadros-chave da transmissão oficial, usados para a análise da partida."
  }
 }
