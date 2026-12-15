@@ -4,4 +4,4 @@ The publishing checklist is kept in Afritech Sports' private files: `internal/ma
 
 For Claude sessions: attach that private repository and read the file there before changing anything here.
 
-Questions: Advisory@afritechsports.com
+Questions: andrewrukidi@gmail.com

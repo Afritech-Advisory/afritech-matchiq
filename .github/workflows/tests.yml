@@ -1,0 +1,25 @@
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt beautifulsoup4
+      - name: Unit tests (geometry, formats, stills, filter, pipeline on synthetic frames)
+        run: python -m pytest -q
+      - name: Translated pages have no missing text
+        run: python i18n/build.py && git diff --exit-code -- fr sw pt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Offline and 390 px check
+        run: |
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+          node tests/browser/check_pages.js matches/2026-11-07-japan-nigeria-u17w-final/index.html fr/matches/2026-11-07-japan-nigeria-u17w-final/index.html sw/matches/2026-11-07-japan-nigeria-u17w-final/index.html pt/matches/2026-11-07-japan-nigeria-u17w-final/index.html docs/worked-example/croatia-spain-360/index.html

@@ -1,0 +1,16 @@
+Metadata-Version: 2.4
+Name: afritech-matchdata
+Version: 1.0.0
+Summary: Afritech Sports key-moment layer: KeyFrame format, geometry, telestration, Find the moment, automatic video pipeline
+License: BSD-3-Clause
+Requires-Python: >=3.12
+Requires-Dist: kloppy==3.19.1
+Requires-Dist: mplsoccer==1.8.1
+Requires-Dist: databallpy==0.8.1
+Requires-Dist: duckdb==2.0.1
+Requires-Dist: numpy==2.2.6
+Requires-Dist: pandas==2.3.3
+Requires-Dist: pillow==13.0.0
+Requires-Dist: matplotlib==3.11.2
+Requires-Dist: opencv-python-headless==5.1.0.95
+Requires-Dist: onnxruntime==1.32.0

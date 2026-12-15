@@ -1,0 +1,312 @@
+{
+ "match_id": 3794686,
+ "teams": [
+  "Spain",
+  "Croatia"
+ ],
+ "credit": "Data: StatsBomb Open Data",
+ "moments": 3864,
+ "validation": {
+  "actions_checked": 2159,
+  "agree_opponents_bypassed": 2159,
+  "agree_back_five": 2159,
+  "agree_back_four": 2159,
+  "agree_back_three": 2159,
+  "share": 1.0,
+  "passes": 1188,
+  "carries": 971,
+  "disagreements": []
+ },
+ "phase_summary": {
+  "Croatia": {
+   "control_state": {
+    "seen_in": 1308,
+    "shares": {
+     "in control": 0.783,
+     "under pressure": 0.217
+    },
+    "label": "seen in 1308 moments"
+   },
+   "directness": {
+    "seen_in": 1037,
+    "shares": {
+     "direct": 0.711,
+     "patient": 0.289
+    },
+    "label": "seen in 1037 moments"
+   }
+  },
+  "Spain": {
+   "control_state": {
+    "seen_in": 2556,
+    "shares": {
+     "in control": 0.835,
+     "under pressure": 0.165
+    },
+    "label": "seen in 2556 moments"
+   },
+   "directness": {
+    "seen_in": 2185,
+    "shares": {
+     "direct": 0.523,
+     "patient": 0.477
+    },
+    "label": "seen in 2185 moments"
+   }
+  }
+ },
+ "possession_pace": {
+  "possessions": 173,
+  "percentiles_m_s": {
+   "10": 0.95,
+   "25": 1.65,
+   "50": 3.04,
+   "75": 5.38,
+   "90": 9.97
+  },
+  "direct_at": {
+   "1.5": 133,
+   "2.5": 103,
+   "3.0": 90
+  }
+ },
+ "answers": {
+  "Spain": [
+   {
+    "id": "bypass-3",
+    "question": "Which passes took out 3 or more of their players?",
+    "read": "Passes by Spain that took out 3 or more opponents.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND opponents_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 201,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:03 0' Aymeric Laporte: pass",
+     "0:27 0' Eric García: pass",
+     "2:28 2' Sergio Busquets: pass"
+    ]
+   },
+   {
+    "id": "midfield-line",
+    "question": "Where did we break their midfield line?",
+    "read": "Moments by Spain that broke the opponents' midfield line.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND midfield_line_broken ORDER BY period, minute, game_clock",
+    "moments": 199,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:03 0' Aymeric Laporte: pass",
+     "2:28 2' Sergio Busquets: pass",
+     "3:09 3' Eric García: carry"
+    ]
+   },
+   {
+    "id": "back-five",
+    "question": "When did their back five get bypassed?",
+    "read": "Moments by Spain that took out 3 or more of the opponents' back five (their five deepest outfield players).",
+    "sql": "SELECT * FROM moments WHERE team = ? AND defenders_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 157,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:03 0' Aymeric Laporte: pass",
+     "3:15 3' Aymeric Laporte: pass",
+     "3:51 3' Koke: pass"
+    ]
+   },
+   {
+    "id": "build-up-pace",
+    "question": "Which of our build-ups were patient, and which were direct?",
+    "read": "Moments by Spain, in the build-up phase, split into patient and direct.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND lower(phase) = ? AND directness IS NOT NULL ORDER BY directness, period, minute, game_clock",
+    "moments": 434,
+    "groups": {
+     "direct": 304,
+     "patient": 130
+    },
+    "not_in_this_data": [],
+    "first": [
+     "2:01 2' Unai Simón: ball won",
+     "2:01 2' Unai Simón: carry",
+     "2:07 2' Unai Simón: pass"
+    ]
+   },
+   {
+    "id": "won-under-pressure",
+    "question": "When were we under pressure when we won the ball?",
+    "read": "Balls won by Spain with the player under pressure.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND lower(control_state) = ? ORDER BY period, minute, game_clock",
+    "moments": 28,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "7:29 7' José Gayá: ball won",
+     "10:58 10' Koke: ball won",
+     "14:21 14' Ferrán Torres: ball won"
+    ]
+   },
+   {
+    "id": "cutbacks",
+    "question": "Which cutbacks were available, and which did we take?",
+    "read": "Moments by Spain, where a cutback was available or taken, split by whether it was taken.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND cutback IN (?,?) ORDER BY cutback, period, minute, game_clock",
+    "moments": 16,
+    "groups": {
+     "available": 14,
+     "taken": 2
+    },
+    "not_in_this_data": [],
+    "first": [
+     "5:25 5' Ferrán Torres: pass",
+     "16:14 16' Ferrán Torres: pass",
+     "37:20 37' Ferrán Torres: pass"
+    ]
+   },
+   {
+    "id": "shoulder-check",
+    "question": "Did our receivers check their shoulder before the ball came?",
+    "read": "Receptions by Spain, where the receiver's head check before the ball could be read, split into checked and not checked.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND checked_before_receiving IN (?,?) ORDER BY checked_before_receiving, period, minute, game_clock",
+    "moments": 0,
+    "groups": null,
+    "not_in_this_data": [
+     "checked before receiving"
+    ],
+    "first": []
+   },
+   {
+    "id": "goal-starts",
+    "question": "How did each goal start?",
+    "read": "Moments that started a move ending in a goal.",
+    "sql": "SELECT * FROM moments WHERE goal_start ORDER BY period, minute, game_clock",
+    "moments": 7,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "37:04 37' Eric García: ball won",
+     "55:39 55' José Gayá: pass",
+     "75:55 75' Pau Torres: pass"
+    ]
+   }
+  ],
+  "Croatia": [
+   {
+    "id": "bypass-3",
+    "question": "Which passes took out 3 or more of their players?",
+    "read": "Passes by Croatia that took out 3 or more opponents.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND opponents_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 139,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:28 0' Marcelo Brozović: pass",
+     "1:58 1' Bruno Petković: pass",
+     "2:45 2' Ante Rebić: pass"
+    ]
+   },
+   {
+    "id": "midfield-line",
+    "question": "Where did we break their midfield line?",
+    "read": "Moments by Croatia that broke the opponents' midfield line.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND midfield_line_broken ORDER BY period, minute, game_clock",
+    "moments": 135,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "0:28 0' Marcelo Brozović: pass",
+     "4:08 4' Dominik Livaković: pass",
+     "7:20 7' Dominik Livaković: pass"
+    ]
+   },
+   {
+    "id": "back-five",
+    "question": "When did their back five get bypassed?",
+    "read": "Moments by Croatia that took out 3 or more of the opponents' back five (their five deepest outfield players).",
+    "sql": "SELECT * FROM moments WHERE team = ? AND defenders_bypassed >= ? ORDER BY period, minute, game_clock",
+    "moments": 139,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "1:58 1' Bruno Petković: pass",
+     "2:45 2' Ante Rebić: pass",
+     "7:20 7' Dominik Livaković: pass"
+    ]
+   },
+   {
+    "id": "build-up-pace",
+    "question": "Which of our build-ups were patient, and which were direct?",
+    "read": "Moments by Croatia, in the build-up phase, split into patient and direct.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND lower(phase) = ? AND directness IS NOT NULL ORDER BY directness, period, minute, game_clock",
+    "moments": 336,
+    "groups": {
+     "direct": 270,
+     "patient": 66
+    },
+    "not_in_this_data": [],
+    "first": [
+     "0:23 0' Joško Gvardiol: pass",
+     "1:53 1' Dominik Livaković: pass",
+     "4:05 4' Joško Gvardiol: pass"
+    ]
+   },
+   {
+    "id": "won-under-pressure",
+    "question": "When were we under pressure when we won the ball?",
+    "read": "Balls won by Croatia with the player under pressure.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND lower(control_state) = ? ORDER BY period, minute, game_clock",
+    "moments": 19,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "20:35 20' Mateo Kovačić: ball won",
+     "21:19 21' Ante Rebić: ball won",
+     "28:42 28' Joško Gvardiol: ball won"
+    ]
+   },
+   {
+    "id": "cutbacks",
+    "question": "Which cutbacks were available, and which did we take?",
+    "read": "Moments by Croatia, where a cutback was available or taken, split by whether it was taken.",
+    "sql": "SELECT * FROM moments WHERE team = ? AND cutback IN (?,?) ORDER BY cutback, period, minute, game_clock",
+    "moments": 9,
+    "groups": {
+     "available": 8,
+     "taken": 1
+    },
+    "not_in_this_data": [],
+    "first": [
+     "10:21 10' Joško Gvardiol: pass",
+     "17:30 17' Nikola Vlašić: pass",
+     "66:41 66' Joško Gvardiol: pass"
+    ]
+   },
+   {
+    "id": "shoulder-check",
+    "question": "Did our receivers check their shoulder before the ball came?",
+    "read": "Receptions by Croatia, where the receiver's head check before the ball could be read, split into checked and not checked.",
+    "sql": "SELECT * FROM moments WHERE action IN (?) AND team = ? AND checked_before_receiving IN (?,?) ORDER BY checked_before_receiving, period, minute, game_clock",
+    "moments": 0,
+    "groups": null,
+    "not_in_this_data": [
+     "checked before receiving"
+    ],
+    "first": []
+   },
+   {
+    "id": "goal-starts",
+    "question": "How did each goal start?",
+    "read": "Moments that started a move ending in a goal.",
+    "sql": "SELECT * FROM moments WHERE goal_start ORDER BY period, minute, game_clock",
+    "moments": 7,
+    "groups": null,
+    "not_in_this_data": [],
+    "first": [
+     "37:04 37' Eric García: ball won",
+     "55:39 55' José Gayá: pass",
+     "75:55 75' Pau Torres: pass"
+    ]
+   }
+  ]
+ },
+ "compute_s": 6.6
+}

@@ -1,0 +1,16 @@
+# afritech_matchdata, pinned (Python 3.12). Licences read 12 Dec 2026, see docs/KEYFRAME_FORMAT.md "Licences".
+# statsbombpy is not used: its package and repository carry no licence, so StatsBomb Open Data is read as raw JSON.
+kloppy==3.19.1
+mplsoccer==1.8.1
+databallpy==0.8.1
+duckdb==2.0.1
+numpy==2.2.6
+pandas==2.3.3
+pillow==13.0.0
+matplotlib==3.11.2
+opencv-python-headless==5.1.0.95
+onnxruntime==1.32.0
+scipy==1.18.1             # panorama fit, player linking, sound match (BSD-3-Clause)
+pyyaml==6.0.3             # saved questions and question vocabulary for Ask your match (MIT)
+rapidocr-onnxruntime==1.4.4   # shirt numbers (Apache-2.0); optional extra [ocr] of the package
+pytest==9.2.0
