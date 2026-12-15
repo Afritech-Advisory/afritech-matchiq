@@ -68,13 +68,14 @@ def section(m, h_tag="h2"):
   <ul class="facts">
     <li>{m['events']} events across {m['passages']} passages, placed by eye from the broadcast to within about 5 m.</li>
     {timing}
-    <li>Each goal also shows three key frames from the broadcast, in the Key frames tab.</li>
+    <li>Each goal also shows three key frames from the official broadcast, in the Key frames tab.</li>
   </ul>
 </section>"""
 
 
 def sources(m):
-    items = "".join(f'<li><a href="{u}">{e(t)}</a></li>' for t, u in m["sources"])
+    # written sources keep their links; video sources (the broadcaster) are credited as text, without a link
+    items = "".join(f'<li><a href="{u}">{e(t)}</a></li>' if u else f"<li>{e(t)}</li>" for t, u in m["sources"])
     return f'<section class="srcs"><h2>Sources</h2><ul>{items}</ul></section>'
 
 

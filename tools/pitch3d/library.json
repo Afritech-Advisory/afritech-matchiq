@@ -14,8 +14,18 @@
       "events": 9,
       "summary": "All three goals rebuilt on a 3D pitch, from the broadcast clock.",
       "sources": [
-        ["Citizen Digital | Kenya fall 2-1 to South Africa in Nairobi", "https://citizen.digital/article/kenya-fall-2-1-to-south-africa-in-nairobi-n394090"],
-        ["Nation | Harambee Stars fall to Bafana Bafana in hard-fought contest", "https://nation.africa/kenya/sports/football/harambee-stars-fall-to-bafana-bafana-in-hard-fought-contest-5674466"]
+        [
+          "Citizen Digital | Kenya fall 2-1 to South Africa in Nairobi",
+          "https://citizen.digital/article/kenya-fall-2-1-to-south-africa-in-nairobi-n394090"
+        ],
+        [
+          "Nation | Harambee Stars fall to Bafana Bafana in hard-fought contest",
+          "https://nation.africa/kenya/sports/football/harambee-stars-fall-to-bafana-bafana-in-hard-fought-contest-5674466"
+        ],
+        [
+          "CAF host broadcast | Key frames and footage",
+          ""
+        ]
       ]
     },
     {
@@ -32,8 +42,14 @@
       "summary": "Ten passages from both halves, all four goals among them, rebuilt on a 3D pitch.",
       "clipTime": true,
       "sources": [
-        ["SAFA | South Africa vs Kenya, match centre", "https://www.safa.net/match-centre/fixtures/south-africa-vs-kenya/"],
-        ["Nation | Battling Kenya hold South Africa away in Johannesburg", "https://nation.africa/kenya/sports/football/battling-kenya-hold-south-africa-in-johannesburg--5670310"]
+        [
+          "SAFA | South Africa vs Kenya, match centre",
+          "https://www.safa.net/match-centre/fixtures/south-africa-vs-kenya/"
+        ],
+        [
+          "Nation | Battling Kenya hold South Africa away in Johannesburg",
+          "https://nation.africa/kenya/sports/football/battling-kenya-hold-south-africa-in-johannesburg--5670310"
+        ]
       ]
     },
     {
@@ -49,8 +65,14 @@
       "events": 28,
       "summary": "The second half from the 64th minute, all three goals among five passages, rebuilt on a 3D pitch.",
       "sources": [
-        ["Citizen Digital | Kenya beat Ivory Coast in U23 AFCON qualifier", "https://citizen.digital/article/kenya-beat-ivory-coast-in-u23-afcon-qualifier-n393746"],
-        ["Eastleigh Voice | Emerging Stars beat Ivory Coast 2-1 in U23 AFCON qualifier", "https://eastleighvoice.co.ke/football/422536/emerging-stars-beat-ivory-coast-2-1-in-u23-afcon-qualifier-as-odhiambos-late-brilliance-seals-first-leg-advantage"]
+        [
+          "Citizen Digital | Kenya beat Ivory Coast in U23 AFCON qualifier",
+          "https://citizen.digital/article/kenya-beat-ivory-coast-in-u23-afcon-qualifier-n393746"
+        ],
+        [
+          "Eastleigh Voice | Emerging Stars beat Ivory Coast 2-1 in U23 AFCON qualifier",
+          "https://eastleighvoice.co.ke/football/422536/emerging-stars-beat-ivory-coast-2-1-in-u23-afcon-qualifier-as-odhiambos-late-brilliance-seals-first-leg-advantage"
+        ]
       ]
     }
   ]

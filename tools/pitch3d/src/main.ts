@@ -328,8 +328,8 @@ if (PUBLIC) {
   $('tab-clip').textContent = t('Key frames');
   $('pane-clip').innerHTML = `<div class="frames">${SEQUENCES.filter((s) => KEY_FRAMES[s.id]).map((s) => `
     <figure><figcaption>${s.label} · ${s.title}</figcaption><div class="row">${KEY_FRAMES[s.id].map((src, j) =>
-      `<img src="${src}" alt="${t(['Build-up', 'Strike', 'Ball in the net'][j] ?? 'Key frame')}, ${s.title}" loading="lazy">`).join('')}</div></figure>`).join('')}
-    <p class="frames-credit">${t('Key frames: match broadcast, used for match analysis with the permission of the rights holder.')}</p></div>`;
+      `<img src="${src}" alt="${t(['Build-up', 'Strike', 'Ball in the net'][j] ?? 'Key frame')}, ${s.title}" loading="lazy">`).join('')}</div>
+      <p class="frames-credit">${t('Key frames from the official broadcast, used for match analysis.')}</p></figure>`).join('')}</div>`;
   if (!Object.keys(KEY_FRAMES).length) $('tab-clip').hidden = true;
 }
 const video = (document.getElementById('clip') ?? document.createElement('video')) as HTMLVideoElement;

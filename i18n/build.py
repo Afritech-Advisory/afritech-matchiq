@@ -11,6 +11,8 @@ from bs4.element import PreformattedString
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "i18n"))
 from strings import S, JS
+sys.path.insert(0, str(ROOT / "assets"))
+import brand7
 
 BASE = "https://afritech-advisory.github.io/afritech-matchiq/"
 HOME = "https://afritechsports.github.io/"
@@ -23,9 +25,9 @@ KEEP = {"Afritech Sports", "MatchIQ", "AFRITECH MATCHIQ™", "Stephen", "Umejiak
         "39' Bashiru, 0–1", "47' Umejiaku, 0–2", "80' Fuki Ito, 1–2", "39' Bashiru · 47' Umejiaku · 80' Fuki Ito",
         "Afritech Sports Technology and Innovation Group Limited"}
 SOURCE = re.compile(r"^[A-Z][\w .]+ \| .+?( ›)?$")  # titles in the sources list stay as written
-CSS = ('<style id="afs-lang-css">.afs-lang{background:#0E1B3F;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;'
+CSS = ('<style id="afs-lang-css">.afs-lang{background:#041448;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;'
        'text-align:center;padding:6px 8px}.afs-lang a{color:#C9D6E6;text-decoration:none;padding:6px 8px;border-radius:6px;display:inline-block}'
-       '.afs-lang a.on{background:#7FD39B;color:#0E1B3F}</style>')
+       '.afs-lang a.on{background:#7DB8F2;color:#041448}</style>')
 
 
 def norm(s):
@@ -47,7 +49,9 @@ def switcher(rel, lang):
 
 def add_switch(html, rel, lang):
     html = re.sub(r"<!-- afs-lang:start -->.*?<!-- afs-lang:end -->", "", html, flags=re.S)
-    html = re.sub(r'<link rel="alternate" hreflang=[^>]*>', "", html)
+    # drop every earlier language link, whatever its attribute order (the HTML parser rewrites them as
+    # <link href=… hreflang=… rel="alternate"/>), so a rebuild never doubles them
+    html = re.sub(r'<link\b(?=[^>]*\brel="alternate")(?=[^>]*\bhreflang=)[^>]*>', "", html)
     alt = "".join(f'<link rel="alternate" hreflang="{h}" href="{BASE + ("" if c == "en" else c + "/") + rel}">' for c, _, h in LANGS)
     html = html.replace("</head>", alt + "</head>", 1)
     i = html.find("<!-- afs-bar:end -->")
@@ -135,6 +139,11 @@ def main():
     for rel in PAGES:  # the English pages get the language bar too
         p = ROOT / rel
         p.write_text(add_switch(p.read_text(), "" if rel == "index.html" else rel[: -len("index.html")], "en"))
+    # brand v7 last, on every page and language (Andrew, 15 Dec 2026, 1D), so the palette cannot drift
+    for rel in PAGES:
+        for code, _, _ in LANGS:
+            p = ROOT / ("" if code == "en" else code) / rel
+            p.write_text(brand7.apply(p.read_text(), rel))
     (ROOT / "i18n/missing.txt").write_text("\n".join(sorted(missing)))
     if missing:
         sys.exit(f"Missing translations: {len(missing)} (see i18n/missing.txt)")
