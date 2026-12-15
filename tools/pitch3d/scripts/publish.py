@@ -207,9 +207,27 @@ def index_page():
     home.write_text(s)
 
 
+def feed():
+    """3d/index.json: the same list for other Afritech sites (the home site's Advisory page reads it), in four languages."""
+    sys.path.insert(0, str(SITE / "i18n"))
+    from strings import S
+    tr = {row[0]: dict(zip(["en", "fr", "sw", "pt"], row)) for row in S}
+    def four(text):
+        if text not in tr:
+            raise SystemExit(f"Add a translation to i18n/strings.py for: {text}")
+        return tr[text]
+    base = "https://afritech-advisory.github.io/afritech-matchiq/"
+    items = [{"date": m["date"], "title": four(m["title"]), "competition": four(m["competition"]), "when": four(m["when"]),
+              "tagging": m["tagging"], "url": {l: base + ("" if l == "en" else l + "/") + f"matches/{m['folder']}/" + ("" if m["page"] == "new" else "#3d") for l in LANGS}}
+             for m in LIB]
+    (SITE / "3d/index.json").write_text(json.dumps({"index": {l: base + ("" if l == "en" else l + "/") + "3d/" for l in LANGS}, "matches": items}, ensure_ascii=False, indent=1) + "\n")
+    print("3d/index.json", len(items), "matches")
+
+
 if __name__ == "__main__":
     if "--pages-only" not in sys.argv:
         build_3d()
     for m in LIB:
         (new_page if m["page"] == "new" else existing_page)(m)
     index_page()
+    feed()
