@@ -1,0 +1,830 @@
+{
+  "match": {
+    "title": "South Africa 2–2 Kenya · 3D pitch analysis · Afritech Sports MatchIQ",
+    "competition": "AFCON 2027 Qualifiers",
+    "home": "South Africa",
+    "away": "Kenya",
+    "result": "2–2",
+    "played": "13 November 2026, Orlando Stadium, Johannesburg",
+    "resultNote": "Four goals are shown in the clip, two for each side: South Africa 2–2 Kenya. The footage carries no scoreboard, so the score here is a count of the goals shown.",
+    "timebase": "clip",
+    "window": "ten passages from both halves",
+    "footage": {
+      "grade": "B",
+      "kind": "Highlights reel from one high camera, 1280 × 720, 3 min 13 s, with no on-screen clock or scoreboard",
+      "rights": "Used with the permission of the rights holder.",
+      "method": "Events placed by eye from the pitch markings to within about 5 m."
+    }
+  },
+  "teams": [
+    {
+      "code": "RSA",
+      "name": "South Africa",
+      "lane": "#ffd84d",
+      "kit": "#ffcf00",
+      "trim": "#00854a",
+      "accent": "#ffcf00",
+      "ring": "#00a35c",
+      "attacks": "right"
+    },
+    {
+      "code": "KEN",
+      "name": "Kenya",
+      "lane": "#ff5a5f",
+      "kit": "#e5343f",
+      "trim": "#111318",
+      "accent": "#e5343f",
+      "attacks": "left"
+    }
+  ],
+  "open": "g4",
+  "clip": {
+    "fps": 30,
+    "frames": 5799,
+    "src": "clip.mp4"
+  },
+  "units": "metres",
+  "coordinates": "x from the left goal line (0-105), y from the near (camera-side) touchline (0-68). t is seconds into the clip; the footage has no match clock. Before the change of ends (up to 2:21 of the clip) South Africa attack toward x = 105 and Kenya toward x = 0; after it the directions swap.",
+  "sequences": [
+    {
+      "id": "k1",
+      "label": "Clip 0:00",
+      "title": "Kenya shot saved",
+      "score": "0–0",
+      "end": 14.5,
+      "videoOffset": 0,
+      "notes": [
+        "One diagonal of about 37 m moved the ball from the centre circle to the near touchline. No. 19 then carried it about 12 m to the edge of the area.",
+        "The cross travelled about 30 m to the far side of the penalty spot, and the shot came about 2 seconds after it was struck.",
+        "The shot was taken about 12 m from goal with two defenders inside 5 m. The goalkeeper held it."
+      ],
+      "events": [
+        {
+          "t": 0.6,
+          "team": "KEN",
+          "type": "pass",
+          "from": [
+            55,
+            34
+          ],
+          "to": [
+            27,
+            10
+          ],
+          "outcome": "complete",
+          "note": "Long diagonal from the centre circle to the near touchline."
+        },
+        {
+          "t": 4.8,
+          "team": "KEN",
+          "type": "carry",
+          "player": 19,
+          "from": [
+            27,
+            10
+          ],
+          "to": [
+            15,
+            9
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 2,
+            "nearest": 2
+          }
+        },
+        {
+          "t": 10.3,
+          "team": "KEN",
+          "type": "cross",
+          "player": 19,
+          "from": [
+            15,
+            9
+          ],
+          "to": [
+            11,
+            39
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 12.1,
+          "team": "KEN",
+          "type": "shot",
+          "from": [
+            11,
+            39
+          ],
+          "to": [
+            0,
+            32
+          ],
+          "outcome": "saved",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1.5
+          },
+          "note": "First-time effort on the far side of the penalty spot, saved low. The shooter's number is not legible."
+        },
+        {
+          "t": 13.4,
+          "team": "RSA",
+          "type": "claim",
+          "from": [
+            2,
+            32
+          ],
+          "outcome": "won"
+        }
+      ]
+    },
+    {
+      "id": "r1",
+      "label": "Clip 0:41",
+      "title": "South Africa shot saved",
+      "score": "0–0",
+      "end": 46,
+      "videoOffset": 0,
+      "notes": [
+        "The chance came from the far side: a short carry, then a cross of about 30 m from outside the area.",
+        "The ball was met about 11 m from goal, roughly 1 second after the cross was struck.",
+        "One defender was within a metre at the shot. The goalkeeper saved low and held the ball, so there was no rebound."
+      ],
+      "events": [
+        {
+          "t": 41.0,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            64,
+            56
+          ],
+          "to": [
+            70,
+            56
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 42.5,
+          "team": "RSA",
+          "type": "cross",
+          "from": [
+            70,
+            56
+          ],
+          "to": [
+            95,
+            39
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 43.7,
+          "team": "RSA",
+          "type": "shot",
+          "from": [
+            95,
+            39
+          ],
+          "to": [
+            105,
+            35
+          ],
+          "outcome": "saved",
+          "pressure": {
+            "within5": 1,
+            "nearest": 1
+          },
+          "note": "Met in the area with a defender tight. Saved low and held."
+        },
+        {
+          "t": 44.3,
+          "team": "KEN",
+          "type": "claim",
+          "from": [
+            103,
+            35
+          ],
+          "outcome": "won"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "Clip 0:52",
+      "title": "South Africa shot off target",
+      "score": "0–0",
+      "end": 59,
+      "videoOffset": 0,
+      "notes": [
+        "A forward pass of about 21 m found the striker at the edge of the area with two defenders inside 5 m.",
+        "He carried about 7 m into the area before he was tackled. A team-mate won the loose ball within half a second.",
+        "The second effort came from about 11 m in a central position and missed the target. Shot choice with two defenders close is the talking point."
+      ],
+      "events": [
+        {
+          "t": 52.4,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            66,
+            44
+          ],
+          "to": [
+            86,
+            37
+          ],
+          "outcome": "complete",
+          "note": "The start of this pass is off frame during a camera pan. It is placed from the flight of the ball."
+        },
+        {
+          "t": 53.7,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            86,
+            37
+          ],
+          "to": [
+            93,
+            38
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1
+          }
+        },
+        {
+          "t": 55.9,
+          "team": "KEN",
+          "type": "tackle",
+          "from": [
+            93,
+            38
+          ],
+          "outcome": "won"
+        },
+        {
+          "t": 56.3,
+          "team": "RSA",
+          "type": "recovery",
+          "from": [
+            93,
+            36
+          ],
+          "outcome": "won"
+        },
+        {
+          "t": 56.8,
+          "team": "RSA",
+          "type": "shot",
+          "from": [
+            94,
+            36
+          ],
+          "to": [
+            105,
+            39.5
+          ],
+          "outcome": "off_target",
+          "pressure": {
+            "within5": 2,
+            "nearest": 2
+          },
+          "note": "Second effort after the tackle. The ball finished behind the goal."
+        }
+      ]
+    },
+    {
+      "id": "g1",
+      "label": "Clip 1:05",
+      "title": "South Africa 1–0",
+      "score": "1–0",
+      "end": 71,
+      "videoOffset": 0,
+      "notes": [
+        "The goal started with Kenya in possession: a square pass of about 18 m infield from the far side of their own area.",
+        "The next touch went back toward Kenya's goal with a South African forward about 3 to 4 m behind, and the ball ran free for under 2 seconds.",
+        "The last touch was about 14 m out, in a challenge. The footage does not show who made it, so no scorer is named."
+      ],
+      "events": [
+        {
+          "t": 65.0,
+          "team": "KEN",
+          "type": "pass",
+          "from": [
+            88,
+            55
+          ],
+          "to": [
+            79,
+            39
+          ],
+          "outcome": "complete",
+          "note": "Square pass infield from the far side of the area."
+        },
+        {
+          "t": 66.0,
+          "team": "KEN",
+          "type": "pass",
+          "from": [
+            79,
+            39
+          ],
+          "to": [
+            90,
+            36
+          ],
+          "outcome": "incomplete",
+          "pressure": {
+            "within5": 1,
+            "nearest": 3.5
+          },
+          "note": "Played back toward his own goal with a South African forward closing from behind."
+        },
+        {
+          "t": 67.7,
+          "team": "RSA",
+          "type": "shot",
+          "from": [
+            91,
+            36
+          ],
+          "to": [
+            105,
+            36
+          ],
+          "outcome": "goal",
+          "pressure": {
+            "within5": 1,
+            "nearest": 1
+          },
+          "note": "The last touch came in a challenge just inside the area. From this angle it is not clear whether the South African forward or the Kenyan defender touched it last. South African players collect the ball from the net."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "Clip 1:24",
+      "title": "South Africa shot saved",
+      "score": "1–0",
+      "end": 96.5,
+      "videoOffset": 0,
+      "notes": [
+        "Built down the near side: a carry of about 10 m, then the ball was worked infield and back out to the same channel.",
+        "The final pass put the shooter in the area with about 2 seconds on the ball before the shot.",
+        "The shot came from about 16 m from the centre of goal at a tight angle. The save left a rebound, and Kenya's No. 4 reached it first."
+      ],
+      "events": [
+        {
+          "t": 84.5,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            72,
+            8
+          ],
+          "to": [
+            82,
+            7
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 86.6,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            82,
+            7
+          ],
+          "to": [
+            76,
+            20
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 88.0,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            76,
+            20
+          ],
+          "to": [
+            82,
+            26
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 90.0,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            82,
+            26
+          ],
+          "to": [
+            88,
+            27
+          ],
+          "outcome": "complete"
+        },
+        {
+          "t": 91.8,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            88.5,
+            27
+          ],
+          "to": [
+            92,
+            19
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1
+          },
+          "note": "Laid off under a challenge at the edge of the area."
+        },
+        {
+          "t": 92.2,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            92,
+            19
+          ],
+          "to": [
+            97,
+            20
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 1,
+            "nearest": 3
+          }
+        },
+        {
+          "t": 93.8,
+          "team": "RSA",
+          "type": "shot",
+          "from": [
+            97,
+            20
+          ],
+          "to": [
+            105,
+            31.5
+          ],
+          "outcome": "saved",
+          "pressure": {
+            "within5": 1,
+            "nearest": 2
+          },
+          "note": "Low shot from the near side of the area, pushed away by the goalkeeper at his near post."
+        },
+        {
+          "t": 95.8,
+          "team": "KEN",
+          "type": "recovery",
+          "player": 4,
+          "from": [
+            98,
+            27
+          ],
+          "outcome": "won"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "label": "Clip 1:39",
+      "title": "South Africa run blocked",
+      "score": "1–0",
+      "end": 104,
+      "videoOffset": 0,
+      "notes": [
+        "A straight run of about 13 m from the edge of the D, between Kenya's No. 3 and No. 4.",
+        "The effort came about 8 m out with the goalkeeper already off his line, and it was blocked at the forward's feet.",
+        "Both centre-backs were within 5 m as he entered the area and neither made a tackle. Worth reviewing who steps in and who covers."
+      ],
+      "events": [
+        {
+          "t": 99.3,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            84,
+            37
+          ],
+          "to": [
+            97,
+            34
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 2,
+            "nearest": 2
+          },
+          "note": "Run from the edge of the D between Kenya's No. 3 and No. 4."
+        },
+        {
+          "t": 102.0,
+          "team": "RSA",
+          "type": "shot",
+          "from": [
+            97,
+            34
+          ],
+          "to": [
+            104,
+            31
+          ],
+          "outcome": "saved",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1.5
+          },
+          "note": "The goalkeeper came off his line and blocked at the forward's feet. The ball ran wide of the near post."
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "label": "Clip 1:46",
+      "title": "Kenya penalty 1–1",
+      "score": "1–1",
+      "end": 122.5,
+      "videoOffset": 0,
+      "notes": [
+        "The free kick was struck on the near side about 42 m from goal and carried about 36 m into the area.",
+        "The referee pointed to the spot about 4 seconds after the delivery. The contact that led to the penalty cannot be seen from this camera.",
+        "No. 14 put the penalty low to the goalkeeper's right. The goalkeeper went the right way and did not reach it."
+      ],
+      "events": [
+        {
+          "t": 106.9,
+          "team": "KEN",
+          "type": "cross",
+          "from": [
+            37,
+            14
+          ],
+          "to": [
+            10,
+            38
+          ],
+          "outcome": "complete",
+          "note": "Free kick from the near side into a crowded area. The referee points to the spot about 4 seconds later; the offence is not visible from this angle."
+        },
+        {
+          "t": 120.3,
+          "team": "KEN",
+          "type": "shot",
+          "player": 14,
+          "from": [
+            11,
+            34
+          ],
+          "to": [
+            0,
+            31
+          ],
+          "outcome": "goal",
+          "xg": 0.76,
+          "note": "Penalty, low to the goalkeeper's right. Shot quality is the usual fixed figure for a penalty."
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "label": "Clip 2:13",
+      "title": "South Africa shot saved",
+      "score": "1–1",
+      "end": 137,
+      "videoOffset": 0,
+      "notes": [
+        "A carry of about 10 m across the front of the area, then a shot from about 23 m.",
+        "Two defenders were inside 5 m at the shot, the nearest about 1.5 m away.",
+        "Kenya's No. 23 saved and held the ball. From this range the chance is low quality; no pass option is visible in the frame."
+      ],
+      "events": [
+        {
+          "t": 133.0,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            74,
+            24
+          ],
+          "to": [
+            84,
+            24
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1.5
+          }
+        },
+        {
+          "t": 134.3,
+          "team": "RSA",
+          "type": "shot",
+          "from": [
+            84,
+            24
+          ],
+          "to": [
+            105,
+            32
+          ],
+          "outcome": "saved",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1.5
+          }
+        },
+        {
+          "t": 135.0,
+          "team": "KEN",
+          "type": "claim",
+          "player": 23,
+          "from": [
+            103,
+            32
+          ],
+          "outcome": "won"
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "label": "Clip 2:27",
+      "title": "South Africa 2–1",
+      "score": "2–1",
+      "attacks": {
+        "RSA": "left",
+        "KEN": "right"
+      },
+      "end": 156,
+      "videoOffset": 0,
+      "notes": [
+        "South Africa went from about 10 m inside Kenya's half to a shot in about 6 seconds.",
+        "The ball was moved to the far side of the area and back to the middle: two passes of about 23 m and 14 m, and the defence had to shift each time.",
+        "No. 10 shot from about 13 m with two defenders inside 5 m, one of them sliding in."
+      ],
+      "events": [
+        {
+          "t": 147.5,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            42,
+            44
+          ],
+          "to": [
+            30,
+            34
+          ],
+          "outcome": "complete",
+          "note": "Ball played forward into space."
+        },
+        {
+          "t": 148.6,
+          "team": "RSA",
+          "type": "carry",
+          "from": [
+            30,
+            34
+          ],
+          "to": [
+            19,
+            30
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 1,
+            "nearest": 2
+          }
+        },
+        {
+          "t": 150.8,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            19,
+            30
+          ],
+          "to": [
+            14,
+            52
+          ],
+          "outcome": "complete",
+          "note": "Lifted to the far side of the area."
+        },
+        {
+          "t": 152.3,
+          "team": "RSA",
+          "type": "pass",
+          "from": [
+            13,
+            52
+          ],
+          "to": [
+            13,
+            38
+          ],
+          "outcome": "complete",
+          "note": "Squared back to the middle."
+        },
+        {
+          "t": 153.6,
+          "team": "RSA",
+          "type": "shot",
+          "player": 10,
+          "from": [
+            13,
+            37
+          ],
+          "to": [
+            0,
+            31.5
+          ],
+          "outcome": "goal",
+          "pressure": {
+            "within5": 2,
+            "nearest": 1.5
+          },
+          "note": "A team-mate was in front of the goalkeeper as the ball arrived, so a touch on the way through cannot be ruled out from this angle."
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "label": "Clip 2:53",
+      "title": "Kenya 2–2",
+      "score": "2–2",
+      "attacks": {
+        "RSA": "left",
+        "KEN": "right"
+      },
+      "end": 183,
+      "videoOffset": 0,
+      "notes": [
+        "No. 15 carried the ball about 28 m from near halfway to the edge of the D with a defender alongside him.",
+        "Three South African players were inside 5 m when he shot, and none had blocked the shooting lane.",
+        "The shot was from about 22 m. By position this is a low-quality chance, so credit the strike and review how the carry was allowed to run."
+      ],
+      "events": [
+        {
+          "t": 173.0,
+          "team": "KEN",
+          "type": "carry",
+          "player": 15,
+          "from": [
+            56,
+            30
+          ],
+          "to": [
+            83,
+            37
+          ],
+          "outcome": "complete",
+          "pressure": {
+            "within5": 1,
+            "nearest": 1.5
+          }
+        },
+        {
+          "t": 180.4,
+          "team": "KEN",
+          "type": "shot",
+          "player": 15,
+          "from": [
+            83,
+            37
+          ],
+          "to": [
+            105,
+            35
+          ],
+          "outcome": "goal",
+          "pressure": {
+            "within5": 3,
+            "nearest": 1
+          },
+          "note": "Low shot from the top of the D. It ran past team-mate No. 22, who did not touch it, and beat the goalkeeper's dive."
+        }
+      ]
+    }
+  ]
+}

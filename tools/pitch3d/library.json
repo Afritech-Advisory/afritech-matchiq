@@ -1,0 +1,57 @@
+{
+  "about": "One entry per 3D pitch analysis. scripts/publish.py builds every entry's 3D page in four languages, writes new match pages, adds the 3D section to existing ones, and rebuilds the 3D index and the library cards. Add an entry here and run the script: the new match joins the index on its own. tagging is 'by-eye' for hand-tagged footage and 'automated' for the automated pipeline (afritech_matchdata.autotag).",
+  "matches": [
+    {
+      "slug": "kenya-v-south-africa",
+      "folder": "2026-11-17-kenya-south-africa-afcon-q",
+      "date": "2026-11-17",
+      "page": "existing",
+      "competition": "2027 Africa Cup of Nations qualifiers · Group D",
+      "title": "Kenya 1-2 South Africa",
+      "when": "17 November 2026 · Nyayo National Stadium, Nairobi",
+      "tagging": "by-eye",
+      "passages": 3,
+      "events": 9,
+      "summary": "All three goals rebuilt on a 3D pitch, from the broadcast clock.",
+      "sources": [
+        ["Citizen Digital | Kenya fall 2-1 to South Africa in Nairobi", "https://citizen.digital/article/kenya-fall-2-1-to-south-africa-in-nairobi-n394090"],
+        ["Nation | Harambee Stars fall to Bafana Bafana in hard-fought contest", "https://nation.africa/kenya/sports/football/harambee-stars-fall-to-bafana-bafana-in-hard-fought-contest-5674466"]
+      ]
+    },
+    {
+      "slug": "south-africa-v-kenya",
+      "folder": "2026-11-13-south-africa-kenya-afcon-q",
+      "date": "2026-11-13",
+      "page": "new",
+      "competition": "2027 Africa Cup of Nations qualifiers · Group D",
+      "title": "South Africa 2-2 Kenya",
+      "when": "13 November 2026 · Orlando Stadium, Johannesburg",
+      "tagging": "by-eye",
+      "passages": 10,
+      "events": 39,
+      "summary": "Ten passages from both halves, all four goals among them, rebuilt on a 3D pitch.",
+      "clipTime": true,
+      "sources": [
+        ["SAFA | South Africa vs Kenya, match centre", "https://www.safa.net/match-centre/fixtures/south-africa-vs-kenya/"],
+        ["Nation | Battling Kenya hold South Africa away in Johannesburg", "https://nation.africa/kenya/sports/football/battling-kenya-hold-south-africa-in-johannesburg--5670310"]
+      ]
+    },
+    {
+      "slug": "kenya-u23-v-ivory-coast-u23",
+      "folder": "2026-11-11-kenya-ivory-coast-u23-afcon-q",
+      "date": "2026-11-11",
+      "page": "new",
+      "competition": "2027 U-23 Africa Cup of Nations qualifiers · First leg",
+      "title": "Kenya U23 2-1 Ivory Coast U23",
+      "when": "11 November 2026 · Nyayo National Stadium, Nairobi",
+      "tagging": "by-eye",
+      "passages": 5,
+      "events": 28,
+      "summary": "The second half from the 64th minute, all three goals among five passages, rebuilt on a 3D pitch.",
+      "sources": [
+        ["Citizen Digital | Kenya beat Ivory Coast in U23 AFCON qualifier", "https://citizen.digital/article/kenya-beat-ivory-coast-in-u23-afcon-qualifier-n393746"],
+        ["Eastleigh Voice | Emerging Stars beat Ivory Coast 2-1 in U23 AFCON qualifier", "https://eastleighvoice.co.ke/football/422536/emerging-stars-beat-ivory-coast-2-1-in-u23-afcon-qualifier-as-odhiambos-late-brilliance-seals-first-leg-advantage"]
+      ]
+    }
+  ]
+}

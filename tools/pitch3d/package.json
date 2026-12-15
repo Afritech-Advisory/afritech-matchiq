@@ -1,0 +1,23 @@
+{
+  "name": "afritech-pitch-visualizer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "tsc --noEmit && node scripts/build-single.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide": "^1.72.0",
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "@fontsource/montserrat": "^5.3.1",
+    "@types/three": "^0.186.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

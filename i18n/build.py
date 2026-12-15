@@ -14,7 +14,7 @@ from strings import S, JS
 
 BASE = "https://afritech-advisory.github.io/afritech-matchiq/"
 HOME = "https://afritechsports.github.io/"
-PAGES = ["index.html"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "matches").glob("*/index.html"))
+PAGES = ["index.html", "3d/index.html"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "matches").glob("*/index.html"))
 LANGS = [("en", "English", "en"), ("fr", "Français", "fr"), ("sw", "Kiswahili", "sw"), ("pt", "Português", "pt-BR")]
 LABEL = {"en": "Language", "fr": "Langue", "sw": "Lugha", "pt": "Idioma"}
 ATTRS = ("alt", "title", "aria-label", "placeholder", "data-one", "data-many", "data-play")
