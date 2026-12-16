@@ -17,6 +17,10 @@ import brand7
 BASE = "https://afritech-advisory.github.io/afritech-matchiq/"
 HOME = "https://afritechsports.github.io/"
 PAGES = ["index.html", "3d/index.html"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "matches").glob("*/index.html"))
+TD = "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-desk/"
+# Desk links on a translated page go to that desk's copy in the same language (the CV Desk switches language in place)
+DESK_LANG = {TD + "intercontinental-cup-2026/": TD + "{lang}/intercontinental-cup-2026/", TD: TD + "{lang}/",
+             TD + "hnl-juniori/": TD + "hnl-juniori/{lang}/", BASE: BASE + "{lang}/"}
 LANGS = [("en", "English", "en"), ("fr", "Français", "fr"), ("sw", "Kiswahili", "sw"), ("pt", "Português", "pt-BR")]
 LABEL = {"en": "Language", "fr": "Langue", "sw": "Lugha", "pt": "Idioma"}
 ATTRS = ("alt", "title", "aria-label", "placeholder", "data-one", "data-many", "data-play")
@@ -83,7 +87,15 @@ def translate(html, rel, lang, d, keep, missing):
         if el.name == "meta" and (el.get("name") == "description" or el.get("property", "").startswith("og:t") or el.get("property") == "og:description"):
             el["content"] = tr(el["content"])
         if el.name == "a" and el.get("href", "").startswith(HOME) and "lang=" not in el["href"]:
-            el["href"] += ("&" if "?" in el["href"] else "?") + "lang=" + lang
+            path = el["href"][len(HOME):]
+            if path in ("", "technology/", "advisory/", "innovation/", "news/", "about/"):
+                el["href"] = HOME + path + lang + ".html"  # the home site's own address for each language
+            elif path.startswith(("?", "#")):
+                el["href"] = HOME + lang + ".html" + path  # "Talk to us": the home page in this language (was ?src=..#talk&lang=, lost after the #)
+            else:
+                el["href"] += ("&" if "?" in el["href"] else "?") + "lang=" + lang
+        if el.name == "a" and el.get("href") in DESK_LANG:  # every desk in the same language (Andrew, 16 Dec 2026)
+            el["href"] = DESK_LANG[el["href"]].format(lang=lang)
     for sc in soup.find_all("script"):
         txt = sc.string or ""
         # dashboard data: translate the text values of GOALS and ROLES, keep ids, links and names

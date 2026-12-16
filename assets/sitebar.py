@@ -3,10 +3,14 @@ Self-contained (no fonts, images or scripts loaded), so offline match dashboards
 H = "https://afritechsports.github.io/"
 LINKS = [("home", "Home", H), ("tech", "Sports Technology", H + "technology/"),
          ("adv", "Advisory Services", H + "advisory/"), ("inn", "Innovation", H + "innovation/")]
-DESKS = [("icc", "Intercontinental Cup Desk", "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-desk/intercontinental-cup-2026/"),
-         ("miq", "MatchIQ library", "https://afritech-advisory.github.io/afritech-matchiq/"),
-         ("desk", "U-17 Tournament Desk", "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-desk/"),
-         ("cv", "CV Desk", "https://afritech-advisory.github.io/afritech-sports-cv-desk/")]
+TD = "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-desk/"
+# Every desk, the same list and order on every Afritech site and in every language (Andrew, 16 Dec 2026: "All desks get
+# equal treatment across board and should be easy to find"). Same order as the home site's "Our desks" menu.
+DESKS = [("icc", "Intercontinental Cup Desk", TD + "intercontinental-cup-2026/"),
+         ("desk", "U-17 Tournament Desk", TD),
+         ("jun", "1. HNL Juniori Desk", TD + "hnl-juniori/"),
+         ("cv", "CV Desk", "https://afritech-advisory.github.io/afritech-sports-cv-desk/"),
+         ("miq", "MatchIQ library", "https://afritech-advisory.github.io/afritech-matchiq/")]
 CSS = """<style id="afs-bar-css">
 /* Afritech brand v7 (3 Dec 2026; MatchIQ 15 Dec 2026, 1D): logo navy #041448 + blue #006CD2 only; never plain white or black backgrounds; all text AA. Matches afritechsports.github.io and the Tournament Desk. */
 .afs-bar{background:#041448;color:#fff;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;position:relative;z-index:60}
