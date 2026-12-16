@@ -13,7 +13,7 @@ S = [
 ("MatchIQ library", "Bibliothèque MatchIQ", "Maktaba ya MatchIQ", "Biblioteca MatchIQ"),
 ("U-17 Tournament Desk", "Desk Tournoi U-17", "Dawati la Mashindano U-17", "Central de Análise do Mundial Sub-17"),
 ("CV Desk", "Bureau CV", "Dawati la CV", "Central de CV"),
-("1. HNL Juniori Desk", "Desk 1. HNL Juniori", "Dawati la 1. HNL Juniori", "Central 1. HNL Juniori"),
+("1. HNL Juniori Desk", "Desk 1. HNL Juniori", "Dawati la 1. HNL Juniori", "Central da 1. HNL Juniori"),
 ("Talk to us", "Parlez-nous", "Ongea nasi", "Fale com a gente"),
 ("⌂ Home", "⌂ Accueil", "⌂ Nyumbani", "⌂ Início"),
 ("☰ Menu", "☰ Menu", "☰ Menyu", "☰ Menu"),
