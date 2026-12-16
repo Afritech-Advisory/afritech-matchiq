@@ -45,6 +45,9 @@ html body :is(.fine,.note,.cap,.how,.howto,.when,.watch,.scout,.u,.d){font-size:
 html body :is(.kpi,.fact,.kn,.stat,.tile) :is(span,small,p){font-size:16px!important;line-height:1.4!important}
 @media (max-width:640px){html body .kn{grid-template-columns:1fr!important}html body .kn div{display:flex;align-items:baseline;gap:12px}html body .kn b{flex:0 0 auto}}
 html body :is(.eyebrow,.badge,.src-ref,.swipe,.comp,.kicker,.lbl,.label,.tag,.chip,.pill,.L){font-size:13px!important;line-height:1.35!important}
+/* menu bar on laptops v8 (Andrew, 16 Dec 2026: "the desktop has no menu bar at all"): the full bar shows from 900px, compact up to 1239px, so a laptop with display scaling or a half-width window still gets the menu bar in every language */
+@media (min-width:900px){.afs-links{display:flex}.afs-mob{display:none}}
+@media (min-width:900px) and (max-width:1239px){.afs-bar{font-size:13.5px}.afs-bar a,.afs-bar summary{padding:10px 6px}.afs-brand small{display:none}.afs-bar .afs-brand{font-size:16px;margin-right:6px}.afs-in{padding:0 8px;gap:2px}.afs-bar a.afs-talk{white-space:nowrap;max-width:none;padding:8px 10px}}
 </style>"""
 
 def bar(active="", src="site"):
