@@ -35,7 +35,16 @@ def rows_for(match: str, c: dict | None, a: dict | None, cost: dict | None = Non
                      "astra": PENDING, "note": "no match footage reachable for this run"})
         return rows
     aa = a or {}
-    if c.get("mode") == "events":
+    ed = c.get("edited_footage")
+    if ed:
+        rows.append({"match": match, "block": "Status", "item": "Footage", "code": "edited film",
+                     "astra": "same footage",
+                     "note": (ed.get("note") or "Scored on Afritech's edited film with overlays")
+                     + f"; scored only what it shows: {ed.get('key_moments_shown')} key moments"})
+    if isinstance(c.get("counts"), dict):
+        rows.append({"match": match, "block": "Event tagging", "item": "team totals", "code": "not scored",
+                     "astra": "not scored", "note": c["counts"].get("not_scored", "")})
+    elif c.get("mode") == "events":
         for et, s in sorted(c.get("events", {}).items()):
             sa = aa.get("events", {}).get(et, {})
             rows.append({"match": match, "block": "Event tagging", "item": f"F1 {et}", "reference": s["n_ref"],

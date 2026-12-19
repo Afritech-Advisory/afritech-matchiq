@@ -230,8 +230,14 @@ class MatchRun:
             samples, frames, creads, sreads = self.sample(v)
             segs = bc.segments(samples) if self.broadcast else [bc.Segment(samples[0]["t"], samples[-1]["t"], "live")]
             segs_all += [{"file": v["file"], "start_s": s.start_s, "end_s": s.end_s, "kind": s.kind} for s in segs]
-            fit = bc.fit_clock(period, creads, v.get("kickoff_video_s"))
-            clocks[period] = vars(fit)
+            edited = bool(self.m.get("edited"))
+            if edited:
+                fit = bc.EditedClock(creads)
+                self.clock_reads = getattr(self, "clock_reads", []) + [round(c, 1) for _, c in creads]
+                clocks[f"{v['file']}"] = {"source": "nearest scoreboard read (edited footage)", "reads": len(creads)}
+            else:
+                fit = bc.fit_clock(period, creads, v.get("kickoff_video_s"))
+                clocks[period] = vars(fit)
             covered = sum(s.end_s - s.start_s for s in segs)
             coverage[period] = round(covered / 60.0, 1)
             replay = lambda t: any(s.kind == "replay" and s.start_s <= t <= s.end_s for s in segs)  # noqa: E731
@@ -253,8 +259,10 @@ class MatchRun:
                     if end is not None:
                         ex, ey = to_opta(end[0], end[1], attacks)
                 c = fit.clock(t)
+                p_ = bc.period_of(c) if edited and c is not None else period
                 tags.append({"tag_id": f"{self.m['match_id']}-{n:05d}", "video_file": v["file"], "video_time_s": round(t, 2),
-                             "match_clock": bc.clock_text(c, period), "period": period, "team": team or "",
+                             "match_clock": bc.clock_text(c, p_) if c is not None else "", "period": p_,
+                             "team": team or "",
                              "jersey": jersey, "player_name": "", "event_type": kind, "outcome": outcome,
                              "x": x, "y": y, "end_x": ex, "end_y": ey, "control_state": "", "directness": "",
                              "cutback": "taken" if kind == "cutback" else "", "checked_before_receiving": "",
@@ -353,6 +361,11 @@ class MatchRun:
                                 for t in NOT_DETECTED},
                "ocr": "RapidOCR" if self.reader.available else "not installed: no clock or score read",
                "n_tags": len(tags), "n_key_moments": len(tl), "source_label": SOURCE_LABEL}
+        if self.m.get("edited"):
+            run["edited"] = True
+            run["footage_note"] = self.m.get("footage_note", "")
+            run["clock_reads"] = sorted(getattr(self, "clock_reads", []))
+            run["covered_periods"] = sorted({bc_bucket(bc.period_of(c)) for c in run["clock_reads"]})
         json.dump(run, open(os.path.join(self.out, "run.json"), "w"), indent=1)
 
 
