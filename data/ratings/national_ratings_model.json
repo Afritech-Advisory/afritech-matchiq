@@ -1,0 +1,37 @@
+{
+  "variant": "afritech",
+  "as_of": "2026-11-17",
+  "matches": 50093,
+  "source_commit": "ca84241bb3eed854a1956a2fab442fe4daad40dd",
+  "state": {
+    "mu": 0.10140304500824578,
+    "h": 0.2867678235298592,
+    "scale": 0.005756462732485115,
+    "log_base": "e"
+  },
+  "outcome_map": {
+    "t1": -0.710500033634283,
+    "t2": 0.5793265583264253,
+    "b": 1.3426670082526662,
+    "input": "log(xg_home / xg_away)",
+    "fitted_on": [
+      2000,
+      2013
+    ]
+  },
+  "outcome_map_overall": {
+    "t1": -0.7695145133799577,
+    "t2": 0.5052608868495136,
+    "b": 1.9372120210917672,
+    "input": "rating gap / 400, home term included",
+    "fitted_on": [
+      2000,
+      2013
+    ]
+  },
+  "goals_map_overall": {
+    "a": 0.19332309247871443,
+    "b": 0.725289956806908
+  },
+  "settled_min_matches_4y": 25
+}

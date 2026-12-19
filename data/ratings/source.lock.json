@@ -1,0 +1,17 @@
+{
+  "repository": "github.com/martj42/international_results",
+  "licence": "CC0-1.0",
+  "commit": "ca84241bb3eed854a1956a2fab442fe4daad40dd",
+  "commit_date": "2026-11-23T00:27:29Z",
+  "files": {
+    "results.csv": {
+      "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb"
+    },
+    "former_names.csv": {
+      "sha256": "2d57f59a3ac13b24c2fcf208ced5a38710529d122da38929838d0980b002677e"
+    },
+    "LICENSE": {
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    }
+  }
+}
