@@ -1,0 +1,6 @@
+# Only for `python -m afritech_matchdata.ratings check-library` (comparison with the author's library).
+# Install with: pip install --no-deps -r requirements-ratings-check.txt
+# --no-deps because the library's own list pulls in optuna, jupyter and plotly, which the check does not use.
+multielo-football @ git+https://github.com/cesarrennocosta/multielo-football@c6c7b7e913de27a2c24d726c60f0d461829e358c   # MIT, 0.2.65
+statsmodels==0.14.6       # imported by multielo at load time (BSD-3-Clause)
+patsy==1.0.3              # statsmodels dependency (BSD-2-Clause)

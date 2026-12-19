@@ -32,3 +32,15 @@ grammar, plus three reads (opponents bypassed, cutback available, checked before
 * Install: `pip install -r requirements.txt` (Python 3.12). Tests: `python -m pytest -q`.
 * Detector weights: YOLOX (Apache-2.0), fetched on first run from the YOLOX GitHub release and checked by
   sha256; set `AFRITECH_MODEL_DIR` to keep them in one folder.
+
+## National-team ratings: `afritech_matchdata.ratings` (19 Dec 2026)
+
+Attack, defence and overall ratings for every senior men's international side, for MatchIQ previews,
+post-match reads and dossiers (`match_preview`, `match_vs_expectation`, `opponent_adjusted`).
+
+* Tables in `data/ratings/` (parquet and csv, readable by DuckDB); source results pinned in
+  `data/ratings/source.lock.json`.
+* `python -m afritech_matchdata.ratings refresh` rebuilds; `... validate` reruns the held-out test.
+* Method, validation and limits: `afritech_matchdata/ratings/README.md`. Method after C. Rennó-Costa,
+  arXiv:2612.25619, checked against his library `multielo-football` (MIT); results data
+  `martj42/international_results` (CC0).
