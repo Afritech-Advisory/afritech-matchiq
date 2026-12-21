@@ -2,516 +2,619 @@
  "3D pitch analysis": {
   "fr": "Analyse 3D sur terrain",
   "sw": "Uchambuzi wa uwanja wa 3D",
-  "pt": "Análise 3D em campo"
+  "pt": "Análise 3D em campo",
+  "hr": "3D analiza na terenu"
  },
  "Tagged by eye from broadcast footage": {
   "fr": "Marquage à l'œil sur images de diffusion",
   "sw": "Matukio yaliwekwa kwa macho kutoka video ya matangazo",
-  "pt": "Marcação a olho a partir das imagens da transmissão"
+  "pt": "Marcação a olho a partir das imagens da transmissão",
+  "hr": "Označeno okom prema snimci prijenosa"
  },
  "{team} ball path": {
   "fr": "Trajectoire du ballon, {team}",
   "sw": "Njia ya mpira, {team}",
-  "pt": "Trajetória da bola, {team}"
+  "pt": "Trajetória da bola, {team}",
+  "hr": "Putanja lopte, {team}"
  },
  "{team} goal": {
   "fr": "But de {team}",
   "sw": "Goli la {team}",
-  "pt": "Gol de {team}"
+  "pt": "Gol de {team}",
+  "hr": "Gol, {team}"
  },
  "Threat: off": {
   "fr": "Menace : désactivée",
   "sw": "Hatari: imezimwa",
-  "pt": "Ameaça: desligada"
+  "pt": "Ameaça: desligada",
+  "hr": "Opasnost: isključeno"
  },
  "Threat: {team}": {
   "fr": "Menace : {team}",
   "sw": "Hatari: {team}",
-  "pt": "Ameaça: {team}"
+  "pt": "Ameaça: {team}",
+  "hr": "Opasnost: {team}"
  },
  "Pause": {
   "fr": "Pause",
   "sw": "Simamisha",
-  "pt": "Pausar"
+  "pt": "Pausar",
+  "hr": "Zaustavi"
  },
  "Play": {
   "fr": "Lecture",
   "sw": "Cheza",
-  "pt": "Reproduzir"
+  "pt": "Reproduzir",
+  "hr": "Pokreni"
  },
  "Threat added, {team}": {
   "fr": "Menace créée, {team}",
   "sw": "Hatari iliyoongezwa, {team}",
-  "pt": "Ameaça criada, {team}"
+  "pt": "Ameaça criada, {team}",
+  "hr": "Stvorena opasnost, {team}"
  },
  "Shot quality": {
   "fr": "Qualité du tir",
   "sw": "Ubora wa shuti",
-  "pt": "Qualidade da finalização"
+  "pt": "Qualidade da finalização",
+  "hr": "Kvaliteta udarca"
  },
  "No shot": {
   "fr": "Pas de tir",
   "sw": "Hakuna shuti",
-  "pt": "Sem finalização"
+  "pt": "Sem finalização",
+  "hr": "Bez udarca"
  },
  "Tagged events": {
   "fr": "Actions marquées",
   "sw": "Matukio yaliyowekwa alama",
-  "pt": "Ações marcadas"
+  "pt": "Ações marcadas",
+  "hr": "Označeni događaji"
  },
  "No.": {
   "fr": "N°",
   "sw": "Na.",
-  "pt": "Nº"
+  "pt": "Nº",
+  "hr": "Br."
  },
  "Goal": {
   "fr": "But",
   "sw": "Goli",
-  "pt": "Gol"
+  "pt": "Gol",
+  "hr": "Gol"
  },
  "incomplete": {
   "fr": "incomplète",
   "sw": "haikufika",
-  "pt": "incompleta"
+  "pt": "incompleta",
+  "hr": "netočno"
  },
  "Voice notes on": {
   "fr": "Notes lues à voix haute",
   "sw": "Sauti ya maelezo imewashwa",
-  "pt": "Narração ligada"
+  "pt": "Narração ligada",
+  "hr": "Glasovne bilješke uključene"
  },
  "Voice notes off": {
   "fr": "Notes non lues",
   "sw": "Sauti ya maelezo imezimwa",
-  "pt": "Narração desligada"
+  "pt": "Narração desligada",
+  "hr": "Glasovne bilješke isključene"
  },
  "Read aloud when you press Play. Turn the voice off with the speaker button.": {
   "fr": "Lues à voix haute quand vous appuyez sur Lecture. Coupez la voix avec le bouton haut-parleur.",
   "sw": "Husomwa kwa sauti unapobonyeza Cheza. Zima sauti kwa kitufe cha spika.",
-  "pt": "Lidas em voz alta quando você aperta Reproduzir. Desligue a voz no botão do alto-falante."
+  "pt": "Lidas em voz alta quando você aperta Reproduzir. Desligue a voz no botão do alto-falante.",
+  "hr": "Čitaju se naglas kad pritisnete Pokreni. Glas isključite gumbom zvučnika."
  },
  "This browser cannot read the notes aloud.": {
   "fr": "Ce navigateur ne peut pas lire les notes à voix haute.",
   "sw": "Kivinjari hiki hakiwezi kusoma maelezo kwa sauti.",
-  "pt": "Este navegador não consegue ler as notas em voz alta."
+  "pt": "Este navegador não consegue ler as notas em voz alta.",
+  "hr": "Ovaj preglednik ne može čitati bilješke naglas."
  },
  "Saved in this browser only. Not shared with other viewers.": {
   "fr": "Enregistrées dans ce navigateur uniquement. Non partagées avec les autres lecteurs.",
   "sw": "Huhifadhiwa kwenye kivinjari hiki pekee. Hazionekani kwa watazamaji wengine.",
-  "pt": "Salvas apenas neste navegador. Não são compartilhadas com outros leitores."
+  "pt": "Salvas apenas neste navegador. Não são compartilhadas com outros leitores.",
+  "hr": "Spremljeno samo u ovom pregledniku. Ne dijeli se s drugim gledateljima."
  },
  "This browser is not allowing saved notes. Copy your text before closing.": {
   "fr": "Ce navigateur n'enregistre pas les notes. Copiez votre texte avant de fermer.",
   "sw": "Kivinjari hiki hakiruhusu kuhifadhi maelezo. Nakili maandishi yako kabla ya kufunga.",
-  "pt": "Este navegador não permite salvar notas. Copie o texto antes de fechar."
+  "pt": "Este navegador não permite salvar notas. Copie o texto antes de fechar.",
+  "hr": "Ovaj preglednik ne dopušta spremanje bilješki. Kopirajte tekst prije zatvaranja."
  },
  "Key frames": {
   "fr": "Images clés",
   "sw": "Picha muhimu",
-  "pt": "Quadros-chave"
+  "pt": "Quadros-chave",
+  "hr": "Ključni kadrovi"
  },
  "zone": {
   "fr": "zone",
   "sw": "eneo",
-  "pt": "zona"
+  "pt": "zona",
+  "hr": "zona"
  },
  "Start": {
   "fr": "Départ",
   "sw": "Mwanzo",
-  "pt": "Início"
+  "pt": "Início",
+  "hr": "Početak"
  },
  "End": {
   "fr": "Arrivée",
   "sw": "Mwisho",
-  "pt": "Fim"
+  "pt": "Fim",
+  "hr": "Kraj"
  },
  "Distance": {
   "fr": "Distance",
   "sw": "Umbali",
-  "pt": "Distância"
+  "pt": "Distância",
+  "hr": "Udaljenost"
  },
  "fixed value": {
   "fr": "valeur fixée",
   "sw": "thamani iliyowekwa",
-  "pt": "valor fixo"
+  "pt": "valor fixo",
+  "hr": "fiksna vrijednost"
  },
  "Threat": {
   "fr": "Menace",
   "sw": "Hatari",
-  "pt": "Ameaça"
+  "pt": "Ameaça",
+  "hr": "Opasnost"
  },
  "not credited": {
   "fr": "non comptée",
   "sw": "haikuhesabiwa",
-  "pt": "não contabilizada"
+  "pt": "não contabilizada",
+  "hr": "ne računa se"
  },
  "Threat here": {
   "fr": "Menace ici",
   "sw": "Hatari hapa",
-  "pt": "Ameaça aqui"
+  "pt": "Ameaça aqui",
+  "hr": "Opasnost ovdje"
  },
  "Clicked point": {
   "fr": "Point choisi",
   "sw": "Sehemu uliyobofya",
-  "pt": "Ponto clicado"
+  "pt": "Ponto clicado",
+  "hr": "Odabrana točka"
  },
  "up": {
   "fr": "de haut",
   "sw": "juu",
-  "pt": "de altura"
+  "pt": "de altura",
+  "hr": "visine"
  },
  "Clip frame": {
   "fr": "Image du clip",
   "sw": "Fremu ya klipu",
-  "pt": "Quadro do clipe"
+  "pt": "Quadro do clipe",
+  "hr": "Kadar isječka"
  },
  "Close": {
   "fr": "Fermer",
   "sw": "Funga",
-  "pt": "Fechar"
+  "pt": "Fechar",
+  "hr": "Zatvori"
  },
  "Pressure on the ball": {
   "fr": "Pression sur le porteur",
   "sw": "Shinikizo kwa mwenye mpira",
-  "pt": "Pressão na bola"
+  "pt": "Pressão na bola",
+  "hr": "Pritisak na loptu"
  },
  "The surrounding players are out of shot at this moment. The ring marks the 5 m zone around the ball.": {
   "fr": "Les joueurs autour sont hors champ à ce moment. Le cercle marque la zone de 5 m autour du ballon.",
   "sw": "Wachezaji wa karibu hawaonekani kwenye picha wakati huu. Duara linaonyesha eneo la mita 5 kuzunguka mpira.",
-  "pt": "Os jogadores ao redor estão fora da imagem neste momento. O anel marca a zona de 5 m em volta da bola."
+  "pt": "Os jogadores ao redor estão fora da imagem neste momento. O anel marca a zona de 5 m em volta da bola.",
+  "hr": "Okolni igrači u ovom trenutku nisu u kadru. Prsten označava zonu od 5 m oko lopte."
  },
  "Watch the video": {
   "fr": "Voir la vidéo",
   "sw": "Tazama video",
-  "pt": "Ver o vídeo"
+  "pt": "Ver o vídeo",
+  "hr": "Pogledajte video"
  },
  "Match": {
   "fr": "Match",
   "sw": "Mechi",
-  "pt": "Partida"
+  "pt": "Partida",
+  "hr": "Utakmica"
  },
  "Timing": {
   "fr": "Temps",
   "sw": "Muda",
-  "pt": "Tempo"
+  "pt": "Tempo",
+  "hr": "Vrijeme"
  },
  "The footage has no match clock or scoreboard, so every time on this page is minutes and seconds into the clip, not the match minute.": {
   "fr": "Les images n'affichent ni chronomètre ni score : chaque temps sur cette page est compté en minutes et secondes depuis le début du clip, et non en minute de match.",
   "sw": "Video haina saa ya mechi wala ubao wa matokeo, kwa hiyo kila muda kwenye ukurasa huu ni dakika na sekunde tangu mwanzo wa klipu, si dakika ya mechi.",
-  "pt": "As imagens não mostram relógio nem placar, então cada tempo nesta página é contado em minutos e segundos do clipe, e não no minuto da partida."
+  "pt": "As imagens não mostram relógio nem placar, então cada tempo nesta página é contado em minutos e segundos do clipe, e não no minuto da partida.",
+  "hr": "Snimka nema sat utakmice ni semafor, pa je svako vrijeme na ovoj stranici u minutama i sekundama od početka isječka, a ne minuta utakmice."
  },
  "Footage": {
   "fr": "Images",
   "sw": "Video",
-  "pt": "Imagens"
+  "pt": "Imagens",
+  "hr": "Snimka"
  },
  "Data": {
   "fr": "Données",
   "sw": "Data",
-  "pt": "Dados"
+  "pt": "Dados",
+  "hr": "Podaci"
  },
  "Tagged by eye: we tagged {n} events across {s} sequences on a 105 × 68 m pitch.": {
   "fr": "Marquage à l'œil : nous avons marqué {n} actions sur {s} séquences, sur un terrain de 105 × 68 m.",
   "sw": "Imewekwa kwa macho: tuliweka alama matukio {n} katika mfululizo {s} kwenye uwanja wa mita 105 × 68.",
-  "pt": "Marcação a olho: marcamos {n} ações em {s} sequências, num campo de 105 × 68 m."
+  "pt": "Marcação a olho: marcamos {n} ações em {s} sequências, num campo de 105 × 68 m.",
+  "hr": "Označeno okom: označili smo {n} događaja u {s} akcija na terenu od 105 × 68 m."
  },
  "Threat and xG": {
   "fr": "Menace et xG",
   "sw": "Hatari na xG",
-  "pt": "Ameaça e xG"
+  "pt": "Ameaça e xG",
+  "hr": "Opasnost i xG"
  },
  "The threat surface shows how likely possession in each area is to lead to a goal, rising toward the penalty box, and lifts where the selected team built threat in the sequence on screen. Shot quality (xG) comes from shot distance and goal angle.": {
   "fr": "La surface de menace montre la probabilité qu'une possession dans chaque zone mène à un but ; elle monte vers la surface de réparation et s'élève là où l'équipe choisie a créé du danger dans la séquence affichée. La qualité du tir (xG) dépend de la distance et de l'angle de tir.",
   "sw": "Uso wa hatari unaonyesha uwezekano wa umiliki wa mpira katika kila eneo kuzaa goli; unapanda kuelekea eneo la hatari, na huinuka pale timu iliyochaguliwa ilipojenga hatari katika mfululizo ulio kwenye skrini. Ubora wa shuti (xG) unatokana na umbali wa shuti na pembe ya goli.",
-  "pt": "A superfície de ameaça mostra a probabilidade de a posse em cada zona levar a um gol; ela sobe em direção à grande área e se eleva onde o time escolhido criou perigo na sequência na tela. A qualidade da finalização (xG) vem da distância e do ângulo do chute."
+  "pt": "A superfície de ameaça mostra a probabilidade de a posse em cada zona levar a um gol; ela sobe em direção à grande área e se eleva onde o time escolhido criou perigo na sequência na tela. A qualidade da finalização (xG) vem da distância e do ângulo do chute.",
+  "hr": "Površina opasnosti pokazuje kolika je vjerojatnost da posjed u pojedinoj zoni dovede do gola; raste prema kaznenom prostoru i podiže se ondje gdje je odabrana momčad stvorila opasnost u prikazanoj akciji. Kvaliteta udarca (xG) računa se iz udaljenosti udarca i kuta prema golu."
  },
  "Next": {
   "fr": "Ensuite",
   "sw": "Kinachofuata",
-  "pt": "Próximo passo"
+  "pt": "Próximo passo",
+  "hr": "Sljedeći korak"
  },
  "Full-match footage lets us extend this to every possession and every player on the pitch.": {
   "fr": "Avec les images du match entier, nous étendons ce travail à chaque possession et à chaque joueur sur le terrain.",
   "sw": "Video ya mechi nzima inaturuhusu kupanua uchambuzi huu kwa kila umiliki wa mpira na kila mchezaji uwanjani.",
-  "pt": "Com as imagens da partida inteira, ampliamos este trabalho para cada posse e cada jogador em campo."
+  "pt": "Com as imagens da partida inteira, ampliamos este trabalho para cada posse e cada jogador em campo.",
+  "hr": "Snimka cijele utakmice omogućuje nam da ovo proširimo na svaki posjed i svakog igrača na terenu."
  },
  "clip": {
   "fr": "clip",
   "sw": "klipu",
-  "pt": "clipe"
+  "pt": "clipe",
+  "hr": "isječak"
  },
  "frame": {
   "fr": "image",
   "sw": "fremu",
-  "pt": "quadro"
+  "pt": "quadro",
+  "hr": "kadar"
  },
  "{n} opponent within 5 m, nearest about {d} m. Read from the frame by eye.": {
   "fr": "{n} adversaire à moins de 5 m, le plus proche à environ {d} m. Lu à l'œil sur l'image.",
   "sw": "Mpinzani {n} ndani ya mita 5, aliye karibu zaidi takriban mita {d}. Imesomwa kwa macho kutoka kwenye picha.",
-  "pt": "{n} adversário a menos de 5 m, o mais próximo a cerca de {d} m. Lido a olho no quadro."
+  "pt": "{n} adversário a menos de 5 m, o mais próximo a cerca de {d} m. Lido a olho no quadro.",
+  "hr": "{n} protivnik unutar 5 m, najbliži na oko {d} m. Očitano okom iz kadra."
  },
  "{n} opponents within 5 m, nearest about {d} m. Read from the frame by eye.": {
   "fr": "{n} adversaires à moins de 5 m, le plus proche à environ {d} m. Lu à l'œil sur l'image.",
   "sw": "Wapinzani {n} ndani ya mita 5, aliye karibu zaidi takriban mita {d}. Imesomwa kwa macho kutoka kwenye picha.",
-  "pt": "{n} adversários a menos de 5 m, o mais próximo a cerca de {d} m. Lido a olho no quadro."
+  "pt": "{n} adversários a menos de 5 m, o mais próximo a cerca de {d} m. Lido a olho no quadro.",
+  "hr": "Protivnika unutar 5 m: {n}, najbliži na oko {d} m. Očitano okom iz kadra."
  },
  "Build-up": {
   "fr": "Construction",
   "sw": "Ujenzi wa shambulizi",
-  "pt": "Construção"
+  "pt": "Construção",
+  "hr": "Izgradnja napada"
  },
  "Strike": {
   "fr": "Frappe",
   "sw": "Shuti",
-  "pt": "Finalização"
+  "pt": "Finalização",
+  "hr": "Udarac"
  },
  "Ball in the net": {
   "fr": "Ballon au fond",
   "sw": "Mpira wavuni",
-  "pt": "Bola na rede"
+  "pt": "Bola na rede",
+  "hr": "Lopta u mreži"
  },
  "Key frame": {
   "fr": "Image clé",
   "sw": "Picha muhimu",
-  "pt": "Quadro-chave"
+  "pt": "Quadro-chave",
+  "hr": "Ključni kadar"
  },
  "Throw-in": {
   "fr": "Touche",
   "sw": "Kurusha",
-  "pt": "Lateral"
+  "pt": "Lateral",
+  "hr": "Ubacivanje iz auta"
  },
  "Pass": {
   "fr": "Passe",
   "sw": "Pasi",
-  "pt": "Passe"
+  "pt": "Passe",
+  "hr": "Dodavanje"
  },
  "Cross": {
   "fr": "Centre",
   "sw": "Krosi",
-  "pt": "Cruzamento"
+  "pt": "Cruzamento",
+  "hr": "Centaršut"
  },
  "Carry": {
   "fr": "Conduite",
   "sw": "Kukimbia na mpira",
-  "pt": "Condução"
+  "pt": "Condução",
+  "hr": "Vođenje lopte"
  },
  "Take-on": {
   "fr": "Dribble",
   "sw": "Chenga",
-  "pt": "Drible"
+  "pt": "Drible",
+  "hr": "Dribling"
  },
  "Shot": {
   "fr": "Tir",
   "sw": "Shuti",
-  "pt": "Finalização"
+  "pt": "Finalização",
+  "hr": "Udarac"
  },
  "Clearance": {
   "fr": "Dégagement",
   "sw": "Kuondoa hatari",
-  "pt": "Afastamento"
+  "pt": "Afastamento",
+  "hr": "Izbijanje"
  },
  "Recovery": {
   "fr": "Récupération",
   "sw": "Kurejesha mpira",
-  "pt": "Recuperação"
+  "pt": "Recuperação",
+  "hr": "Osvojena lopta"
  },
  "Tackle": {
   "fr": "Tacle",
   "sw": "Kukaba",
-  "pt": "Desarme"
+  "pt": "Desarme",
+  "hr": "Oduzimanje lopte"
  },
  "Keeper claim": {
   "fr": "Prise du gardien",
   "sw": "Kipa anadaka",
-  "pt": "Defesa do goleiro"
+  "pt": "Defesa do goleiro",
+  "hr": "Vratar hvata loptu"
  },
  "Keeper kick": {
   "fr": "Dégagement du gardien",
   "sw": "Teke la kipa",
-  "pt": "Tiro de meta do goleiro"
+  "pt": "Tiro de meta do goleiro",
+  "hr": "Ispucavanje vratara"
  },
  "Saved": {
   "fr": "Arrêté",
   "sw": "Limeokolewa",
-  "pt": "Defendido"
+  "pt": "Defendido",
+  "hr": "Obranjeno"
  },
  "Off target": {
   "fr": "Non cadré",
   "sw": "Nje ya lango",
-  "pt": "Para fora"
+  "pt": "Para fora",
+  "hr": "Izvan okvira gola"
  },
  "high": {
   "fr": "forte",
   "sw": "juu",
-  "pt": "alta"
+  "pt": "alta",
+  "hr": "visok"
  },
  "medium": {
   "fr": "moyenne",
   "sw": "wastani",
-  "pt": "média"
+  "pt": "média",
+  "hr": "srednji"
  },
  "low": {
   "fr": "faible",
   "sw": "chini",
-  "pt": "baixa"
+  "pt": "baixa",
+  "hr": "nizak"
  },
  "Camera view": {
   "fr": "Vue caméra",
   "sw": "Mwonekano wa kamera",
-  "pt": "Visão da câmera"
+  "pt": "Visão da câmera",
+  "hr": "Pogled kamere"
  },
  "3D pitch. Drag to orbit, pinch or scroll to zoom, click a player or ball path to inspect it.": {
   "fr": "Terrain 3D. Faites glisser pour tourner, pincez ou faites défiler pour zoomer, cliquez sur un joueur ou une trajectoire pour l'examiner.",
   "sw": "Uwanja wa 3D. Buruta kuzungusha, bana au sogeza kukuza, bofya mchezaji au njia ya mpira kuikagua.",
-  "pt": "Campo 3D. Arraste para girar, use pinça ou rolagem para ampliar, clique num jogador ou trajetória para examinar."
+  "pt": "Campo 3D. Arraste para girar, use pinça ou rolagem para ampliar, clique num jogador ou trajetória para examinar.",
+  "hr": "3D teren. Povucite za okretanje, uštipnite ili pomičite za zumiranje, kliknite igrača ili putanju lopte za detalje."
  },
  "Layers": {
   "fr": "Calques",
   "sw": "Tabaka",
-  "pt": "Camadas"
+  "pt": "Camadas",
+  "hr": "Slojevi"
  },
  "Threat surface": {
   "fr": "Surface de menace",
   "sw": "Uso wa hatari",
-  "pt": "Superfície de ameaça"
+  "pt": "Superfície de ameaça",
+  "hr": "Površina opasnosti"
  },
  "Playback": {
   "fr": "Lecture",
   "sw": "Uchezaji",
-  "pt": "Reprodução"
+  "pt": "Reprodução",
+  "hr": "Reprodukcija"
  },
  "Back one frame": {
   "fr": "Image précédente",
   "sw": "Rudi fremu moja",
-  "pt": "Voltar um quadro"
+  "pt": "Voltar um quadro",
+  "hr": "Jedan kadar natrag"
  },
  "Forward one frame": {
   "fr": "Image suivante",
   "sw": "Songa fremu moja",
-  "pt": "Avançar um quadro"
+  "pt": "Avançar um quadro",
+  "hr": "Jedan kadar naprijed"
  },
  "Restart sequence": {
   "fr": "Relancer la séquence",
   "sw": "Anza mfululizo upya",
-  "pt": "Reiniciar sequência"
+  "pt": "Reiniciar sequência",
+  "hr": "Ponovno pokreni akciju"
  },
  "Playback speed": {
   "fr": "Vitesse de lecture",
   "sw": "Kasi ya uchezaji",
-  "pt": "Velocidade"
+  "pt": "Velocidade",
+  "hr": "Brzina reprodukcije"
  },
  "Sequences": {
   "fr": "Séquences",
   "sw": "Mifululizo",
-  "pt": "Sequências"
+  "pt": "Sequências",
+  "hr": "Akcije"
  },
  "Sidebar": {
   "fr": "Panneau latéral",
   "sw": "Upau wa pembeni",
-  "pt": "Painel lateral"
+  "pt": "Painel lateral",
+  "hr": "Bočna ploča"
  },
  "Type coaching points here. They are saved in this browser only.": {
   "fr": "Notez ici vos points de coaching. Ils sont enregistrés dans ce navigateur uniquement.",
   "sw": "Andika hoja za ukocha hapa. Zinahifadhiwa kwenye kivinjari hiki pekee.",
-  "pt": "Escreva aqui seus pontos de treino. Eles ficam salvos apenas neste navegador."
+  "pt": "Escreva aqui seus pontos de treino. Eles ficam salvos apenas neste navegador.",
+  "hr": "Ovdje upišite trenerske napomene. Spremaju se samo u ovom pregledniku."
  },
  "Broadcast": {
   "fr": "Diffusion",
   "sw": "Matangazo",
-  "pt": "Transmissão"
+  "pt": "Transmissão",
+  "hr": "Prijenos"
  },
  "Tactical": {
   "fr": "Tactique",
   "sw": "Kimbinu",
-  "pt": "Tática"
+  "pt": "Tática",
+  "hr": "Taktički"
  },
  "Behind goal": {
   "fr": "Derrière le but",
   "sw": "Nyuma ya goli",
-  "pt": "Atrás do gol"
+  "pt": "Atrás do gol",
+  "hr": "Iza gola"
  },
  "Values": {
   "fr": "Valeurs",
   "sw": "Thamani",
-  "pt": "Valores"
+  "pt": "Valores",
+  "hr": "Vrijednosti"
  },
  "Zones": {
   "fr": "Zones",
   "sw": "Maeneo",
-  "pt": "Zonas"
+  "pt": "Zonas",
+  "hr": "Zone"
  },
  "Click a player or ball path to inspect · drag to orbit": {
   "fr": "Cliquez sur un joueur ou une trajectoire pour l'examiner · faites glisser pour tourner",
   "sw": "Bofya mchezaji au njia ya mpira kuikagua · buruta kuzungusha",
-  "pt": "Clique num jogador ou trajetória para examinar · arraste para girar"
+  "pt": "Clique num jogador ou trajetória para examinar · arraste para girar",
+  "hr": "Kliknite igrača ili putanju lopte za detalje · povucite za okretanje"
  },
  "frame 0": {
   "fr": "image 0",
   "sw": "fremu 0",
-  "pt": "quadro 0"
+  "pt": "quadro 0",
+  "hr": "kadar 0"
  },
  "Events": {
   "fr": "Actions",
   "sw": "Matukio",
-  "pt": "Ações"
+  "pt": "Ações",
+  "hr": "Događaji"
  },
  "Coaching notes": {
   "fr": "Notes de coaching",
   "sw": "Maelezo ya ukocha",
-  "pt": "Notas de treino"
+  "pt": "Notas de treino",
+  "hr": "Trenerske bilješke"
  },
  "Match clip": {
   "fr": "Clip du match",
   "sw": "Klipu ya mechi",
-  "pt": "Clipe da partida"
+  "pt": "Clipe da partida",
+  "hr": "Isječak utakmice"
  },
  "From the tagged events": {
   "fr": "D'après les actions marquées",
   "sw": "Kutoka kwa matukio yaliyowekwa alama",
-  "pt": "A partir das ações marcadas"
+  "pt": "A partir das ações marcadas",
+  "hr": "Iz označenih događaja"
  },
  "Your notes on this sequence": {
   "fr": "Vos notes sur cette séquence",
   "sw": "Maelezo yako kuhusu mfululizo huu",
-  "pt": "Suas notas sobre esta sequência"
+  "pt": "Suas notas sobre esta sequência",
+  "hr": "Vaše bilješke o ovoj akciji"
  },
  "Load the match clip to watch it alongside the 3D pitch.": {
   "fr": "Chargez le clip du match pour le voir à côté du terrain 3D.",
   "sw": "Pakia klipu ya mechi uitazame pamoja na uwanja wa 3D.",
-  "pt": "Carregue o clipe da partida para vê-lo ao lado do campo 3D."
+  "pt": "Carregue o clipe da partida para vê-lo ao lado do campo 3D.",
+  "hr": "Učitajte isječak utakmice da ga gledate uz 3D teren."
  },
  "Load clip from this device": {
   "fr": "Charger le clip depuis cet appareil",
   "sw": "Pakia klipu kutoka kifaa hiki",
-  "pt": "Carregar o clipe deste aparelho"
+  "pt": "Carregar o clipe deste aparelho",
+  "hr": "Učitaj isječak s ovog uređaja"
  },
  "Load the match clip from your device and it plays in step with the timeline, frame for frame.": {
   "fr": "Chargez le clip du match depuis votre appareil : il suit la frise image par image.",
   "sw": "Pakia klipu ya mechi kutoka kifaa chako na itacheza sambamba na mstari wa muda, fremu kwa fremu.",
-  "pt": "Carregue o clipe da partida do seu aparelho e ele acompanha a linha do tempo, quadro a quadro."
+  "pt": "Carregue o clipe da partida do seu aparelho e ele acompanha a linha do tempo, quadro a quadro.",
+  "hr": "Učitajte isječak utakmice sa svog uređaja i pratit će vremensku crtu, kadar po kadar."
  },
  "Ball path": {
   "fr": "Trajectoire du ballon",
   "sw": "Njia ya mpira",
-  "pt": "Trajetória da bola"
+  "pt": "Trajetória da bola",
+  "hr": "Putanja lopte"
  },
  "Duel or regain": {
   "fr": "Duel ou récupération",
   "sw": "Pambano au kurejesha mpira",
-  "pt": "Duelo ou recuperação"
+  "pt": "Duelo ou recuperação",
+  "hr": "Duel ili osvojena lopta"
  },
  "Threat, low to high": {
   "fr": "Menace, de faible à forte",
   "sw": "Hatari, chini hadi juu",
-  "pt": "Ameaça, de baixa a alta"
+  "pt": "Ameaça, de baixa a alta",
+  "hr": "Opasnost, od niske do visoke"
  },
  "About this analysis": {
   "fr": "À propos de cette analyse",
   "sw": "Kuhusu uchambuzi huu",
-  "pt": "Sobre esta análise"
+  "pt": "Sobre esta análise",
+  "hr": "O ovoj analizi"
  },
  "Key frames from the official broadcast, used for match analysis.": {
   "fr": "Images clés tirées de la diffusion officielle, utilisées pour l'analyse du match.",
   "sw": "Picha muhimu kutoka matangazo rasmi, zimetumika kwa uchambuzi wa mechi.",
-  "pt": "Quadros-chave da transmissão oficial, usados para a análise da partida."
+  "pt": "Quadros-chave da transmissão oficial, usados para a análise da partida.",
+  "hr": "Ključni kadrovi iz službenog prijenosa, korišteni za analizu utakmice."
  }
 }

@@ -1,8 +1,8 @@
-"""Build the French, Kiswahili and Brazilian Portuguese copies of MatchIQ under /fr/, /sw/ and /pt/.
+"""Build the French, Kiswahili, Brazilian Portuguese and Croatian copies of MatchIQ under /fr/, /sw/, /pt/ and /hr/.
 
 Run after any change to the English pages: python3 i18n/build.py
 Every visible text, label and dashboard script text is looked up by its exact English wording in
-i18n/strings.py. A missing translation stops the build and is listed in i18n/missing.txt, so no
+i18n/strings.py (Croatian: i18n/strings_hr.py). A missing translation stops the build and is listed in i18n/missing.txt, so no
 English is left on a translated page. Names, scores and the source titles stay as written."""
 import json, re, sys, pathlib
 from bs4 import BeautifulSoup, NavigableString
@@ -11,8 +11,10 @@ from bs4.element import PreformattedString
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "i18n"))
 from strings import S, JS
+from strings_hr import HR, HR_JS
 sys.path.insert(0, str(ROOT / "assets"))
 import brand7
+import sitebar
 
 BASE = "https://afritech-advisory.github.io/afritech-matchiq/"
 HOME = "https://afritechsports.github.io/"
@@ -21,8 +23,9 @@ TD = "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-
 # Desk links on a translated page go to that desk's copy in the same language (the CV Desk switches language in place)
 DESK_LANG = {TD + "intercontinental-cup-2026/": TD + "{lang}/intercontinental-cup-2026/", TD: TD + "{lang}/",
              TD + "hnl-juniori/": TD + "hnl-juniori/{lang}/", BASE: BASE + "{lang}/"}
-LANGS = [("en", "English", "en"), ("fr", "Français", "fr"), ("sw", "Kiswahili", "sw"), ("pt", "Português", "pt-BR")]
-LABEL = {"en": "Language", "fr": "Langue", "sw": "Lugha", "pt": "Idioma"}
+HR_DESKS = {TD + "hnl-juniori/", BASE}  # desks that have a Croatian copy; the others open in English
+LANGS = [("en", "English", "en"), ("fr", "Français", "fr"), ("sw", "Kiswahili", "sw"), ("pt", "Português", "pt-BR"), ("hr", "Hrvatski", "hr")]
+LABEL = {"en": "Language", "fr": "Langue", "sw": "Lugha", "pt": "Idioma", "hr": "Jezik"}
 ATTRS = ("alt", "title", "aria-label", "placeholder", "data-one", "data-many", "data-play")
 LETTER = re.compile(r"[A-Za-z]{2}")
 KEEP = {"Afritech Sports", "MatchIQ", "AFRITECH MATCHIQ™", "Stephen", "Umejiaku", "Anri Ito", "Fuki Ito", "39' Bashiru", "47' Umejiaku", "80' Fuki Ito",
@@ -94,7 +97,7 @@ def translate(html, rel, lang, d, keep, missing):
                 el["href"] = HOME + lang + ".html" + path  # "Talk to us": the home page in this language (was ?src=..#talk&lang=, lost after the #)
             else:
                 el["href"] += ("&" if "?" in el["href"] else "?") + "lang=" + lang
-        if el.name == "a" and el.get("href") in DESK_LANG:  # every desk in the same language (Andrew, 16 Dec 2026)
+        if el.name == "a" and el.get("href") in DESK_LANG and (lang != "hr" or el["href"] in HR_DESKS):  # every desk in the same language (Andrew, 16 Dec 2026)
             el["href"] = DESK_LANG[el["href"]].format(lang=lang)
     for sc in soup.find_all("script"):
         txt = sc.string or ""
@@ -127,6 +130,14 @@ def translate(html, rel, lang, d, keep, missing):
             txt = txt.replace("'" + en + "'", "'" + t.replace("'", "\\'") + "'").replace(en if en.startswith("<th>") or en == " of " else "\0", t)
         if txt != (sc.string or ""):
             sc.string = txt
+    if lang == "hr":
+        # the films with a Croatian cut start in Croatian on the Croatian page
+        for g in soup.select(".fmt"):
+            btn = next((b for b in g.find_all("button") if b.get("data-f", "").endswith("-hr.mp4")), None)
+            if btn:
+                for b in g.find_all("button"):
+                    b["aria-pressed"] = "true" if b is btn else "false"
+                g.find_previous_sibling(attrs={"data-film": True}).find("source")["src"] = btn["data-f"]
     out = str(soup)
     out = re.sub(r'<html lang="[^"]*"', f'<html lang="{dict((c, h) for c, _, h in LANGS)[lang]}"', out, count=1)
     # copies sit one folder deeper: relative links to assets go up one level
@@ -136,9 +147,14 @@ def translate(html, rel, lang, d, keep, missing):
 
 def main():
     missing, made = set(), 0
+    # the shared site bar first (same menu as the home site and the CV Desk), so every language gets it
+    for rel in PAGES:
+        p = ROOT / rel
+        p.write_text(sitebar.inject(p.read_text(), "miq", "matchiq"))
     for i, (code, _, _) in enumerate(LANGS[1:], start=1):
-        d = {e[0]: e[i] for e in S}
-        JS[code] = {e[0]: e[i] for e in JS_LIST}
+        # Croatian (21 Dec 2026) has its own table; a line missing from it is reported like any other
+        d = dict(HR) if code == "hr" else {e[0]: e[i] for e in S}
+        JS[code] = dict(HR_JS) if code == "hr" else {e[0]: e[i] for e in JS_LIST}
         for rel in PAGES:
             src = re.sub(r"<!-- afs-lang:start -->.*?<!-- afs-lang:end -->", "", (ROOT / rel).read_text(), flags=re.S)
             rel_url = "" if rel == "index.html" else rel[: -len("index.html")]

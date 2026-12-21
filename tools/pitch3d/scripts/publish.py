@@ -3,8 +3,8 @@
     cd tools/pitch3d && npm install && python3 scripts/publish.py && cd ../.. && python3 i18n/build.py
 
 For every entry in library.json:
-  1. builds the public 3D page (no clip; key frames from keyframes/<slug>/) in English, French, Kiswahili and
-     Brazilian Portuguese, and writes it as matches/<folder>/3d.html and <lang>/matches/<folder>/3d.html;
+  1. builds the public 3D page (no clip; key frames from keyframes/<slug>/) in English, French, Kiswahili,
+     Brazilian Portuguese and Croatian, and writes it as matches/<folder>/3d.html and <lang>/matches/<folder>/3d.html;
   2. page "new": writes matches/<folder>/index.html (the library page around the 3D view);
      page "existing": puts the 3D section into the existing page, between the pitch3d markers;
   3. rebuilds 3d/index.html (the "3D pitch analyses" index) and the 3D cards on the library home page.
@@ -15,7 +15,7 @@ import html, json, os, pathlib, re, shutil, subprocess, sys
 
 TOOL = pathlib.Path(__file__).resolve().parent.parent
 SITE = TOOL.parent.parent
-LANGS = ["en", "fr", "sw", "pt"]
+LANGS = ["en", "fr", "sw", "pt", "hr"]
 LIB = json.loads((TOOL / "library.json").read_text())["matches"]
 LIB.sort(key=lambda m: m["date"], reverse=True)
 CONTACT = ('Want your own match on a 3D pitch? Send us the recording at '
@@ -209,13 +209,14 @@ def index_page():
 
 
 def feed():
-    """3d/index.json: the same list for other Afritech sites (the home site's Advisory page reads it), in four languages."""
+    """3d/index.json: the same list for other Afritech sites (the home site's Advisory page reads it), in every site language."""
     sys.path.insert(0, str(SITE / "i18n"))
     from strings import S
-    tr = {row[0]: dict(zip(["en", "fr", "sw", "pt"], row)) for row in S}
+    from strings_hr import HR
+    tr = {row[0]: {**dict(zip(["en", "fr", "sw", "pt"], row)), "hr": HR[row[0]]} for row in S if row[0] in HR}
     def four(text):
         if text not in tr:
-            raise SystemExit(f"Add a translation to i18n/strings.py for: {text}")
+            raise SystemExit(f"Add a translation to i18n/strings.py and i18n/strings_hr.py for: {text}")
         return tr[text]
     base = "https://afritech-advisory.github.io/afritech-matchiq/"
     items = [{"date": m["date"], "title": four(m["title"]), "competition": four(m["competition"]), "when": four(m["when"]),

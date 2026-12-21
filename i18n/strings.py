@@ -434,3 +434,10 @@ S += [
 ("11 November 2026 · Nyayo National Stadium, Nairobi. For coaches and analysts: see how each goal was built, on a 3D pitch you can turn, pause and click.", "11 novembre 2026 · Stade national Nyayo, Nairobi. Pour les entraîneurs et analystes : voyez comment chaque but a été construit, sur un terrain 3D que vous pouvez tourner, mettre en pause et explorer.", "11 Novemba 2026 · Uwanja wa Taifa wa Nyayo, Nairobi. Kwa makocha na wachambuzi: ona jinsi kila goli lilivyojengwa, kwenye uwanja wa 3D unaoweza kuzungusha, kusimamisha na kubofya.", "11 de novembro de 2026 · Estádio Nacional Nyayo, Nairóbi. Para treinadores e analistas: veja como cada gol foi construído, num campo 3D que você pode girar, pausar e clicar."),
 ("13 November 2026 · Orlando Stadium, Johannesburg. For coaches and analysts: see how each goal was built, on a 3D pitch you can turn, pause and click.", "13 novembre 2026 · Orlando Stadium, Johannesburg. Pour les entraîneurs et analystes : voyez comment chaque but a été construit, sur un terrain 3D que vous pouvez tourner, mettre en pause et explorer.", "13 Novemba 2026 · Uwanja wa Orlando, Johannesburg. Kwa makocha na wachambuzi: ona jinsi kila goli lilivyojengwa, kwenye uwanja wa 3D unaoweza kuzungusha, kusimamisha na kubofya.", "13 de novembro de 2026 · Estádio Orlando, Joanesburgo. Para treinadores e analistas: veja como cada gol foi construído, num campo 3D que você pode girar, pausar e clicar."),
 ]
+
+# shared site bar, same menu as the home site (21 Dec 2026)
+S += [
+("What we do", "Ce que nous faisons", "Tunachofanya", "O que fazemos"),
+("News", "Actualités", "Habari", "Notícias"),
+("About us", "À propos", "Kuhusu sisi", "Sobre nós"),
+]

@@ -5,7 +5,7 @@
 import { LANG } from '../i18n';
 
 /** Voice for a translated page: the page's language, Kenyan Kiswahili and Brazilian Portuguese first. */
-const PAGE_VOICE: Record<string, string[]> = { fr: ['fr-FR', 'fr'], sw: ['sw-KE', 'sw-TZ', 'sw'], pt: ['pt-BR', 'pt'] };
+const PAGE_VOICE: Record<string, string[]> = { fr: ['fr-FR', 'fr'], sw: ['sw-KE', 'sw-TZ', 'sw'], pt: ['pt-BR', 'pt'], hr: ['hr-HR', 'hr'] };
 
 /** English voice regions in order of preference: Kenya, then the rest of East Africa, then West and South. */
 export const AFRICAN_ENGLISH = ['KE', 'TZ', 'UG', 'NG', 'GH', 'ZA'];
