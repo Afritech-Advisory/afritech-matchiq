@@ -7,7 +7,7 @@ import subprocess
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = [f"{p}matches/2026-11-07-japan-nigeria-u17w-final/index.html" for p in ("", "fr/", "sw/", "pt/")] + \
+PAGES = [f"{p}matches/2026-11-07-japan-nigeria-u17w-final/index.html" for p in ("", "fr/", "sw/", "pt/", "hr/")] + \
         ["docs/worked-example/croatia-spain-360/index.html"]
 
 

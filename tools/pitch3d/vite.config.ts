@@ -4,9 +4,9 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 
 /** The match to build: a file name in matches/ without .json. Set with MATCH=<slug>. */
 const slug = process.env.MATCH ?? 'kenya-u23-v-ivory-coast-u23';
-/** Page language: en, fr, sw or pt. Set with LANG_CODE=<code>. */
-const lang = (process.env.LANG_CODE ?? 'en') as 'en' | 'fr' | 'sw' | 'pt';
-const HTML_LANG = { en: 'en', fr: 'fr', sw: 'sw', pt: 'pt-BR' }[lang];
+/** Page language: en, fr, sw, pt or hr. Set with LANG_CODE=<code>. */
+const lang = (process.env.LANG_CODE ?? 'en') as 'en' | 'fr' | 'sw' | 'pt' | 'hr';
+const HTML_LANG = { en: 'en', fr: 'fr', sw: 'sw', pt: 'pt-BR', hr: 'hr' }[lang];
 /**
  * public (default): no clip; three key frames per goal from keyframes/<slug>/ are embedded.
  * client: the match clip plays beside the pitch (clip.src next to the page). Client editions are private.
