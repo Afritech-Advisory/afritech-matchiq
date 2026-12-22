@@ -486,11 +486,24 @@ def score_match(tags_path: str, ref_path: str, *, timeline: list[dict] | None = 
     covered = set(run.get("covered_periods", [])) if run and run.get("covered_periods") is not None else None
     out = {"match_id": ref.get("match_id"), "mode": ref["mode"], "n_tags": len(tags), "covered_periods":
            sorted(covered) if covered is not None else None}
+    edited = bool(run and run.get("edited"))
+    if edited:
+        # Edited footage shows only some minutes: score only reference items those minutes contain.
+        reads = run.get("clock_reads") or []
+        shown = lambda c: c is not None and any(abs(c - r) <= KEY_MOMENT_WINDOW_S for r in reads)  # noqa: E731
+        ref = dict(ref)
+        ref["key_moments"] = [k for k in ref.get("key_moments", []) if shown(clock_s(k.get("clock")))]
+        ref["_events"] = [e for e in ref["_events"] if shown(e.clock_s)]
+        out["edited_footage"] = {"note": run.get("footage_note", ""), "clock_reads": len(reads),
+                                 "key_moments_shown": len(ref["key_moments"]), "reference_events_shown":
+                                 len(ref["_events"])}
     if ref["mode"] == "events":
         er = score_events(tags, ref["_events"], ref.get("teams"))
         out["events"] = {k: vars(v) | {"band": v.band} for k, v in er.by_type.items()}
         out["micro_f1"] = er.micro_f1
         out["location"] = er.location
+    elif edited:
+        out["counts"] = {"not_scored": "team totals need the whole match; edited footage shows part of it"}
     else:
         out["counts"] = score_counts(tags, ref, covered)
     out["key_moments"] = key_moments(tags, ref, timeline)

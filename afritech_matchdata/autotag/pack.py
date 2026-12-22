@@ -176,7 +176,7 @@ def build(match_dir: str, out_dir: str, music_dir: str | None = None, brand_dir:
             made["clips"] += 1
         for f, v in vids.items():
             made["video_low"] += len(video_low(os.path.join(match_dir, f), int(v["period"]),
-                                               float(v.get("kickoff_video_s", 0)), os.path.join(out_dir, "video_low")))
+                                               float(v.get("kickoff_video_s") or 0), os.path.join(out_dir, "video_low")))
     open(os.path.join(out_dir, "brand", "palette_and_fonts.txt"), "w", encoding="utf-8").write(PALETTE)
     if logo and os.path.exists(logo):
         shutil.copy(logo, os.path.join(out_dir, "brand", os.path.basename(logo)))
