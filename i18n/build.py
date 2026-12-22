@@ -20,10 +20,11 @@ BASE = "https://afritech-advisory.github.io/afritech-matchiq/"
 HOME = "https://afritechsports.github.io/"
 PAGES = ["index.html", "3d/index.html"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "matches").glob("*/index.html"))
 TD = "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-desk/"
-# Desk links on a translated page go to that desk's copy in the same language (the CV Desk switches language in place)
+CV = "https://afritech-advisory.github.io/afritech-sports-cv-desk/"
+# Desk links on a translated page go to that desk's copy in the same language (the CV Desk has one address per language since 21 Dec 2026)
 DESK_LANG = {TD + "intercontinental-cup-2026/": TD + "{lang}/intercontinental-cup-2026/", TD: TD + "{lang}/",
-             TD + "hnl-juniori/": TD + "hnl-juniori/{lang}/", BASE: BASE + "{lang}/"}
-HR_DESKS = {TD + "hnl-juniori/", BASE}  # desks that have a Croatian copy; the others open in English
+             TD + "hnl-juniori/": TD + "hnl-juniori/{lang}/", BASE: BASE + "{lang}/", CV: CV + "{lang}.html"}
+HR_DESKS = {TD + "hnl-juniori/", BASE, CV}  # desks that have a Croatian copy; the others open in English
 LANGS = [("en", "English", "en"), ("fr", "Français", "fr"), ("sw", "Kiswahili", "sw"), ("pt", "Português", "pt-BR"), ("hr", "Hrvatski", "hr")]
 LABEL = {"en": "Language", "fr": "Langue", "sw": "Lugha", "pt": "Idioma", "hr": "Jezik"}
 ATTRS = ("alt", "title", "aria-label", "placeholder", "data-one", "data-many", "data-play")
@@ -145,6 +146,50 @@ def translate(html, rel, lang, d, keep, missing):
     return out
 
 
+# Library front page: title and description per language, as Google shows them (the match pages have their own)
+FRONT = {
+    "en": ("MatchIQ | Football match analysis library | Afritech Sports", "Football match analysis from Afritech Sports: interactive match reports, 3D pitch reads and films that work on a phone, even without a signal."),
+    "fr": ("MatchIQ | Analyse de matchs de football | Afritech Sports", "L’analyse de matchs de football par Afritech Sports : rapports interactifs, lectures 3D du terrain et films, sur téléphone, même sans réseau."),
+    "sw": ("MatchIQ | Uchambuzi wa mechi za soka | Afritech Sports", "Uchambuzi wa mechi za soka kutoka Afritech Sports: ripoti shirikishi, uchambuzi wa uwanja wa 3D na filamu zinazofanya kazi kwenye simu, hata bila mtandao."),
+    "pt": ("MatchIQ | Análise de jogos de futebol | Afritech Sports", "Análise de jogos de futebol da Afritech Sports: relatórios interativos, leituras do campo em 3D e filmes que funcionam no celular, mesmo sem sinal."),
+    "hr": ("MatchIQ | Analiza nogometnih utakmica | Afritech Sports", "Analiza nogometnih utakmica iz Afritech Sportsa: interaktivni izvještaji, 3D analize na terenu i filmovi koji rade na mobitelu, i bez signala."),
+}
+OG = {"en": "en_GB", "fr": "fr_FR", "sw": "sw_KE", "pt": "pt_BR", "hr": "hr_HR"}
+
+
+def address(rel, code):
+    return BASE + ("" if code == "en" else code + "/") + ("" if rel == "index.html" else rel[: -len("index.html")])
+
+
+def search_tags(html, rel, code):
+    """Each language's page is its own page for Google (Andrew, 21 Dec 2026). The copies used to keep the English page's
+    canonical address, which told Google to ignore them."""
+    i = html.index("</head>")
+    head, rest = html[:i], html[i:]
+    head = re.sub(r"<!-- afs-seo:start -->.*?<!-- afs-seo:end -->", "", head, flags=re.S)
+    head = re.sub(r'<link\b(?=[^>]*\brel="canonical")[^>]*>\n?', "", head)
+    head = re.sub(r'<link\b(?=[^>]*\bhreflang="x-default")[^>]*>', "", head)
+    head = re.sub(r'<meta\b(?=[^>]*\bproperty="og:(?:url|locale)")[^>]*>\n?', "", head)
+    if rel == "index.html":
+        t, d = FRONT[code]
+        head = re.sub(r"<title>.*?</title>", lambda _: f"<title>{t}</title>", head, count=1, flags=re.S)
+        head = re.sub(r'<meta\b(?=[^>]*\bname="description")[^>]*>', lambda _: f'<meta name="description" content="{d}">', head, count=1)
+    u = address(rel, code)
+    head += (f'<!-- afs-seo:start --><link rel="canonical" href="{u}"><link rel="alternate" hreflang="x-default" href="{address(rel, "en")}">'
+             f'<meta property="og:url" content="{u}"><meta property="og:locale" content="{OG[code]}"><!-- afs-seo:end -->')
+    return head + rest
+
+
+def sitemap():
+    rows = []
+    for rel in PAGES:
+        alt = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{address(rel, c)}"/>' for c, _, h in LANGS) + \
+            f'<xhtml:link rel="alternate" hreflang="x-default" href="{address(rel, "en")}"/>'
+        rows += [f"<url><loc>{address(rel, c)}</loc>{alt}</url>" for c, _, _ in LANGS]
+    (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                                      'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "\n".join(rows) + "\n</urlset>\n")
+
+
 def main():
     missing, made = set(), 0
     # the shared site bar first (same menu as the home site and the CV Desk), so every language gets it
@@ -156,7 +201,10 @@ def main():
         d = dict(HR) if code == "hr" else {e[0]: e[i] for e in S}
         JS[code] = dict(HR_JS) if code == "hr" else {e[0]: e[i] for e in JS_LIST}
         for rel in PAGES:
-            src = re.sub(r"<!-- afs-lang:start -->.*?<!-- afs-lang:end -->", "", (ROOT / rel).read_text(), flags=re.S)
+            src = re.sub(r"<!-- afs-(?:lang|seo):start -->.*?<!-- afs-(?:lang|seo):end -->", "", (ROOT / rel).read_text(), flags=re.S)
+            if rel == "index.html":  # its title and description come from FRONT
+                src = re.sub(r"<title>.*?</title>", "<title>MatchIQ</title>", src, count=1, flags=re.S)
+                src = re.sub(r'<meta\b(?=[^>]*\bname="description")[^>]*>', '<meta name="description" content="">', src, count=1)
             rel_url = "" if rel == "index.html" else rel[: -len("index.html")]
             keep = names(src)
             out = translate(src, rel_url, code, d, keep, missing)
@@ -171,7 +219,8 @@ def main():
     for rel in PAGES:
         for code, _, _ in LANGS:
             p = ROOT / ("" if code == "en" else code) / rel
-            p.write_text(brand7.apply(p.read_text(), rel))
+            p.write_text(search_tags(brand7.apply(p.read_text(), rel), rel, code))
+    sitemap()
     (ROOT / "i18n/missing.txt").write_text("\n".join(sorted(missing)))
     if missing:
         sys.exit(f"Missing translations: {len(missing)} (see i18n/missing.txt)")
