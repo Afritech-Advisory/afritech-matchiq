@@ -12,8 +12,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt beautifulsoup4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Video tool and browser, so the reel and page tests run here too
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - name: Unit tests (geometry, formats, stills, filter, pipeline on synthetic frames)
-        run: python -m pytest -q
+        run: python -m pytest -q -rs
       - name: National-team ratings reproduce the reference table
         run: python -m afritech_matchdata.ratings validate
       - name: Rating ports match the author's library
@@ -22,10 +29,6 @@ jobs:
           python -m pytest -q tests/test_ratings.py -k library
       - name: Translated pages have no missing text
         run: python i18n/build.py && git diff --exit-code -- fr sw pt hr
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
       - name: Offline and 390 px check
         run: |
-          npm install --no-save playwright@1 && npx playwright install --with-deps chromium
           node tests/browser/check_pages.js matches/2026-11-07-japan-nigeria-u17w-final/index.html fr/matches/2026-11-07-japan-nigeria-u17w-final/index.html sw/matches/2026-11-07-japan-nigeria-u17w-final/index.html pt/matches/2026-11-07-japan-nigeria-u17w-final/index.html hr/matches/2026-11-07-japan-nigeria-u17w-final/index.html docs/worked-example/croatia-spain-360/index.html

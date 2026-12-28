@@ -14,7 +14,7 @@ from afritech_matchdata import ask, measures as ms, reel
 from afritech_matchdata import statsbomb360 as sb
 from afritech_matchdata.dashboard import section_html
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LOST = {"id": "lost", "question": "Where do we give it away?", "rule": "The other side had it next.",
         "not_counted": "Clearances.", "counts": {"team": "us", "ball_lost": True, "half": "own half"}, "want": "fewer"}
 CUT = {"id": "cut", "question": "Do we play the cutback?", "rule": "It was played.", "not_counted": "Crosses.",
@@ -438,8 +438,9 @@ $('.ftm-reel button').click();o.playing=$('.ftm-novideo').textContent;$('button.
 o.one=[$('.ftm-reel').hidden,$('.ftm-novideo').hidden,$('.ftm-novideo').textContent];return o});
 await p.waitForTimeout(200);r.xss=await p.evaluate(()=>window.XSS||0);await b.close();console.log(JSON.stringify(r))})()""")
     r = subprocess.run(["node", str(js), str(page)], cwd=ROOT, capture_output=True, text=True, timeout=60,
-                       env={**os.environ, "NODE_PATH": os.environ.get("NODE_PATH", "") or subprocess.run(
-                           ["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()})
+                       env={**os.environ, "NODE_PATH": os.pathsep.join(
+                           [os.path.join(ROOT, "node_modules"), os.environ.get("NODE_PATH", ""),
+                            subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()])})
     assert r.returncode == 0, r.stderr
     got, note = json.loads(r.stdout), "1 of these have no video here"
     assert got == {"order": ["m1", "m2", "m3", "m4"], "cards": 5, "note": note, "playing": note, "one": [True, False, note], "xss": 0}
