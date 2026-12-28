@@ -208,7 +208,8 @@ def test_set_pieces_and_whose_they_are():
     every = list(ask.SET_PIECES)
     assert p("Set pieces against us") == {"team": "them", "set_piece": every}
     assert p("their free kicks in the second half") == {"team": "them", "periods": [2], "set_piece": ["free kick"]}
-    assert p("How do we face their corners?")["team"] == "them"
+    assert p("their corners")["team"] == "them"
+    assert ask.parse("How do we face their corners?").unknown      # both teams named: asked back, never swapped
     assert p("their shots in the box")["team"] == "them"
     assert p("our corners") == {"team": "us", "set_piece": ["corner"]}
     assert p("Which passes took out 3 or more of their players?")["team"] == "us"

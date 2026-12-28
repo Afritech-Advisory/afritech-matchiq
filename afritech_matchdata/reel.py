@@ -31,12 +31,12 @@ class ReelError(ValueError):
     pass
 
 
-def _place(m: dict, filmed=frozenset()) -> tuple:
-    """Match order: period, then the film where every moment of the period has a time on it, else the clock.
-    What is not known goes last."""
+def _place(m: dict) -> tuple:
+    """Match order: period, minute, clock, then the time on the film. What is not known goes last in its period:
+    a film time runs from the start of its own file, so it cannot be set against a clock."""
     clock = str(m.get("game_clock") or "")
     mi, se = (int(v) for v in clock.split(":")) if ":" in clock else (None, None)
-    known = (m.get("period"), m.get("video_time_s") if m.get("period") in filmed else None, m["minute"] if m.get("minute") is not None else mi, mi, se, m.get("video_time_s"))
+    known = (m.get("period"), m["minute"] if m.get("minute") is not None else mi, mi, se, m.get("video_time_s"))
     return tuple((v is None, v or 0) for v in known)
 
 
@@ -46,8 +46,7 @@ def plan(rows: list[dict], period_video_start_s: dict[int, float] | None = None,
     """{pieces: [{file, start, end, moments: [...]}], no_video: [ids]} in match order,
     whatever order the rows come in. Each piece also holds 'at': where each moment sits in its file."""
     pieces, none = [], []
-    filmed = {r.get("period") for r in rows} - {r.get("period") for r in rows if r.get("video_time_s") is None}
-    for r in sorted(rows, key=lambda m: _place(m, filmed)):
+    for r in sorted(rows, key=_place):
         f = (clip_files or {}).get(r.get("clip"))
         if f and r.get("clip_start") is not None and r.get("clip_end") is not None:
             a, b = float(r["clip_start"]), float(r["clip_end"])
@@ -222,8 +221,9 @@ def main(argv=None) -> int:
         if ans["unknown"]:
             raise ReelError("ask again without the part we could not read")
         if a.xml:
-            if a.video and os.path.realpath(a.xml) == os.path.realpath(a.video):
-                raise ReelError(f"{a.xml} is the match video itself: choose another name for the timeline")
+            videos = [a.video, a.out, *(m["meta"].get("clip_files") or {}).values()]
+            if os.path.realpath(a.xml) in {os.path.realpath(v) for v in videos if v}:
+                raise ReelError(f"{a.xml} is a video or the reel itself: choose another name for the timeline")
             _free(a.xml, a.replace)
         if not ans["spec"]:
             raise ReelError("say which situation to look for")

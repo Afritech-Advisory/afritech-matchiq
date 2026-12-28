@@ -67,7 +67,7 @@ The same question, cut from the match video in match order. A strip under the pi
 question, the count and the footage credit, and never covers play. Moments that overlap become one piece. A question with a word
 the tool does not know makes no reel, and a moment with no video is counted and named. `match.json` needs
 `period_video_start_s`, or `clip_files` (clip name to file) when the moments are already cut into clips. A
-moment with no match clock is placed in order and labelled by `video_time_s`, its time on the film. Add `--plan-only` to list the pieces first.
+moment with no match clock comes last in its half and is labelled by `video_time_s`, its time on the film. Add `--plan-only` to list the pieces first.
 
 ## Asking with Claude
 

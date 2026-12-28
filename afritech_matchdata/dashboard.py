@@ -396,7 +396,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
         clip_blocks += ("<script>window.FTM_CLIP_SOURCE=function(id){try{return (typeof %s!=='undefined'&&%s[id])||null;}"
                         "catch(e){return null;}};</script>" % (clip_var, clip_var))
     unsure_html = f'<p class="ftm-src">{unsure} {esc(L["unsure"])}.</p>' if unsure else ""
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     return (f'<!-- ftm:start --><style id="ftm-css">{CSS}</style>'
             f'<section id="ftm" class="ftm" data-one="{esc(L["one"])}" data-many="{esc(L["many"])}" data-play="{esc(L["play"])}"'
             f' data-bypassed="{esc(L["bypassed"])}" data-us="{esc(us or "")}"'
@@ -406,9 +406,9 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
             f'<div class="ftm-count" aria-live="polite"></div>'
             f'<div class="ftm-reel" hidden><button class="ftm-play" type="button"></button><p aria-live="polite"></p></div>'
             f'<p class="ftm-novideo" hidden></p>{unsure_html}<div class="ftm-list"></div></section>'
-            f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False).replace("</", "<\\/")};'
-            f'window.FTM_SAVED={json.dumps(shown, ensure_ascii=False).replace("</", "<\\/")};</script>'
-            f'<script>window.FTM_MEASURES={json.dumps(opened, ensure_ascii=False).replace("</", "<\\/")};</script>'
+            f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False).replace("<", "\\u003c")};'
+            f'window.FTM_SAVED={json.dumps(shown, ensure_ascii=False).replace("<", "\\u003c")};</script>'
+            f'<script>window.FTM_MEASURES={json.dumps(opened, ensure_ascii=False).replace("<", "\\u003c")};</script>'
             f'<script>{JS}</script><!-- ftm:end -->')
 
 

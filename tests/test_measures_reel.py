@@ -13,7 +13,7 @@ import yaml
 
 from afritech_matchdata import ask, measures as ms, reel
 from afritech_matchdata import statsbomb360 as sb
-from afritech_matchdata.dashboard import section_html
+from afritech_matchdata.dashboard import moments_table, section_html
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 LOST = {"id": "lost", "question": "Where do we give it away?", "rule": "The other side had it next.",
@@ -465,32 +465,43 @@ def test_a_page_with_nothing_sure_enough_still_builds_and_the_page_file_survives
     assert r.returncode != 0 and "keep me" in f.read_text()
 
 
+def test_their_final_third_passes_is_reported():
+    assert ask.parse("their final third passes").unknown
+    assert not ask.parse("our passes in their final third").unknown
+
+
 def test_names_cannot_end_the_page_script():
+    assert "<!--<script>" not in section_html([mo(1, player="<!--<script>")], us="Lions", saved=[])
     assert "</script><img" not in section_html([mo(1, player="</script><img src=x>")], us="Lions", saved=[])
 
 
-@pytest.mark.parametrize("q", ["When did we win the ball from their corners?", "Our shots from their free kicks"])
+@pytest.mark.parametrize("q", ["When did we win the ball from their corners?", "Our shots from their free kicks",
+                               "Which of our direct attacks came from their corners?", "where were we under pressure from their corners",
+                               "our corners and their corners", "How do we face their corners?", "did we get cutbacks from their corners"])
 def test_our_action_from_their_set_piece_asks_back(q):
     a = ask.parse(q)
-    assert a.spec["team"] == "us" and any("one team at a time" in u for u in a.unknown)
-    assert any("one team at a time" in b.lower() for b in ms.draft(q)["ask_back"])
+    assert a.spec["team"] == "us" and any("ask about one team" in u for u in a.unknown)
+    assert any("ask about one team" in b.lower() for b in ms.draft(q)["ask_back"])
 
 
 @pytest.mark.parametrize("q,team", [("their completed passes", "them"), ("their successful corners", "them"),
-                                    ("their second half shots", "them"), ("How do we face their corners?", "them"),
+                                    ("their second half shots", "them"),
                                     ("our passes in their final third", "us"), ("passes in their final third", None)])
 def test_their_reaches_the_word_it_belongs_to(q, team):
     assert ask.parse(q).spec.get("team") == team
 
 
-def test_a_moment_with_only_a_film_time_sits_in_its_place(tmp_path, capsys):
-    rows = [mo(1, 1, video_time_s=100), mo(2, 5, video_time_s=340), {**mo(3, 1, video_time_s=130), "game_clock": None, "minute": None}]
+def test_the_match_clock_orders_and_a_moment_without_one_comes_last(tmp_path, capsys):
+    rows = [mo(1, 3, video_time_s=100), mo(2, 40, video_time_s=5), {**mo(3, 1, video_time_s=130), "game_clock": None, "minute": None}]
     kw = dict(clip="c", clip_end=1)
     rows = [{**r, **kw, "clip_start": 0, "clip": f"c{i}"} for i, r in enumerate(rows)]
     got = reel.plan(rows, {}, {"c0": "a", "c1": "b", "c2": "d"})["pieces"]
-    assert [p["moments"][0]["id"] for p in got] == ["m1", "m3", "m2"]
+    assert [p["moments"][0]["id"] for p in got] == ["m1", "m2", "m3"]
     page = section_html(rows, us="Lions", saved=[])
-    assert page.index('"id": "m1"') < page.index('"id": "m3"') < page.index('"id": "m2"')
+    assert page.index('"id": "m1"') < page.index('"id": "m2"') < page.index('"id": "m3"')
+    con = moments_table(rows)
+    listed = [r[0] for r in con.execute(ask.to_sql({"team": "us"}, us="Lions")[0].replace("SELECT *", "SELECT id"), ask.to_sql({"team": "us"}, us="Lions")[1]).fetchall()]
+    assert listed == ["m1", "m2", "m3"]
 
 
 def test_timeline_file_and_long_credit(tmp_path, capsys):
@@ -501,6 +512,7 @@ def test_timeline_file_and_long_credit(tmp_path, capsys):
     video.write_text("video")
     base = [str(d), "balls lost in our own half", "--us", "Lions", "--plan-only", "--video", str(video)]
     assert reel.main(base + ["--xml", str(video), "--replace"]) == 2 and video.read_text() == "video"
+    assert reel.main(base + ["--xml", str(tmp_path / "x.mp4"), "--out", str(tmp_path / "x.mp4")]) == 2
     (tmp_path / "t.xml").write_text("mine")
     assert reel.main(base + ["--xml", str(tmp_path / "t.xml")]) == 2 and (tmp_path / "t.xml").read_text() == "mine"
     with pytest.raises(reel.ReelError, match="too long"):

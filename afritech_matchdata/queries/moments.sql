@@ -22,6 +22,4 @@ WHERE ($phase IS NULL OR phase = $phase)
   AND ($min_bypassed IS NULL OR opponents_bypassed >= $min_bypassed)
   AND ($cutback IS NULL OR cutback = 'available' OR cutback = 'taken' OR NOT $cutback)
   AND ($checked IS NULL OR checked_before_receiving = 'yes' OR NOT $checked)
--- by the film when every moment of a period has a time on it, else by the match clock
-ORDER BY period, CASE WHEN count(video_time_s) OVER (PARTITION BY period) = count(*) OVER (PARTITION BY period) THEN video_time_s END,
-         CAST(split_part(game_clock, ':', 1) AS INTEGER), CAST(split_part(game_clock, ':', 2) AS INTEGER), video_time_s;
+ORDER BY period, CAST(split_part(game_clock, ':', 1) AS INTEGER), CAST(split_part(game_clock, ':', 2) AS INTEGER), video_time_s;

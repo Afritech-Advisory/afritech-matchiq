@@ -206,7 +206,7 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None, us: st
         for w in _team_key(t):
             team_names.setdefault(w, t)
     phrases = _phrases(vocab)
-    unknown, i, theirs, before = [], 0, False, False
+    unknown, i, theirs, before, third, place = [], 0, False, False, False, False
     while i < len(toks):
         if toks[i] == "\x00":
             i += 1
@@ -216,10 +216,14 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None, us: st
                 # "their shots", "their free kicks": the opponents made them
                 # ("their completed passes" too; "their final third" is a place, not who acts)
                 if fld in ("actions", "set_piece", "ball_lost", "phase"):
+                    place = place or third                      # "their final third passes": whose passes?
                     theirs = theirs or (before and "third" not in words)
-                    before = False
+                    before = third = False
+                elif fld == "zone":
+                    before, third = False, before
                 elif fld not in ("arrived", "periods", "directness", "control_state"):
                     before = words == ["their"]
+                    third = False
                 if fld == "bypass":
                     put("bypass", val)
                 elif fld == "goal_start":
@@ -231,7 +235,7 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None, us: st
                 i += len(words)
                 break
         else:
-            w, before = toks[i], False
+            w, before, third = toks[i], False, False
             if w in team_names:
                 put("team", team_names[w])
             elif w in names:
@@ -300,11 +304,10 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None, us: st
     if theirs and "team" not in spec:
         spec["team"] = "them"
     elif theirs and spec.get("set_piece") and spec["team"] == "us":
-        if any(spec.get(k) for k in ("actions", "ball_lost", "arrived")):
-            unknown.append("(this asks what we did from their set piece, and a moment does not say whose set piece it "
-                           "was: ask about one team at a time)")
-        else:
-            spec["team"] = "them"
+        unknown.append("(this names both teams, and a moment does not say whose set piece it was: ask about one team, "
+                       "such as 'their corners')")
+    if place and "team" not in spec:
+        unknown.append("(their final third, or passes by them there: say 'by the opponents' or 'by us')")
     # "their players", "their back five", "their midfield line": the actions are ours
     if "team" not in spec and re.search(r"\btheir\b", _norm(question)) and (
             "min_bypassed" in spec or "min_defenders_bypassed" in spec or spec.get("midfield_line_broken")):
