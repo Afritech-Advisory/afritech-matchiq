@@ -185,8 +185,31 @@ def test_bootstrap_is_deterministic():
 
 def test_committed_outputs_are_current(results, tmp_path):
     outputs.build(results, out_dir=tmp_path)
-    for name in (f"{outputs.LATEST}.csv", outputs.MODEL):
-        assert (tmp_path / name).read_text(encoding="utf-8") == (data.ratings_dir() / name).read_text(encoding="utf-8"), name
+    built, kept = ([(d / name).read_text(encoding="utf-8") for name in (f"{outputs.LATEST}.csv", outputs.MODEL)]
+                   for d in (tmp_path, data.ratings_dir()))
+    assert built[0] == kept[0], outputs.LATEST
+    _same_model(json.loads(built[1]), json.loads(kept[1]))
+
+
+def _same_model(built, kept, where="model"):
+    """Everything exact, but fitted numbers to one part in a million: the optimiser's last digits (from the eighth
+    decimal) depend on the processor the test runs on."""
+    if isinstance(kept, dict):
+        assert built.keys() == kept.keys(), where
+        for k in kept:
+            _same_model(built[k], kept[k], f"{where}.{k}")
+    elif isinstance(kept, float):
+        assert built == pytest.approx(kept, rel=1e-6, abs=0), where
+    else:
+        assert built == kept, where
+
+
+def test_a_changed_model_is_still_noticed():
+    kept = json.loads((data.ratings_dir() / outputs.MODEL).read_text(encoding="utf-8"))
+    for changed in ({**kept, "matches": kept["matches"] + 1}, {**kept, "as_of": "2026-01-01"},
+                    {**kept, "goals_map_overall": {**kept["goals_map_overall"], "a": kept["goals_map_overall"]["a"] * 1.00001}}):
+        with pytest.raises(AssertionError):
+            _same_model(changed, kept)
 
 
 def test_latest_table():
