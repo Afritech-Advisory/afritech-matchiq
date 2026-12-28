@@ -38,7 +38,7 @@ the tool says so and runs nothing.
 
 ## Saved questions
 
-`afritech_matchdata/saved_questions.yaml` holds eight questions a coach asks most. A test checks that each
+`afritech_matchdata/saved_questions.yaml` holds nine questions a coach asks most. A test checks that each
 one still reads as its stored filter, so a change to the vocabulary cannot quietly change a saved question.
 
 | id | question |
@@ -51,10 +51,22 @@ one still reads as its stored filter, so a change to the vocabulary cannot quiet
 | cutbacks | Which cutbacks were available, and which did we take? |
 | shoulder-check | Did our receivers check their shoulder before the ball came? |
 | goal-starts | How did each goal start? |
+| lost-own-half | Where did we lose the ball in our own half? |
 
 On a dashboard the saved questions sit above the "Find the moment" chips as buttons. Pressing one sets the
 filter and shows "How we read your question" above the moments. There is no free-text box on a page. A
 question appears only when the match carries the reads it needs and at least one moment answers it.
+
+## One request, one reel
+
+```
+python -m afritech_matchdata.reel MATCH_DIR "balls lost in our own half" --us TEAM --video match.mp4 --credit "Footage: ..." --out reel.mp4
+```
+
+The same question, cut from the match video in match order. A strip under the picture shows the clock, the
+question and the count, and never covers play. Moments that overlap become one piece. A question with a word
+the tool does not know makes no reel, and a moment with no video is counted and named. `match.json` needs
+`period_video_start_s`. Add `--plan-only` to list the pieces first.
 
 ## Asking with Claude
 
@@ -75,6 +87,9 @@ When Claude answers a question about a match:
 | Lines broken, midfield line | The defending team's visible outfield players split into three lines. A line is broken when the ball starts short of its mean depth and ends beyond it. Needs at least 3 visible outfield opponents. |
 | Phase | Where the action started: build-up (first third), progression (middle third), final third. Goals are "finish". |
 | Zone | Where the action ended: box, final third, middle third, defensive third. |
+| Half | Which half the action started in, seen from the team that made it: own half or opposition half. |
+| Ball lost | The last thing a team did on the ball before the other side had it: a pass that did not arrive, a bad touch, a failed dribble or a tackle suffered. Clearances, shots and moves ended by the half-time or full-time whistle do not count. One for each spell of possession at most. |
+| Completed | The pass reached a team-mate. |
 | Control | Under pressure (the data's pressure flag), contested (duels and 50-50s), otherwise in control. |
 | Direct or patient | Per possession that gained at least 10 m towards goal: direct when it gained ground at 1.5 m/s or faster from its first action to its furthest point, otherwise patient. Possessions that gained less are not given either value. The 1.5 m/s line is provisional until it is settled on the two proof matches below. |
 | Cutback | Taken when the data marks it. Available when the ball is near the byline, wide of the six-yard box, and a team-mate stands between the penalty spot and the six-yard line with at most one opponent across the pass. |

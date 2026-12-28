@@ -37,6 +37,20 @@ zones:
   defensive third: [defensive third, own third, our third, own box, deep]
   wide: [wide, wing, wings, flank, flanks, out wide]
 
+# Which half the action started in, from the acting team's side. "their half" is turned round in ask.py when
+# the question is about them. "first half" and "second half" are matched before these.
+half:
+  own half: [own half, our half, our own half, their own half, her own half, his own half]
+  opposition half: [their half, opposition half, the opposition half, opponents' half, the opponents' half, opponent's half]
+
+# The other side had the ball next (rule in docs/COACH_MEASURES.md).
+ball_lost: [balls lost, ball lost, lost the ball, lose the ball, losing the ball, lost balls, lost possession,
+            lose possession, losing possession, possession lost, gave the ball away, give the ball away,
+            giving the ball away, gave it away, give it away, giveaway, giveaways, turnover, turnovers]
+
+# The pass reached a team-mate.
+arrived: [completed, complete, successful, successfully]
+
 control_state:
   under pressure: [under pressure, pressed, pressured, under pressing, with pressure, tight]
   in control: [in control, comfortable, under no pressure, with time, time on the ball, free]

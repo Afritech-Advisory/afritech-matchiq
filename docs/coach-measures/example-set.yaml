@@ -1,0 +1,29 @@
+# Example set for "Coach's measures" (docs/COACH_MEASURES.md). Written by Afritech Sports to show the format on
+# free data. A real set starts from the coach's own sentences.
+for: Spain
+measures:
+  - id: lost-own-half
+    question: How often do we lose the ball in our own half?
+    rule: The last thing we did on the ball, in our own half, before the other side had it. A pass that did not arrive, a bad touch, a failed dribble or a tackle suffered.
+    not_counted: Clearances, shots, and moves stopped by the half-time or full-time whistle.
+    counts: {team: us, ball_lost: true, half: own half}
+    want: fewer
+  - id: through-midfield
+    question: Do our passes get through their midfield line?
+    rule: A pass that starts in front of their midfield line, ends beyond it and reaches a team-mate.
+    not_counted: Passes that did not arrive, carries, and passes where fewer than three of their outfield players could be seen.
+    counts: {actions: [pass], team: us, midfield_line_broken: true, arrived: true}
+    want: more
+  - id: win-it-high
+    question: Do we win the ball back close to their goal?
+    rule: A tackle won, an interception or a loose ball picked up in the last third of the pitch.
+    not_counted: Fouls won, and throw-ins or goal kicks given to us.
+    counts: {actions: [ball won], team: us, zone: final third}
+    want: more
+  - id: cutback-taken
+    question: When the cutback is on, do we play it?
+    rule: The cutback was played.
+    not_counted: Crosses, and frames where no team-mate stood free between the penalty spot and the six-yard line.
+    counts: {team: us, cutback: [taken]}
+    out_of: {team: us, cutback: [taken, available]}
+    want: more

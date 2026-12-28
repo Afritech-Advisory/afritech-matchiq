@@ -56,3 +56,9 @@ questions:
   question: How did each goal start?
   spec:
     goal_start: true
+- id: lost-own-half
+  question: Where did we lose the ball in our own half?
+  spec:
+    team: us
+    ball_lost: true
+    half: own half

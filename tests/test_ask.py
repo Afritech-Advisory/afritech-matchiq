@@ -76,7 +76,7 @@ def test_team_and_player_names():
 
 def test_every_saved_question_gives_its_spec():
     qs = ask.saved_questions()
-    assert len(qs) == 8 and len({q["id"] for q in qs}) == 8
+    assert len(qs) == 9 and len({q["id"] for q in qs}) == 9
     for q in qs:
         a = ask.parse(q["question"])
         assert a.unknown == [], (q["id"], a.unknown)
@@ -132,7 +132,8 @@ def _random_moments(n=300, seed=7):
             lines_broken=rnd.choice([None, 0, 1, 2]), midfield_line_broken=rnd.choice([None, True, False]),
             cutback=rnd.choice([None, "available", "taken", "none"]),
             checked_before_receiving=rnd.choice([None, "yes", "no", "not visible"]),
-            goal_start=rnd.choice([None, True, False]), source="360", still=None, clip=None,
+            goal_start=rnd.choice([None, True, False]), ball_lost=rnd.choice([None, True, False]),
+            arrived=rnd.choice([None, True, False]), half=rnd.choice([None, "own half", "opposition half"]), source="360", still=None, clip=None,
             title="t", read="r", meta="", facts=[], source_label=""))
     return out
 
@@ -143,7 +144,8 @@ def test_sql_matches_page_filter():
     specs = [q["spec"] for q in ask.saved_questions()] + [
         p("shots by #10 between 60 and 75").spec, p("goals in extra time").spec,
         p("passes by Croatia in the box under pressure").spec, p("carries in direct attacks").spec,
-        p("passes past 2 or more of their back four").spec, p("carries past 2+ of their back three").spec]
+        p("passes past 2 or more of their back four").spec, p("carries past 2+ of their back three").spec,
+        p("balls lost in our own half").spec, p("completed passes in their half").spec]
     for s in specs:
         got = [r["id"] for r in ask.run(con, s, us="Spain")]
         want = ask.spec_filter_reference(ms, s, us="Spain")

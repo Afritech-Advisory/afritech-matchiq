@@ -18,6 +18,8 @@ from video here, so the source is "360"):
   opponents_bypassed / defenders_bypassed / lines_broken   from the freeze frame (geometry), passes and
                    carries with an end location only
   cutback          taken (StatsBomb cut_back flag) or available (geometry.cutback_available on the frame)
+  ball_lost, half  the other side had the next possession (statsbomb360.balls_lost); half the action started in
+  arrived          the pass reached a team-mate (StatsBomb gives a pass no outcome when it did)
   goal_start       the first action of each possession that ended in a goal
 """
 from __future__ import annotations
@@ -107,7 +109,9 @@ def independent(ev, fr, deepest=None):
     return sum(1 for p in opp if sx < p["location"][0] <= ex)
 
 
-def build(data, match_id):
+def build(data, match_id, touches=False):
+    """touches: also add the bad touches, failed dribbles and tackles suffered that lost the ball, as action
+    "touch". Off by default, so the published proof matches keep the moments they were counted on."""
     events = data["events"]
     frames = {f["event_uuid"]: f for f in data["frames"]}
     teams = tuple(t["team_name"] for t in data["lineups"])
@@ -117,9 +121,12 @@ def build(data, match_id):
     goals = {(e["period"], e["possession"]) for e in events if e["type"]["name"] == "Shot"
              and e["shot"]["outcome"]["name"] == "Goal" and e["period"] < 5}
     started = set()
+    lost = sb.balls_lost(events)
     moments, checks = [], []
     for ev in events:
         act = action_of(ev)
+        if touches and act is None and ev["id"] in lost:
+            act = "touch"
         key = (ev["period"], ev["possession"])
         first_of_goal = (key in goals and key not in started and ev["team"]["name"] == ev["possession_team"]["name"]
                          and act is not None)
@@ -140,7 +147,9 @@ def build(data, match_id):
                  goal_start=first_of_goal, source="360", still=None, clip=None, source_label=sb.CREDIT,
                  opponents_bypassed=None, defenders_bypassed=None, back_four_bypassed=None,
                  back_three_bypassed=None, lines_broken=None, midfield_line_broken=None,
-                 cutback="taken" if ev.get("pass", {}).get("cut_back") else None, checked_before_receiving=None)
+                 cutback="taken" if ev.get("pass", {}).get("cut_back") else None, checked_before_receiving=None,
+                 ball_lost=ev["id"] in lost, half="own half" if x < 60 else "opposition half",
+                 arrived="outcome" not in ev["pass"] if act == "pass" else None)
         fr = frames.get(ev["id"])
         if fr is not None and act in ("pass", "carry") and end:
             kf = sb.keyframe_for(ev, fr, match_id, teams)
@@ -159,7 +168,7 @@ def build(data, match_id):
                                ours_back4=n4, definition_back4=independent(ev, fr, deepest=4),
                                ours_back3=n3, definition_back3=independent(ev, fr, deepest=3)))
         what = {"pass": "pass", "carry": "carry", "reception": "reception", "shot": "shot", "goal": "goal",
-                "ball won": "ball won"}[act]
+                "ball won": "ball won", "touch": "lost the ball"}[act]
         m["title"] = f"{ev['minute']}' {m['player'] or m['team']}: {what}"
         m["read"] = (f"{what.capitalize()} that took out {m['opponents_bypassed']} opponent"
                      f"{'s' if m['opponents_bypassed'] != 1 else ''}" if m["opponents_bypassed"] is not None
