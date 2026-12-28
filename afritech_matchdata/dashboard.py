@@ -28,6 +28,8 @@ import os
 
 import duckdb
 
+from .quality import sure
+
 SQL = open(os.path.join(os.path.dirname(__file__), "queries", "moments.sql"), encoding="utf-8").read()
 COLUMNS = ("id", "match_id", "period", "game_clock", "phase", "team", "player", "title", "read",
            "opponents_bypassed", "cutback", "checked_before_receiving", "source", "still", "clip",
@@ -37,11 +39,13 @@ COLUMNS = ("id", "match_id", "period", "game_clock", "phase", "team", "player", 
            # their three and four deepest outfield players, for a back three or back four
            "back_four_bypassed", "back_three_bypassed",
            # v1.3: the other side had the ball next, which half the action started in, a pass that reached a team-mate
-           "ball_lost", "half", "arrived")
+           "ball_lost", "half", "arrived",
+           # v1.4: what dead ball the move started from ('none' for open play), and seconds into the video
+           "set_piece", "video_time_s")
 TYPES = {"period": "INTEGER", "opponents_bypassed": "INTEGER", "minute": "INTEGER", "jersey": "INTEGER",
          "defenders_bypassed": "INTEGER", "lines_broken": "INTEGER", "midfield_line_broken": "BOOLEAN",
          "goal_start": "BOOLEAN", "back_four_bypassed": "INTEGER", "back_three_bypassed": "INTEGER",
-         "ball_lost": "BOOLEAN", "arrived": "BOOLEAN"}
+         "ball_lost": "BOOLEAN", "arrived": "BOOLEAN", "video_time_s": "DOUBLE"}
 BYPASS_STEPS = (1, 3, 5, 8)
 
 
@@ -149,7 +153,7 @@ CSS = """
 .ftm button.other[aria-pressed=true]{background:var(--b);color:#fff}
 .ftm .ftm-m .ftm-src{margin:0;font-size:14px}
 .ftm .ftm-reel{margin:0 0 16px}
-.ftm .ftm-reel p{font-size:16px;font-weight:700;margin:8px 0}
+.ftm .ftm-reel p,.ftm .ftm-novideo{font-size:16px;font-weight:700;margin:8px 0}
 .ftm .ftm-noframe{padding:14px 14px 0}
 @media (max-width:600px){.ftm{padding:14px}.ftm .ftm-lab{min-width:100%}.ftm .ftm-list{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.ftm .ftm-card{transition:none;opacity:1;transform:none}}
@@ -162,6 +166,7 @@ if(!root)return;
 var st={phase:null,player:null,team:null,min_bypassed:null,cutback:false,checked:false,spec:null,ids:null};
 var list=root.querySelector('.ftm-list'),count=root.querySelector('.ftm-count'),how=root.querySelector('.ftm-howread');
 var US=root.dataset.us||null;
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function low(v){return typeof v==='string'?v.toLowerCase():v;}
 function keepSpec(r,s){
  if(!s)return true;
@@ -183,6 +188,7 @@ function keepSpec(r,s){
  if(s.midfield_line_broken&&!r.midfield_line_broken)return false;
  if(s.cutback&&s.cutback.indexOf(r.cutback)<0)return false;
  if(s.checked&&s.checked.indexOf(r.checked_before_receiving)<0)return false;
+ if(s.set_piece&&s.set_piece.indexOf(r.set_piece)<0)return false;
  if(s.goal_start&&!r.goal_start)return false;
  if(s.ball_lost&&!r.ball_lost)return false;
  if(s.arrived&&!r.arrived)return false;
@@ -203,27 +209,27 @@ function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)retur
  var b=atob(el.textContent.trim()),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
  el._u=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));return el._u;}
 // one reel: the clips on show, in match order, one after the other
-var reel=root.querySelector('.ftm-reel'),reelBtn=reel&&reel.querySelector('button'),reelNote=reel&&reel.querySelector('p');
-function playable(r){return hasClip(r.clip)&&r.clip_start!=null&&r.clip_end!=null;}
+var reel=root.querySelector('.ftm-reel'),reelBtn=reel&&reel.querySelector('button'),reelNote=reel&&reel.querySelector('p'),noVideo=root.querySelector('.ftm-novideo');
+function playable(r){return hasClip(r.clip);}
+function sayNoVideo(n){noVideo.hidden=!n;noVideo.textContent=n?n+' '+root.dataset.novideo:'';}
 function stopReel(){if(!reel)return;var v=reel.querySelector('video');if(v){v.pause();v.remove();}reelNote.textContent='';}
-function setReel(rows){if(!reel)return;stopReel();var on=rows.filter(playable);reel._rows=on;reel.hidden=on.length<2;
- reelBtn.textContent=root.dataset.reel+' ('+on.length+')';
- if(rows.length>on.length&&on.length)reelNote.textContent=(rows.length-on.length)+' '+root.dataset.novideo;}
+function setReel(rows){if(!reel)return;stopReel();var on=rows.filter(playable);reel._rows=on;reel._gone=rows.length-on.length;sayNoVideo(reel._gone);reel.hidden=on.length<2;
+ reelBtn.textContent=root.dataset.reel+' ('+on.length+')';}
 if(reel)reelBtn.addEventListener('click',function(){
- var rows=reel._rows,i=0,busy=false;stopReel();
+ var rows=reel._rows,i=0,busy=false,gone=reel._gone;stopReel();sayNoVideo(gone);
  var v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');reel.appendChild(v);
  function go(){var r=rows[i];busy=true;reelNote.textContent=(i+1)+' / '+rows.length+'  '+r.title;
   reel.dataset.now=r.id;var u=clipURL(r.clip);
-  function start(){v.currentTime=r.clip_start;var p=v.play();if(p&&p.catch)p.catch(function(){});}
+  function start(){v.currentTime=r.clip_start||0;var p=v.play();if(p&&p.catch)p.catch(function(){});}
   v.addEventListener('seeked',function(){busy=false;},{once:true});
   if(v._u===u){start();}else{v._u=u;v.addEventListener('loadedmetadata',start,{once:true});v.src=u;}}
  function next(){if(busy)return;if(i<rows.length-1){i++;go();}else{busy=true;v.pause();reel.dataset.now='end';}}
- v.addEventListener('timeupdate',function(){if(!busy&&v.currentTime>=rows[i].clip_end)next();});
+ v.addEventListener('timeupdate',function(){if(!busy&&rows[i].clip_end!=null&&v.currentTime>=rows[i].clip_end)next();});
+ v.addEventListener('error',function(){if(!v.isConnected)return;sayNoVideo(++gone);busy=false;next();});
  v.addEventListener('ended',next);go();});
 function draw(){
- var rows=M.filter(keep),g=st.spec&&st.spec.group_by,last;
+ var rows=M.filter(keep),g=st.spec&&st.spec.group_by,last;setReel(rows);  // the reel keeps match order when the list is grouped
  if(g)rows=rows.slice().sort(function(a,b){return String(a[g]).localeCompare(String(b[g]));});
- setReel(rows);
  count.textContent=rows.length+' '+(rows.length===1?root.dataset.one:root.dataset.many);
  list.innerHTML='';
  rows.forEach(function(r){
@@ -231,11 +237,11 @@ function draw(){
   var c=document.createElement('article');c.className='ftm-card';
   var fs=(r.facts||[]).slice();
   if(r.opponents_bypassed!==null&&r.opponents_bypassed!==undefined){fs=fs.filter(function(f){return !/^\d+ bypassed$/.test(f);});fs.unshift(root.dataset.bypassed+': '+r.opponents_bypassed);}
-  var facts=fs.map(function(f){return '<span class="ftm-fact">'+f+'</span>';}).join('');
-  c.innerHTML=(r.still?'<img alt="" loading="lazy" src="'+r.still+'">':'')+'<div class="ftm-body"><div class="ftm-meta">'+r.meta+'</div>'+
-   '<div class="ftm-title">'+r.title+'</div><p class="ftm-read">'+r.read+'</p><div class="ftm-facts">'+facts+'</div>'+
+  var facts=fs.map(function(f){return '<span class="ftm-fact">'+esc(f)+'</span>';}).join('');
+  c.innerHTML=(r.still?'<img alt="" loading="lazy" src="'+esc(r.still)+'">':'')+'<div class="ftm-body"><div class="ftm-meta">'+esc(r.meta)+'</div>'+
+   '<div class="ftm-title">'+esc(r.title)+'</div><p class="ftm-read">'+esc(r.read)+'</p><div class="ftm-facts">'+facts+'</div>'+
    (hasClip(r.clip)?'<button class="ftm-play" type="button">'+root.dataset.play+'</button>':'')+
-   '<div class="ftm-src">'+r.source_label+'</div></div>';
+   '<div class="ftm-src">'+esc(r.source_label)+'</div></div>';
   var b=c.querySelector('.ftm-play');
   if(b)b.addEventListener('click',function(){var v=c.querySelector('video');if(!v){v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');
    v.src=clipURL(r.clip);if(r.clip_start)v.addEventListener('loadedmetadata',function(){v.currentTime=r.clip_start;},{once:true});
@@ -297,6 +303,9 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
          "other": "See the other", "unsure": "left out because the video was not clear enough",
          "nodata": "Not in this match's data"}
     L.update(labels or {})
+    moments = [{**m, "id": str(m["id"])} for m in moments]
+    unsure = sum(not sure(m) for m in moments)
+    moments = [m for m in moments if sure(m)]      # too uncertain to show: left out and counted, here as in the measures
     con = moments_table(moments)
     rows = query(con)
     chips = chip_values(con)
@@ -311,7 +320,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
                                           "checked_before_receiving", "clip", "period", "minute", "action", "jersey",
                                           "defenders_bypassed", "lines_broken", "midfield_line_broken",
                                           "control_state", "directness", "zone", "goal_start",
-                                          "back_four_bypassed", "back_three_bypassed", "ball_lost", "half", "arrived")},
+                                          "back_four_bypassed", "back_three_bypassed", "ball_lost", "half", "arrived", "set_piece")},
                      "title": m["title"], "read": m["read"], "meta": m.get("meta", ""), "facts": m.get("facts", []),
                      "source_label": m.get("source_label", ""), "still": still,
                      "clip_start": m.get("clip_start"), "clip_end": m.get("clip_end")})
@@ -334,7 +343,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
     for q in saved:
         if q["spec"].get("team") in ("us", "them") and not us:
             continue
-        if _ask.missing_reads(con, q["spec"]) or not _ask.run(con, q["spec"], us):
+        if _ask.missing_reads(con, q["spec"], us) or not _ask.run(con, q["spec"], us):
             continue
         shown[q["id"]] = {"spec": q["spec"], "read": _ask.read_line(q["spec"], us=us), "question": q["question"]}
     ask_html = ""
@@ -367,7 +376,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
         if r["other_ids"]:
             body += (f'<button class="other" type="button" data-m="{key}" data-list="other" aria-pressed="false">'
                      f'{esc(L["other"])} {len(r["other_ids"])}</button>')
-        src = [r["label"].capitalize()] if r.get("label") else []
+        src = [r["label"][0].upper() + r["label"][1:]] if r.get("label") else []
         if r.get("left_out_low_confidence"):
             src.append(f'{r["left_out_low_confidence"]} {L["unsure"]}')
         if src:
@@ -384,6 +393,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
             raise ValueError(f"clip_var must be a JavaScript name: {clip_var!r}")
         clip_blocks += ("<script>window.FTM_CLIP_SOURCE=function(id){try{return (typeof %s!=='undefined'&&%s[id])||null;}"
                         "catch(e){return null;}};</script>" % (clip_var, clip_var))
+    unsure_html = f'<p class="ftm-src">{unsure} {esc(L["unsure"])}.</p>' if unsure else ""
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!-- ftm:start --><style id="ftm-css">{CSS}</style>'
             f'<section id="ftm" class="ftm" data-one="{esc(L["one"])}" data-many="{esc(L["many"])}" data-play="{esc(L["play"])}"'
@@ -392,7 +402,8 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
             f'<h2>{esc(L["title"])}</h2><p class="ftm-lede">{esc(L["lede"])}</p>{ask_html}{chips_html}'
             f'<p class="ftm-howread" hidden><b>{esc(L["howread"])}</b><span></span></p>'
             f'<div class="ftm-count" aria-live="polite"></div>'
-            f'<div class="ftm-reel" hidden><button class="ftm-play" type="button"></button><p aria-live="polite"></p></div><div class="ftm-list"></div></section>'
+            f'<div class="ftm-reel" hidden><button class="ftm-play" type="button"></button><p aria-live="polite"></p></div>'
+            f'<p class="ftm-novideo" hidden></p>{unsure_html}<div class="ftm-list"></div></section>'
             f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False)};'
             f'window.FTM_SAVED={json.dumps(shown, ensure_ascii=False).replace("</", "<\\/")};</script>'
             f'<script>window.FTM_MEASURES={json.dumps(opened, ensure_ascii=False).replace("</", "<\\/")};</script>'

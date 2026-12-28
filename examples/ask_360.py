@@ -111,7 +111,8 @@ def independent(ev, fr, deepest=None):
 
 def build(data, match_id, touches=False):
     """touches: also add the bad touches, failed dribbles and tackles suffered that lost the ball, as action
-    "touch". Off by default, so the published proof matches keep the moments they were counted on."""
+    "touch". Off by default, so the published proof matches keep the moments they were counted on; ball_lost is
+    then left empty, because without the touches a count of balls lost would come out too low."""
     events = data["events"]
     frames = {f["event_uuid"]: f for f in data["frames"]}
     teams = tuple(t["team_name"] for t in data["lineups"])
@@ -148,7 +149,7 @@ def build(data, match_id, touches=False):
                  opponents_bypassed=None, defenders_bypassed=None, back_four_bypassed=None,
                  back_three_bypassed=None, lines_broken=None, midfield_line_broken=None,
                  cutback="taken" if ev.get("pass", {}).get("cut_back") else None, checked_before_receiving=None,
-                 ball_lost=ev["id"] in lost, half="own half" if x < 60 else "opposition half",
+                 ball_lost=ev["id"] in lost if touches else None, half="own half" if x < 60 else "opposition half",
                  arrived="outcome" not in ev["pass"] if act == "pass" else None)
         fr = frames.get(ev["id"])
         if fr is not None and act in ("pass", "carry") and end:
@@ -208,7 +209,7 @@ def main(a):
                     groups[str(r[g])] = groups.get(str(r[g]), 0) + 1
             answers[us].append(dict(id=q["id"], question=q["question"], read=ask.read_line(q["spec"], us=us),
                                     sql=ask.to_sql(q["spec"], us)[0], moments=len(rows), groups=groups or None,
-                                    not_in_this_data=ask.missing_reads(con, q["spec"]),
+                                    not_in_this_data=ask.missing_reads(con, q["spec"], us),
                                     first=[f"{r['game_clock']} {r['title']}" for r in rows[:3]]))
     summary = dict(match_id=a.match, teams=teams, credit=sb.CREDIT, moments=len(moments),
                    validation=dict(actions_checked=len(checks), agree_opponents_bypassed=agree,

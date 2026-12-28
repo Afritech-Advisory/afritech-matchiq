@@ -27,12 +27,14 @@ import yaml
 
 from . import ask
 from .dashboard import moments_table
-from .quality import LABELS, MIN_MATCHES_FOR_RATE
+from .quality import LABELS, MIN_MATCHES_FOR_RATE, sure
 
 MAX_MEASURES = 10
-MIN_CONFIDENCE = 0.5            # the same line as quality.keep
 WANTS = ("more", "fewer")
 KEYS = {"id", "question", "rule", "not_counted", "counts", "out_of", "want"}
+FLAGS = ("ball_lost", "arrived", "goal_start", "midfield_line_broken")
+LISTS = ("actions", "periods", "cutback", "checked", "set_piece")
+NUMBERS = ("jersey", "minute_from", "minute_to", "min_bypassed", "min_defenders_bypassed", "back_line")
 REQUIRED = ("id", "question", "rule", "not_counted", "counts")
 
 
@@ -52,11 +54,25 @@ def _check_filter(mid: str, name: str, spec) -> None:
         raise MeasureError(f"{mid}: a measure is one number, so '{name}' cannot be split (group_by)")
     if "min_defenders_bypassed" in spec and not spec.get("back_line"):
         raise MeasureError(f"{mid}: {ask.BACK_QUESTION}")
+    for k, v in spec.items():
+        whole = isinstance(v, int) and not isinstance(v, bool)
+        if k in FLAGS and v is not True:
+            raise MeasureError(f"{mid}: {k} can only be true. To count the opposite, say which action to count "
+                               "(a pass that lost the ball is ball_lost: true)")
+        if k in LISTS and not (isinstance(v, list) and v):
+            raise MeasureError(f"{mid}: {k} is a list, for example {k}: [{v if v else '...'}]")
+        if k in NUMBERS and not whole:
+            raise MeasureError(f"{mid}: {k} is a whole number")
+        if k not in FLAGS + LISTS + NUMBERS and not (isinstance(v, str) and v):
+            raise MeasureError(f"{mid}: {k} is one word or name")
+    if [p for p in spec.get("periods", []) if p not in (1, 2, 3, 4, 5)]:
+        raise MeasureError(f"{mid}: periods are 1 to 5")
     vocab = ask.load_vocab()
     allowed = {"actions": set(vocab["actions"]), "phase": set(vocab["phases"]), "zone": set(vocab["zones"]),
                "half": set(vocab["half"]), "control_state": set(vocab["control_state"]),
                "directness": set(vocab["directness"]), "cutback": set(vocab["cutback"]) - {"marker"},
-               "checked": set(vocab["checked"]) - {"marker"}}
+               "checked": set(vocab["checked"]) - {"marker"},
+               "set_piece": set(vocab["set_piece"]) - {"any"}}
     for k, ok in allowed.items():
         if k in spec:
             values = spec[k] if isinstance(spec[k], list) else [spec[k]]
@@ -121,20 +137,21 @@ def _sources(moments: list[dict]) -> set[str]:
     return {LABELS.get(m.get("source"), str(m.get("source"))) for m in moments}
 
 
-def _count(moments: list[dict], spec: dict, us: str) -> tuple[list[dict], int, list[str]]:
-    """(moments that match in match order, how many matched but were left out for low confidence, missing reads)."""
+def _count(moments: list[dict], spec: dict, us: str, needs: dict | None = None) -> tuple[list[dict], int, list[str]]:
+    """(moments that match in match order, how many matched but were left out for low confidence, what is missing).
+    needs: the filter whose data must be there, when it is wider than spec."""
     con = moments_table(moments)
-    gone = ask.missing_reads(con, spec)
+    gone = ask.missing_reads(con, needs or spec, us)
     if gone:
         return [], 0, gone
     by_id = {}
     for m in moments:
-        if m["id"] in by_id:
+        if str(m["id"]) in by_id:
             raise MeasureError(f"two moments share the id {m['id']}: a number would open the wrong clip")
-        by_id[m["id"]] = m
+        by_id[str(m["id"])] = {**m, "id": str(m["id"])}
     rows = [by_id[r["id"]] for r in ask.run(con, spec, us)]
     # automatic moments under the confidence line are left out and counted here, never filled in by hand
-    keep = [r for r in rows if r.get("confidence") is None or r["confidence"] >= MIN_CONFIDENCE]
+    keep = [r for r in rows if sure(r)]
     return keep, len(rows) - len(keep), []
 
 
@@ -201,18 +218,19 @@ def answer(measure: dict, moments: list[dict], us: str, minutes: float | None = 
            "read": ask.read_line(measure["counts"], us=us), "number": None, "ids": [], "with_clip": 0,
            "out_of": None, "other_ids": [], "left_out_low_confidence": low_conf, "not_in_this_data": gone,
            "label": None, "compared": None}
+    share = measure.get("out_of") is not None
+    if share and not gone:
+        base, base_low, gone = _count(moments, measure["out_of"], us)
+        out["not_in_this_data"] = gone
     if gone:
         return out
     out.update(number=len(rows), ids=[r["id"] for r in rows], with_clip=sum(map(has_clip, rows)),
                label=" and ".join(sorted(_sources(rows or moments))))
-    share = measure.get("out_of") is not None
     if share:
-        base, base_low, gone = _count(moments, measure["out_of"], us)
         ids = {r["id"] for r in base}
         stray = [i for i in out["ids"] if i not in ids]
-        if gone or stray:
-            raise MeasureError(f"{measure['id']}: 'counts' must be part of 'out_of'"
-                               + (f"; no data for {', '.join(gone)}" if gone else ""))
+        if stray:
+            raise MeasureError(f"{measure['id']}: 'counts' must be part of 'out_of'")
         got = set(out["ids"])
         out.update(out_of=len(base), other_ids=[r["id"] for r in base if r["id"] not in got],
                    left_out_low_confidence=base_low)
@@ -258,21 +276,32 @@ def role_evidence(data: dict, matches: list[dict], players: dict[str, dict], on:
             continue
         mine = [(m, m.get("minutes_played", {}).get(name)) for m in matches]
         mine = [(m, t) for m, t in mine if t]
+        if mine and not any(x.get("player") == name for m, _ in mine for x in m["moments"]):
+            raise MeasureError(f"{name} played but is in no moment: check how the name is written")
         lines = []
         for q in data["measures"]:
-            opened, minutes, gone = [], 0, []
+            opened, minutes, gone, n, low, base = [], 0, [], 0, 0, 0
+            share = q.get("out_of") is not None
             for m, t in mine:
-                rows, _, miss = _count(m["moments"], {**q["counts"], "team": p["team"], "player": name}, p["team"])
+                def only(spec):
+                    team = {**spec, "team": p["team"]}
+                    return _count(m["moments"], {**team, "player": name}, p["team"], needs=team)
+                rows, unsure, miss = only(q["counts"])
+                if share and not miss:
+                    whole, unsure, miss = only(q["out_of"])
                 if miss:
-                    gone = miss
+                    gone += [g for g in miss if g not in gone]
                     continue
-                minutes += t
+                n, low, minutes = n + 1, low + unsure, minutes + t
+                base += len(whole) if share else 0
                 opened += [{"match": m["name"], "id": r["id"], "has_clip": has_clip(r)} for r in rows]
-            n = sum(1 for m, _ in mine)
-            enough = n >= MIN_MATCHES_FOR_RATE and minutes
+            enough = n >= MIN_MATCHES_FOR_RATE
             lines.append({"id": q["id"], "question": q["question"], "rule": q["rule"],
-                          "number": None if not minutes else len(opened), "moments": opened, "minutes": minutes,
-                          "per_90": round(90 * len(opened) / minutes, 2) if enough else None,
+                          "number": len(opened) if n else None, "moments": opened, "matches": n, "minutes": minutes,
+                          "out_of": base if share and n else None,
+                          "share": round(100 * len(opened) / base, 1) if share and enough and base else None,
+                          "per_90": round(90 * len(opened) / minutes, 2) if enough and not share else None,
+                          "left_out_low_confidence": low,
                           "note": None if enough else f"seen in {n} match{'es' if n != 1 else ''}: no rate yet",
                           "not_in_this_data": gone})
         out["players"].append({"name": name, "team": p["team"], "matches": len(mine), "measures": lines})

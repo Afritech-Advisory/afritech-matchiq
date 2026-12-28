@@ -27,7 +27,7 @@ python -m afritech_matchdata.measures --draft "balls lost in our own half"
 ```
 
 The draft lists what to settle with the coach first. The rule and what does not count are always left blank
-for the coach to agree. A word the tool does not know becomes a question back.
+for the coach to agree. A word the tool does not know becomes a question back, and so does "not": say which action to count instead.
 
 ## Count a match
 
@@ -42,8 +42,8 @@ Each folder holds `moments.json` and `match.json` (`name`, `minutes`, `period_vi
 | The number | The length of the list of moments it opens. The page build stops if the two differ. |
 | "Above", "below" or "inside the range" | The same rule on the same team's earlier matches, for each 90 minutes, or as a share when there is an `out_of`. |
 | "Only 2 earlier matches, so no usual range yet" | A range needs three matches. |
-| "Not in this match's data" | The match does not carry what the rule needs. It is never shown as 0. |
-| "Left out, too uncertain" | Automatic moments under 0.5 confidence. They are left out and counted here, never filled in by hand. |
+| "Not in this match's data" | The match does not carry what the rule needs for the team the question is about. It is never shown as 0. |
+| "Left out, too uncertain" | Automatic moments under 0.5 confidence, or with none given. They are left out and counted here, never filled in by hand. |
 | "Measured" or "estimated from video" | Where the positions came from. The two kinds are never compared with each other. |
 
 There is no overall score. The number answers one question and the video shows why.
@@ -56,7 +56,8 @@ come first, before the chips. "Play these clips in a row" plays whatever is on s
 ## The role a club needs
 
 `measures.role_evidence` reads the same set for named players, one line for each rule, with the matches and
-minutes behind it. It never adds the lines into a total, and it gives no rate under three matches. It needs
+minutes behind it. Only matches that carry the read are counted. A question with `out_of` comes back as a
+share. It never adds the lines into a total, and it gives no rate under three matches. It needs
 every player's date of birth, and it leaves out anyone under 18 and names them, so that the under-18 rules
 are read first.
 

@@ -47,6 +47,14 @@ def require_radar_peers(n_peers: int) -> None:
         raise SampleTooSmall(f"a percentile radar needs at least {MIN_RADAR_PEERS} comparison players; got {n_peers}")
 
 
+def sure(moment: dict, threshold: float = 0.5) -> bool:
+    """Whether a moment may be counted or shown: an automatic one needs a confidence at the threshold or above."""
+    c = moment.get("confidence")
+    if c is None:
+        return moment.get("source") != "auto_video"
+    return c >= threshold
+
+
 def keep(value, confidence: float | None, threshold: float = 0.5):
     """Return value only when its confidence clears the threshold; otherwise None (left out, never guessed)."""
     if confidence is None or confidence < threshold:

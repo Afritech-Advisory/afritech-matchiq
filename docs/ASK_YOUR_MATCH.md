@@ -64,9 +64,10 @@ python -m afritech_matchdata.reel MATCH_DIR "balls lost in our own half" --us TE
 ```
 
 The same question, cut from the match video in match order. A strip under the picture shows the clock, the
-question and the count, and never covers play. Moments that overlap become one piece. A question with a word
+question, the count and the footage credit, and never covers play. Moments that overlap become one piece. A question with a word
 the tool does not know makes no reel, and a moment with no video is counted and named. `match.json` needs
-`period_video_start_s`. Add `--plan-only` to list the pieces first.
+`period_video_start_s`, or `clip_files` (clip name to file) when the moments are already cut into clips. A
+moment with no match clock is placed in order and labelled by `video_time_s`, its time on the film. Add `--plan-only` to list the pieces first.
 
 ## Asking with Claude
 
@@ -88,8 +89,9 @@ When Claude answers a question about a match:
 | Phase | Where the action started: build-up (first third), progression (middle third), final third. Goals are "finish". |
 | Zone | Where the action ended: box, final third, middle third, defensive third. |
 | Half | Which half the action started in, seen from the team that made it: own half or opposition half. |
-| Ball lost | The last thing a team did on the ball before the other side had it: a pass that did not arrive, a bad touch, a failed dribble or a tackle suffered. Clearances, shots and moves ended by the half-time or full-time whistle do not count. One for each spell of possession at most. |
+| Ball lost | The last thing a team did on the ball before the other side had it: a pass that did not arrive, a bad touch, a failed dribble or a tackle suffered. Clearances, shots and moves ended by the half-time or full-time whistle do not count. One for each spell of possession at most. The worked example below leaves out touches that are not a pass, carry, reception, shot or ball won, so it answers "not in this data"; `examples/coach_measures.py` includes them. |
 | Completed | The pass reached a team-mate. |
+| Set piece | What dead ball the move started from: free kick, corner, throw-in or penalty; `none` for open play. "Set pieces" means all four. |
 | Control | Under pressure (the data's pressure flag), contested (duels and 50-50s), otherwise in control. |
 | Direct or patient | Per possession that gained at least 10 m towards goal: direct when it gained ground at 1.5 m/s or faster from its first action to its furthest point, otherwise patient. Possessions that gained less are not given either value. The 1.5 m/s line is provisional until it is settled on the two proof matches below. |
 | Cutback | Taken when the data marks it. Available when the ball is near the byline, wide of the six-yard box, and a team-mate stands between the penalty spot and the six-yard line with at most one opponent across the pass. |
@@ -111,7 +113,7 @@ seen in fewer than 10 moments with that read is left out. A value never seen is 
 ## Proof: Croatia 3-5 Spain, Euro 2020 (StatsBomb Open Data 360)
 
 `python examples/ask_360.py --out docs/worked-example/ask-360` builds every moment of the match (3,864
-actions) and runs the eight saved questions for each team. Results are in
+actions) and runs the saved questions for each team. Results are in
 `docs/worked-example/ask-360/results.json`. It runs in about 9 seconds on one CPU core and needs no video.
 
 **Opponents bypassed check.** All 2,159 passes and carries with a freeze frame and an end location (1,188

@@ -32,6 +32,8 @@ from dataclasses import dataclass, field
 
 import yaml
 
+from .quality import sure
+
 HERE = os.path.dirname(__file__)
 VOCAB_PATH = os.path.join(HERE, "ask_vocab.yaml")
 SAVED_PATH = os.path.join(HERE, "saved_questions.yaml")
@@ -46,7 +48,8 @@ ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5}
 # what a spec filters on, in the order the read line names it
 FIELDS = ("actions", "team", "player", "jersey", "periods", "minute_from", "minute_to", "phase", "zone",
           "control_state", "directness", "min_bypassed", "min_defenders_bypassed", "midfield_line_broken",
-          "back_line", "cutback", "checked", "goal_start", "ball_lost", "arrived", "half", "group_by")
+          "back_line", "cutback", "checked", "goal_start", "ball_lost", "arrived", "set_piece", "half", "group_by")
+SET_PIECES = ("free kick", "corner", "throw-in", "penalty")
 ACTION_WORDS = {"pass": "passes", "carry": "carries", "reception": "receptions", "shot": "shots", "goal": "goals",
                 "ball won": "balls won", "key frame": "key frames"}
 BACK_NOUNS = ("back five", "back 5", "back four", "back 4", "back three", "back 3", "back line", "backline",
@@ -123,6 +126,8 @@ def _phrases(vocab: dict) -> list[tuple[list[str], str, object]]:
         add(ps, "checked", v)
     for v, ps in vocab["half"].items():
         add(ps, "half", v)
+    for v, ps in vocab["set_piece"].items():
+        add(ps, "set_piece", v)
     add(vocab["ball_lost"], "ball_lost", True)
     add(vocab["arrived"], "arrived", True)
     add(vocab["bypass"]["verbs"], "bypass", "verb")
@@ -141,11 +146,12 @@ def _team_key(name: str) -> list[str]:
     return [w for w in _norm(name).split() if w not in drop] or _norm(name).split()
 
 
-def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Asked:
+def parse(question: str, players=(), teams=(), vocab: dict | None = None, us: str | None = None) -> Asked:
     """Plain words -> Asked(spec, read line, unknown words). players / teams: names in this match, so a
     question can name them."""
     vocab = vocab or load_vocab()
     text = re.sub(r"\bballs? (we|they) (?:lost|lose|gave away|give away)\b", r"\1 balls lost", _norm(question))
+    text = re.sub(r"\bagainst (us|our team|my team)\b", "them", text)
     spec: dict = {}
     seen: dict[str, list] = {}
 
@@ -200,13 +206,17 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
         for w in _team_key(t):
             team_names.setdefault(w, t)
     phrases = _phrases(vocab)
-    unknown, i = [], 0
+    unknown, i, theirs, before = [], 0, False, None
     while i < len(toks):
         if toks[i] == "\x00":
-            i += 1
+            i, before = i + 1, None
             continue
         for words, fld, val in phrases:
             if toks[i:i + len(words)] == words:
+                # "their shots", "their free kicks": the opponents made them
+                if before == "their" and fld in ("actions", "set_piece", "ball_lost", "phase"):
+                    theirs = True
+                before = words[-1]
                 if fld == "bypass":
                     put("bypass", val)
                 elif fld == "goal_start":
@@ -218,7 +228,7 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
                 i += len(words)
                 break
         else:
-            w = toks[i]
+            w = before = toks[i]
             if w in team_names:
                 put("team", team_names[w])
             elif w in names:
@@ -242,6 +252,9 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
                 spec["checked"] = vals or ["yes", "no"]
                 if len(spec["checked"]) > 1:
                     spec["group_by"] = "checked_before_receiving"
+    if "set_piece" in seen:
+        vals = seen.pop("set_piece")
+        spec["set_piece"] = list(SET_PIECES) if "any" in vals else [k for k in SET_PIECES if k in vals]
     for fld in ("actions", "periods"):
         if fld in seen:
             vals = seen.pop(fld)
@@ -281,6 +294,8 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
         else:
             unsaid = True
             spec["back_line"] = None
+    if theirs and ("team" not in spec or (spec.get("set_piece") and spec["team"] == "us")):
+        spec["team"] = "them"
     # "their players", "their back five", "their midfield line": the actions are ours
     if "team" not in spec and re.search(r"\btheir\b", _norm(question)) and (
             "min_bypassed" in spec or "min_defenders_bypassed" in spec or spec.get("midfield_line_broken")):
@@ -296,6 +311,12 @@ def parse(question: str, players=(), teams=(), vocab: dict | None = None) -> Ask
             spec["half"] = "own half"
         elif spec.get("team") == "them" and re.search(r"\bour (own )?half\b", q):
             spec["half"] = "opposition half"
+        elif spec.get("team") not in (None, "us", "them", us):
+            # another team by name: "our half" is the one it attacks, "their half" is its own
+            if re.search(r"\bour (own )?half\b", q):
+                spec["half"] = "opposition half"
+            elif "their half" in q:
+                spec["half"] = "own half"
     if spec.get("checked") and "actions" not in spec:
         spec["actions"] = ["reception"]
     spec = {k: spec[k] for k in FIELDS if k in spec}
@@ -366,6 +387,9 @@ def read_line(spec: dict, unknown=(), us=None, them=None) -> str:
         parts.append(f"in the {spec['half']}" if spec["half"] != "own half" else "in the team's own half")
     if spec.get("ball_lost") and acts:
         parts.append("that lost the ball")
+    if spec.get("set_piece"):
+        parts.append("from a set piece" if len(spec["set_piece"]) == len(SET_PIECES)
+                     else "from a " + " or ".join(spec["set_piece"]))
     if spec.get("arrived"):
         parts.append("that reached a team-mate")
     if spec.get("goal_start"):
@@ -374,7 +398,7 @@ def read_line(spec: dict, unknown=(), us=None, them=None) -> str:
         parts.append(GROUP_WORDS[spec["group_by"]])
     line = parts[0]
     for i, p in enumerate(parts[1:]):
-        attach = i == 0 and len(parts) == 2 and p.split()[0] in ("that", "where", "with", "in", "ending", "out")
+        attach = i == 0 and len(parts) == 2 and p.split()[0] in ("that", "where", "with", "in", "ending", "out", "from")
         line += (" " if attach else ", ") + p
     if unknown:
         plain = [u for u in unknown if not u.startswith("(")]
@@ -435,13 +459,15 @@ def to_sql(spec: dict, us: str | None = None, them: str | None = None) -> tuple[
         w("cutback IN (" + ",".join("?" * len(spec["cutback"])) + ")", *spec["cutback"])
     if spec.get("checked"):
         w("checked_before_receiving IN (" + ",".join("?" * len(spec["checked"])) + ")", *spec["checked"])
+    if spec.get("set_piece"):
+        w("set_piece IN (" + ",".join("?" * len(spec["set_piece"])) + ")", *spec["set_piece"])
     if spec.get("goal_start"):
         w("goal_start")
     if spec.get("ball_lost"):
         w("ball_lost")
     if spec.get("arrived"):
         w("arrived")
-    order = (f"{spec['group_by']}, " if spec.get("group_by") else "") + "period, minute, game_clock"
+    order = (f"{spec['group_by']}, " if spec.get("group_by") else "") + "period, minute, game_clock, video_time_s"
     sql = "SELECT * FROM moments" + (" WHERE " + " AND ".join(where) if where else "") + f" ORDER BY {order}"
     return sql, args
 
@@ -459,22 +485,33 @@ def needs(spec: dict) -> list[str]:
     for k, col in (("min_bypassed", "opponents_bypassed"), ("min_defenders_bypassed", back_column(spec)),
                    ("midfield_line_broken", "midfield_line_broken"), ("cutback", "cutback"),
                    ("checked", "checked_before_receiving"), ("goal_start", "goal_start"), ("ball_lost", "ball_lost"), ("arrived", "arrived"),
-                   ("jersey", "jersey"),
-                   ("player", "player")):
-        if spec.get(k) not in (None, False, []):
+                   ("set_piece", "set_piece"),
+                   ("actions", "action"), ("minute_from", "minute"), ("minute_to", "minute"), ("periods", "period")):
+        if spec.get(k) not in (None, False, []) and col not in out:
             out.append(col)
     return out
 
 
-def missing_reads(con, spec: dict) -> list[str]:
-    """Reads the question needs that no moment of this match carries."""
-    out = []
+def missing_reads(con, spec: dict, us: str | None = None, them: str | None = None) -> list[str]:
+    """What the question needs that no moment of the team it asks about carries, so 0 would be a guess."""
+    out, who, args = [], "", []
+    if spec.get("team"):
+        cond, args = to_sql({"team": spec["team"]}, us, them)
+        who = " AND " + cond.split(" WHERE ")[1].split(" ORDER BY ")[0]
+
+    def count(cond, *more):
+        return con.execute(f"SELECT count(*) FROM moments WHERE {cond}{who}", [*more, *args]).fetchone()[0]
+    if who and not count("true"):
+        return [f"any moment by {_team_words(spec['team'], us, them)}"]
+    for k in ("player", "jersey"):
+        if spec.get(k) is not None and not count(f"{k} = ?", spec[k]):
+            out.append(f"{'player' if k == 'player' else 'shirt number'} {spec[k]}")
     for col in needs(spec):
         from .dashboard import TYPES
         if TYPES.get(col, "VARCHAR") != "VARCHAR":
-            n = con.execute(f"SELECT count(*) FROM moments WHERE {col} IS NOT NULL").fetchone()[0]
+            n = count(f"{col} IS NOT NULL")
         else:
-            n = con.execute(f"SELECT count(*) FROM moments WHERE {col} IS NOT NULL AND {col} <> 'not visible'").fetchone()[0]
+            n = count(f"{col} IS NOT NULL AND {col} <> 'not visible'")
         if not n:
             out.append(col.replace("_", " "))
     return out
@@ -486,16 +523,19 @@ def ask(moments: list[dict], question: str, us: str | None = None, them: str | N
     con = moments_table(moments)
     players = sorted({m["player"] for m in moments if m.get("player")})
     teams = sorted({m["team"] for m in moments if m.get("team")})
-    a = parse(question, players, teams, vocab)
+    a = parse(question, players, teams, vocab, us)
     read = read_line(a.spec, a.unknown, us, them)
     if a.back_line_unsaid:
         # never guess the size of their back line: ask, and run nothing until the coach says
         return {"question": question, "spec": a.spec, "read": read, "sql": None, "args": [], "rows": [],
-                "not_in_this_data": [], "ask_back": BACK_QUESTION}
-    rows = run(con, a.spec, us, them)
+                "left_out_low_confidence": 0, "not_in_this_data": [], "ask_back": BACK_QUESTION}
+    found = run(con, a.spec, us, them)
+    unsure = {str(m["id"]) for m in moments if not sure(m)}
+    rows = [r for r in found if r["id"] not in unsure]
     sql, args = to_sql(a.spec, us, them)
     return {"question": question, "spec": a.spec, "read": read, "sql": sql,
-            "args": args, "rows": rows, "not_in_this_data": missing_reads(con, a.spec), "ask_back": None}
+            "args": args, "rows": rows, "left_out_low_confidence": len(found) - len(rows),
+            "not_in_this_data": missing_reads(con, a.spec, us, them), "ask_back": None}
 
 
 def saved_questions(path: str = SAVED_PATH) -> list[dict]:
@@ -544,6 +584,8 @@ def spec_filter_reference(rows: list[dict], spec: dict, us: str | None = None, t
         if spec.get("cutback") and r.get("cutback") not in spec["cutback"]:
             continue
         if spec.get("checked") and r.get("checked_before_receiving") not in spec["checked"]:
+            continue
+        if spec.get("set_piece") and r.get("set_piece") not in spec["set_piece"]:
             continue
         if spec.get("goal_start") and not r.get("goal_start"):
             continue

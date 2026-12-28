@@ -51,6 +51,14 @@ ball_lost: [balls lost, ball lost, lost the ball, lose the ball, losing the ball
 # The pass reached a team-mate.
 arrived: [completed, complete, successful, successfully]
 
+# How the move started, when it started from a dead ball. "set pieces" means all four.
+set_piece:
+  free kick: [free kick, free kicks, free-kick, free-kicks]
+  corner: [corner, corners, corner kick, corner kicks]
+  throw-in: [throw-in, throw-ins, throw in, throw ins, long throw, long throws]
+  penalty: [penalty kick, penalty kicks]
+  any: [set piece, set pieces, set-piece, set-pieces, set play, set plays, dead ball, dead balls]
+
 control_state:
   under pressure: [under pressure, pressed, pressured, under pressing, with pressure, tight]
   in control: [in control, comfortable, under no pressure, with time, time on the ball, free]
@@ -91,7 +99,8 @@ goal_start: [each goal start, goals start, goal start, start of each goal, how e
              build-up to the goals, led to a goal, led to goals, lead to a goal, leading to a goal, ended in a goal,
              ended in goals, end in a goal]
 
-# Known words that carry no filter on their own.
+# Known words that carry no filter on their own. "no" and "not" are left out on purpose: they turn a
+# question round, so a question that has one outside a known phrase is reported as not understood.
 stopwords: [a, an, the, of, in, on, at, by, to, for, with, from, into, out, and, or, but, which, what, where, when, how,
             who, whom, whose, why, did, do, does, done, doing, was, were, is, are, be, been, being, get, got, gets,
             getting, it, its, this, that, these, those, there, here, show, me, find, list, give, all, any, every, each,
@@ -99,5 +108,5 @@ stopwords: [a, an, the, of, in, on, at, by, to, for, with, from, into, out, and,
             come, comes, coming, arrived, arrives, team, side, times, time, please, can, could, would, should, i, you,
             your, my, let, see, watch, clips, clip, play, plays, happened, happen, did, made, make, makes, start,
             started, starts, line, lines, ever, also, than, only, just, so, then, up, down, over, under, behind,
-            between, minute, minutes, min, mins, half, game, match, during, while, about, as, if, not, no, yes,
+            between, minute, minutes, min, mins, half, game, match, during, while, about, as, if, yes,
             have, has, had, shoulder, shoulders, head, ball]
