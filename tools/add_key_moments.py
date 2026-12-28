@@ -36,7 +36,8 @@ def main(argv=None):
             m["still"] = p if os.path.exists(p) else os.path.join(base, "stills", os.path.basename(p))
     clips = dict(c.split("=", 1) for c in a.clip)
     html = open(a.page, encoding="utf-8").read()
-    open(a.page, "w", encoding="utf-8").write(inject(html, section_html(moments, clips=clips, clip_var=a.clip_var), inside=a.inside))
+    done = inject(html, section_html(moments, clips=clips, clip_var=a.clip_var), inside=a.inside)
+    open(a.page, "w", encoding="utf-8").write(done)      # opened only once the new page is ready
     print(f"{a.page}: {len(moments)} moments, {len(clips)} clips")
 
 

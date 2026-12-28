@@ -43,7 +43,7 @@ Each folder holds `moments.json` and `match.json` (`name`, `minutes`, `period_vi
 | "Above", "below" or "inside the range" | The same rule on the same team's earlier matches, for each 90 minutes, or as a share when there is an `out_of`. |
 | "Only 2 earlier matches, so no usual range yet" | A range needs three matches. |
 | "Not in this match's data" | The match does not carry what the rule needs for the team the question is about. It is never shown as 0. |
-| "Left out, too uncertain" | Automatic moments under 0.5 confidence, or with none given. They are left out and counted here, never filled in by hand. |
+| "Left out, too uncertain" | Automatic moments under 0.5 confidence. They are left out and counted here, never filled in by hand. |
 | "Measured" or "estimated from video" | Where the positions came from. The two kinds are never compared with each other. |
 
 There is no overall score. The number answers one question and the video shows why.

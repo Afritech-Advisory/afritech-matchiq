@@ -48,11 +48,10 @@ def require_radar_peers(n_peers: int) -> None:
 
 
 def sure(moment: dict, threshold: float = 0.5) -> bool:
-    """Whether a moment may be counted or shown: an automatic one needs a confidence at the threshold or above."""
+    """Whether a moment may be counted or shown: one under the threshold is left out.
+    No confidence given is not a low one: older automatic moments carry none, and their source label says estimated."""
     c = moment.get("confidence")
-    if c is None:
-        return moment.get("source") != "auto_video"
-    return c >= threshold
+    return c is None or c >= threshold
 
 
 def keep(value, confidence: float | None, threshold: float = 0.5):

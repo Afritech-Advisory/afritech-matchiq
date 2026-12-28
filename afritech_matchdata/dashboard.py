@@ -61,8 +61,10 @@ def _minute(m):
 def moments_table(moments: list[dict]) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(":memory:")
     con.execute("CREATE TABLE moments (" + ", ".join(f"{c} {TYPES.get(c, 'VARCHAR')}" for c in COLUMNS) + ")")
-    con.executemany("INSERT INTO moments VALUES (" + ",".join("?" * len(COLUMNS)) + ")",
-                    [[_minute(m) if c == "minute" else m.get(c) for c in COLUMNS] for m in moments])
+    if moments:
+        con.executemany("INSERT INTO moments VALUES (" + ",".join("?" * len(COLUMNS)) + ")",
+                        [[_minute(m) if c == "minute" else m.get(c) or None if c == "game_clock" else m.get(c)
+                          for c in COLUMNS] for m in moments])
     return con
 
 
@@ -211,7 +213,7 @@ function clipURL(id){var el=document.getElementById('ftm-clip-'+id);if(!el)retur
 // one reel: the clips on show, in match order, one after the other
 var reel=root.querySelector('.ftm-reel'),reelBtn=reel&&reel.querySelector('button'),reelNote=reel&&reel.querySelector('p'),noVideo=root.querySelector('.ftm-novideo');
 function playable(r){return hasClip(r.clip);}
-function sayNoVideo(n){noVideo.hidden=!n;noVideo.textContent=n?n+' '+root.dataset.novideo:'';}
+function sayNoVideo(n){noVideo.hidden=!n;noVideo.textContent=n?root.dataset.novideo+': '+n:'';}
 function stopReel(){if(!reel)return;var v=reel.querySelector('video');if(v){v.pause();v.remove();}reelNote.textContent='';}
 function setReel(rows){if(!reel)return;stopReel();var on=rows.filter(playable);reel._rows=on;reel._gone=rows.length-on.length;sayNoVideo(reel._gone);reel.hidden=on.length<2;
  reelBtn.textContent=root.dataset.reel+' ('+on.length+')';}
@@ -225,7 +227,7 @@ if(reel)reelBtn.addEventListener('click',function(){
   if(v._u===u){start();}else{v._u=u;v.addEventListener('loadedmetadata',start,{once:true});v.src=u;}}
  function next(){if(busy)return;if(i<rows.length-1){i++;go();}else{busy=true;v.pause();reel.dataset.now='end';}}
  v.addEventListener('timeupdate',function(){if(!busy&&rows[i].clip_end!=null&&v.currentTime>=rows[i].clip_end)next();});
- v.addEventListener('error',function(){if(!v.isConnected)return;sayNoVideo(++gone);busy=false;next();});
+ v.addEventListener('error',function(){if(!v.isConnected)return;sayNoVideo(++gone);v._u=null;busy=false;next();});
  v.addEventListener('ended',next);go();});
 function draw(){
  var rows=M.filter(keep),g=st.spec&&st.spec.group_by,last;setReel(rows);  // the reel keeps match order when the list is grouped
@@ -297,7 +299,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
          "checked": "Checked before receiving", "one": "moment", "many": "moments", "play": "Play the clip",
          "at_least": "at least", "yes": "Yes", "ask": "Ask your match", "howread": "How we read your question",
          "ask_lede": "Or press a question a coach would ask: the answer shows how we read it, then the moments.",
-         "reel": "Play these clips in a row", "novideo": "of these have no video here",
+         "reel": "Play these clips in a row", "novideo": "Moments here with no video",
          "measures": "Your questions", "measures_lede": "Press a number to see every moment it counted.",
          "counts": "What counts", "not_counted": "What does not", "of": "of",
          "other": "See the other", "unsure": "left out because the video was not clear enough",
@@ -404,7 +406,7 @@ def section_html(moments: list[dict], labels: dict | None = None, clips: dict[st
             f'<div class="ftm-count" aria-live="polite"></div>'
             f'<div class="ftm-reel" hidden><button class="ftm-play" type="button"></button><p aria-live="polite"></p></div>'
             f'<p class="ftm-novideo" hidden></p>{unsure_html}<div class="ftm-list"></div></section>'
-            f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False)};'
+            f'{clip_blocks}<script>window.FTM_MOMENTS={payload};window.FTM_CHIPS={json.dumps(chips, ensure_ascii=False).replace("</", "<\\/")};'
             f'window.FTM_SAVED={json.dumps(shown, ensure_ascii=False).replace("</", "<\\/")};</script>'
             f'<script>window.FTM_MEASURES={json.dumps(opened, ensure_ascii=False).replace("</", "<\\/")};</script>'
             f'<script>{JS}</script><!-- ftm:end -->')

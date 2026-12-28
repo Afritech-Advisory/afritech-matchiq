@@ -162,8 +162,8 @@ def build(data, match_id, touches=False):
             lb = lines_broken(kf, eb)
             m.update(opponents_bypassed=nb, defenders_bypassed=nd, back_four_bypassed=n4, back_three_bypassed=n3,
                      lines_broken=None if lb is None else len(lb), midfield_line_broken=None if lb is None else "midfield" in lb)
-            if m["cutback"] is None and x >= 80 and cutback_available(kf):
-                m["cutback"] = "available"
+            if m["cutback"] is None and x >= 80:
+                m["cutback"] = {True: "available", False: "none"}.get(cutback_available(kf))
             checks.append(dict(id=ev["id"], action=act, ours=nb, definition=independent(ev, fr),
                                ours_back5=nd, definition_back5=independent(ev, fr, deepest=5),
                                ours_back4=n4, definition_back4=independent(ev, fr, deepest=4),

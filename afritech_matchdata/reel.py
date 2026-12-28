@@ -31,11 +31,12 @@ class ReelError(ValueError):
     pass
 
 
-def _place(m: dict) -> tuple:
-    """Match order: period, minute, clock, then the time on the film. What is not known goes last."""
+def _place(m: dict, filmed=frozenset()) -> tuple:
+    """Match order: period, then the film where every moment of the period has a time on it, else the clock.
+    What is not known goes last."""
     clock = str(m.get("game_clock") or "")
     mi, se = (int(v) for v in clock.split(":")) if ":" in clock else (None, None)
-    known = (m.get("period"), m["minute"] if m.get("minute") is not None else mi, mi, se, m.get("video_time_s"))
+    known = (m.get("period"), m.get("video_time_s") if m.get("period") in filmed else None, m["minute"] if m.get("minute") is not None else mi, mi, se, m.get("video_time_s"))
     return tuple((v is None, v or 0) for v in known)
 
 
@@ -45,7 +46,8 @@ def plan(rows: list[dict], period_video_start_s: dict[int, float] | None = None,
     """{pieces: [{file, start, end, moments: [...]}], no_video: [ids]} in match order,
     whatever order the rows come in. Each piece also holds 'at': where each moment sits in its file."""
     pieces, none = [], []
-    for r in sorted(rows, key=_place):
+    filmed = {r.get("period") for r in rows} - {r.get("period") for r in rows if r.get("video_time_s") is None}
+    for r in sorted(rows, key=lambda m: _place(m, filmed)):
         f = (clip_files or {}).get(r.get("clip"))
         if f and r.get("clip_start") is not None and r.get("clip_end") is not None:
             a, b = float(r["clip_start"]), float(r["clip_end"])
@@ -77,6 +79,11 @@ def _clock(m: dict) -> str:
         return str(m["game_clock"])
     t = m.get("video_time_s")
     return "" if t is None else f"Film {int(t) // 60}:{int(t) % 60:02d}"
+
+
+def _free(path: str, replace: bool) -> None:
+    if os.path.exists(path) and not replace:
+        raise ReelError(f"{path} is already there: choose another name, or add --replace")
 
 
 def _probe(path: str) -> dict:
@@ -117,6 +124,8 @@ def _strip_png(path: str, w: int, h: int, left: str, middle: str, right: str, cr
         size2 = max(12, round(h * .21))
         while size2 > 9 and d.textlength(credit, font=font(size2)) > w - pad - x:
             size2 -= 1
+        if d.textlength(credit, font=font(size2)) > w - pad - x:
+            raise ReelError(f"the credit is too long to show in full at this size: {credit}")
         d.text((x, h * .72), credit, font=font(size2), fill="white", anchor="lm")
     d.text((end, y), right, font=f1, fill="#7DB8F2", anchor="lm")
     d.text((x, y), left, font=f1, fill="#7DB8F2", anchor="lm")
@@ -135,17 +144,17 @@ def render(pl: dict, question: str, credit: str, out: str, replace: bool = False
         raise ReelError("no moment here has video, so there is nothing to show")
     if not (credit or "").strip():
         raise ReelError("say whose footage this is (--credit)")
+    credit = " ".join(credit.split())
     if any(os.path.realpath(out) == os.path.realpath(p["file"]) for p in pl["pieces"]):
         raise ReelError(f"{out} is the match video itself: choose another name for the reel")
-    if os.path.exists(out) and not replace:
-        raise ReelError(f"{out} is already there: choose another name, or add --replace")
+    _free(out, replace)
     total = sum(len(p["moments"]) for p in pl["pieces"])
     info = {f: _probe(f) for f in {p["file"] for p in pl["pieces"]}}
     w, h = next(iter(info.values()))["w"], next(iter(info.values()))["h"]
     w, h = w - w % 2, h - h % 2
     sh = max(56, round(h * STRIP))
     sh += sh % 2
-    seconds, n = 0.0, 0
+    seconds, n, short = 0.0, 0, []
     with tempfile.TemporaryDirectory() as tmp:
         names = []
         for i, p in enumerate(pl["pieces"]):
@@ -156,6 +165,8 @@ def render(pl: dict, question: str, credit: str, out: str, replace: bool = False
                                 "check the kick-off times")
             end = min(p["end"], src["duration"])
             secs = end - p["start"]
+            if p["end"] - end > .5:
+                short.append(p["moments"][-1]["id"])
             k = len(p["moments"])
             which = f"{n + 1} of {total}" if k == 1 else f"{n + 1} to {n + k} of {total}"
             n += k
@@ -184,7 +195,8 @@ def render(pl: dict, question: str, credit: str, out: str, replace: bool = False
         if abs(got - seconds) > 0.15 * len(pl["pieces"]) + 0.2:
             raise ReelError(f"the reel is {got:.1f} s long and should be {seconds:.1f} s")
         shutil.move(whole, out)                    # only a finished, checked reel reaches its name
-    return {"seconds": round(got, 1), "pieces": len(pl["pieces"]), "moments": total, "no_video": pl["no_video"]}
+    return {"seconds": round(got, 1), "pieces": len(pl["pieces"]), "moments": total, "no_video": pl["no_video"],
+            "cut_short_by_the_end_of_the_video": short}
 
 
 def main(argv=None) -> int:
@@ -207,8 +219,12 @@ def main(argv=None) -> int:
         print(f"How we read your question: {ans['read']}")
         if ans["ask_back"]:
             raise ReelError(ans["ask_back"])
-        if "Not understood" in ans["read"]:
-            raise ReelError("ask again without the words we did not understand")
+        if ans["unknown"]:
+            raise ReelError("ask again without the part we could not read")
+        if a.xml:
+            if a.video and os.path.realpath(a.xml) == os.path.realpath(a.video):
+                raise ReelError(f"{a.xml} is the match video itself: choose another name for the timeline")
+            _free(a.xml, a.replace)
         if not ans["spec"]:
             raise ReelError("say which situation to look for")
         if ans["not_in_this_data"]:

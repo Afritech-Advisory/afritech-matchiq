@@ -269,6 +269,8 @@ def role_evidence(data: dict, matches: list[dict], players: dict[str, dict], on:
     unknown = [n for n, p in players.items() if not p.get("born")]
     if unknown:
         raise MeasureError("find the date of birth first: " + ", ".join(unknown))
+    if any((q.get(k) or {}).get("team") not in (None, "us") for q in data["measures"] for k in ("counts", "out_of")):
+        raise MeasureError("role evidence counts what the player did: use team: us")
     young = [n for n, p in players.items() if _age(p["born"], on) < 18]
     out = {"for": data["for"], "under_18": young, "players": []}
     for name, p in players.items():
@@ -276,8 +278,10 @@ def role_evidence(data: dict, matches: list[dict], players: dict[str, dict], on:
             continue
         mine = [(m, m.get("minutes_played", {}).get(name)) for m in matches]
         mine = [(m, t) for m, t in mine if t]
-        if mine and not any(x.get("player") == name for m, _ in mine for x in m["moments"]):
-            raise MeasureError(f"{name} played but is in no moment: check how the name is written")
+        # played, but no moment carries the name: a quiet spell, or the name is written another way there
+        silent = [m["name"] for m, _ in mine if not any(x.get("player") == name for x in m["moments"])]
+        if len(silent) == len(mine):
+            mine = []
         lines = []
         for q in data["measures"]:
             opened, minutes, gone, n, low, base = [], 0, [], 0, 0, 0
@@ -289,6 +293,8 @@ def role_evidence(data: dict, matches: list[dict], players: dict[str, dict], on:
                 rows, unsure, miss = only(q["counts"])
                 if share and not miss:
                     whole, unsure, miss = only(q["out_of"])
+                    if {r["id"] for r in rows} - {r["id"] for r in whole}:
+                        raise MeasureError(f"{q['id']}: 'counts' must be part of 'out_of'")
                 if miss:
                     gone += [g for g in miss if g not in gone]
                     continue
@@ -304,7 +310,8 @@ def role_evidence(data: dict, matches: list[dict], players: dict[str, dict], on:
                           "left_out_low_confidence": low,
                           "note": None if enough else f"seen in {n} match{'es' if n != 1 else ''}: no rate yet",
                           "not_in_this_data": gone})
-        out["players"].append({"name": name, "team": p["team"], "matches": len(mine), "measures": lines})
+        out["players"].append({"name": name, "team": p["team"], "matches": len(mine),
+                               "no_moment_with_this_name": silent, "measures": lines})
     return out
 
 

@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -338,11 +339,15 @@ def test_role_evidence_counts_only_matches_that_carry_the_read():
              "moments": [mo(1, cutback="taken"), mo(2, cutback="available"), mo(3, cutback="available")]} for i in range(3)]
     got = line(CUT, cuts)
     assert (got["number"], got["out_of"], got["share"], got["per_90"]) == (3, 9, 33.3, None)
-    who["Anne"] = who.pop("Ann")
-    for x in m:
-        x["minutes_played"] = {"Anne": 90}
-    with pytest.raises(ms.MeasureError, match="how the name is written"):
-        line(LOST)
+    with pytest.raises(ms.MeasureError, match="must be part"):
+        line({**CUT, "out_of": {"team": "us", "cutback": ["available"]}}, cuts)
+    with pytest.raises(ms.MeasureError, match="team: us"):
+        line({**LOST, "counts": {"team": "them", "ball_lost": True}})
+    m[0]["moments"] = [{**x, "player": "A. Nn"} for x in m[0]["moments"]]
+    p = ms.role_evidence({"for": "Lions", "measures": [LOST]}, m, who, "2026-12-28")["players"][0]
+    assert p["no_moment_with_this_name"] == ["g0"]
+    p = ms.role_evidence({"for": "Lions", "measures": [LOST]}, m[:1], who, "2026-12-28")["players"][0]
+    assert p["measures"][0]["number"] is None
 
 
 @pytest.mark.parametrize("q", ["passes that were not completed", "Where did we not lose the ball in our own half",
@@ -363,13 +368,13 @@ def test_whose_half_when_a_team_is_named(q, us, half):
 
 
 def test_uncertain_moments_are_left_out_the_same_way_everywhere():
-    rows = losses(2) + [mo(7, 20, ball_lost=True, confidence=.2), mo(8, 21, ball_lost=True, confidence=None)]
+    rows = losses(2) + [mo(7, 20, ball_lost=True, confidence=.2), mo(8, 21, ball_lost=True, confidence=None)]   # none given is kept
     got = ask.ask(rows, "balls lost in our own half", us="Lions")
-    assert len(got["rows"]) == 2 and got["left_out_low_confidence"] == 2
+    assert len(got["rows"]) == 3 and got["left_out_low_confidence"] == 1
     res = ms.answer_set({"for": "Lions", "measures": [LOST]}, rows, 90)
-    assert res[0]["number"] == 2 and res[0]["left_out_low_confidence"] == 2
+    assert res[0]["number"] == 3 and res[0]["left_out_low_confidence"] == 1
     page = section_html(rows, us="Lions", measures=res)
-    assert '"id": "m7"' not in page and "2 left out because" in page
+    assert '"id": "m7"' not in page and "1 left out because" in page
 
 
 def test_whole_number_ids_and_names_kept_as_written():
@@ -442,5 +447,61 @@ await p.waitForTimeout(200);r.xss=await p.evaluate(()=>window.XSS||0);await b.cl
                            [os.path.join(ROOT, "node_modules"), os.environ.get("NODE_PATH", ""),
                             subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()])})
     assert r.returncode == 0, r.stderr
-    got, note = json.loads(r.stdout), "1 of these have no video here"
+    got, note = json.loads(r.stdout), "Moments here with no video: 1"
     assert got == {"order": ["m1", "m2", "m3", "m4"], "cards": 5, "note": note, "playing": note, "one": [True, False, note], "xss": 0}
+
+
+# ------------------------------------------------------------------ found by the second reading
+
+def test_a_page_with_nothing_sure_enough_still_builds_and_the_page_file_survives_a_failure(tmp_path):
+    page = section_html([mo(1, confidence=.1)], us="Lions")
+    assert "1 left out because" in page
+    assert "Moments" in section_html([mo(1, game_clock="")], us="Lions", saved=[])
+    assert '"id": "m9"' in section_html([mo(9, confidence=None)], us="Lions")
+    f, bad = tmp_path / "p.html", tmp_path / "moments.json"
+    f.write_text("<html><body>keep me</body></html>")
+    bad.write_text(json.dumps([{"id": "x", "still": None, "game_clock": "zz:yy"}]))
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "add_key_moments.py"), "--page", str(f), "--moments", str(bad)], capture_output=True, text=True)
+    assert r.returncode != 0 and "keep me" in f.read_text()
+
+
+def test_names_cannot_end_the_page_script():
+    assert "</script><img" not in section_html([mo(1, player="</script><img src=x>")], us="Lions", saved=[])
+
+
+@pytest.mark.parametrize("q", ["When did we win the ball from their corners?", "Our shots from their free kicks"])
+def test_our_action_from_their_set_piece_asks_back(q):
+    a = ask.parse(q)
+    assert a.spec["team"] == "us" and any("one team at a time" in u for u in a.unknown)
+    assert any("one team at a time" in b.lower() for b in ms.draft(q)["ask_back"])
+
+
+@pytest.mark.parametrize("q,team", [("their completed passes", "them"), ("their successful corners", "them"),
+                                    ("their second half shots", "them"), ("How do we face their corners?", "them"),
+                                    ("our passes in their final third", "us"), ("passes in their final third", None)])
+def test_their_reaches_the_word_it_belongs_to(q, team):
+    assert ask.parse(q).spec.get("team") == team
+
+
+def test_a_moment_with_only_a_film_time_sits_in_its_place(tmp_path, capsys):
+    rows = [mo(1, 1, video_time_s=100), mo(2, 5, video_time_s=340), {**mo(3, 1, video_time_s=130), "game_clock": None, "minute": None}]
+    kw = dict(clip="c", clip_end=1)
+    rows = [{**r, **kw, "clip_start": 0, "clip": f"c{i}"} for i, r in enumerate(rows)]
+    got = reel.plan(rows, {}, {"c0": "a", "c1": "b", "c2": "d"})["pieces"]
+    assert [p["moments"][0]["id"] for p in got] == ["m1", "m3", "m2"]
+    page = section_html(rows, us="Lions", saved=[])
+    assert page.index('"id": "m1"') < page.index('"id": "m3"') < page.index('"id": "m2"')
+
+
+def test_timeline_file_and_long_credit(tmp_path, capsys):
+    d = tmp_path / "match"
+    d.mkdir()
+    (d / "moments.json").write_text(json.dumps([mo(1, ball_lost=True)]))
+    video = tmp_path / "v.mp4"
+    video.write_text("video")
+    base = [str(d), "balls lost in our own half", "--us", "Lions", "--plan-only", "--video", str(video)]
+    assert reel.main(base + ["--xml", str(video), "--replace"]) == 2 and video.read_text() == "video"
+    (tmp_path / "t.xml").write_text("mine")
+    assert reel.main(base + ["--xml", str(tmp_path / "t.xml")]) == 2 and (tmp_path / "t.xml").read_text() == "mine"
+    with pytest.raises(reel.ReelError, match="too long"):
+        reel._strip_png(str(tmp_path / "s.png"), 640, 56, "1:00", "q", "1 of 1", "Footage: " + "a long name " * 14)
