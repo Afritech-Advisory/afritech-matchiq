@@ -76,7 +76,7 @@ def test_team_and_player_names():
 
 def test_every_saved_question_gives_its_spec():
     qs = ask.saved_questions()
-    assert len(qs) == 8 and len({q["id"] for q in qs}) == 8
+    assert len(qs) == 9 and len({q["id"] for q in qs}) == 9
     for q in qs:
         a = ask.parse(q["question"])
         assert a.unknown == [], (q["id"], a.unknown)
@@ -132,7 +132,8 @@ def _random_moments(n=300, seed=7):
             lines_broken=rnd.choice([None, 0, 1, 2]), midfield_line_broken=rnd.choice([None, True, False]),
             cutback=rnd.choice([None, "available", "taken", "none"]),
             checked_before_receiving=rnd.choice([None, "yes", "no", "not visible"]),
-            goal_start=rnd.choice([None, True, False]), source="360", still=None, clip=None,
+            goal_start=rnd.choice([None, True, False]), ball_lost=rnd.choice([None, True, False]),
+            arrived=rnd.choice([None, True, False]), set_piece=rnd.choice([None, "none", "corner", "free kick"]), half=rnd.choice([None, "own half", "opposition half"]), source="360", still=None, clip=None,
             title="t", read="r", meta="", facts=[], source_label=""))
     return out
 
@@ -143,7 +144,8 @@ def test_sql_matches_page_filter():
     specs = [q["spec"] for q in ask.saved_questions()] + [
         p("shots by #10 between 60 and 75").spec, p("goals in extra time").spec,
         p("passes by Croatia in the box under pressure").spec, p("carries in direct attacks").spec,
-        p("passes past 2 or more of their back four").spec, p("carries past 2+ of their back three").spec]
+        p("passes past 2 or more of their back four").spec, p("carries past 2+ of their back three").spec,
+        p("balls lost in our own half").spec, p("completed passes in their half").spec]
     for s in specs:
         got = [r["id"] for r in ask.run(con, s, us="Spain")]
         want = ask.spec_filter_reference(ms, s, us="Spain")
@@ -199,3 +201,27 @@ def test_no_outside_requests(tmp_path, monkeypatch):
 def test_a_number_that_is_not_read_is_named():
     a = p("passes 7 times")
     assert "7" in a.unknown
+
+
+def test_set_pieces_and_whose_they_are():
+    p = lambda q: ask.parse(q, teams=["A", "B"]).spec
+    every = list(ask.SET_PIECES)
+    assert p("Set pieces against us") == {"team": "them", "set_piece": every}
+    assert p("their free kicks in the second half") == {"team": "them", "periods": [2], "set_piece": ["free kick"]}
+    assert p("their corners")["team"] == "them"
+    assert ask.parse("How do we face their corners?").unknown      # both teams named: asked back, never swapped
+    assert p("their shots in the box")["team"] == "them"
+    assert p("our corners") == {"team": "us", "set_piece": ["corner"]}
+    assert p("Which passes took out 3 or more of their players?")["team"] == "us"
+    assert "from a corner" in ask.parse("our corners").read
+
+
+def test_film_time_orders_moments_without_a_match_clock():
+    base = dict(match_id="m", period=2, team="A", title="t", read="r", source="video", still=None)
+    ms = [dict(base, id="late", video_time_s=4310, set_piece="free kick"),
+          dict(base, id="early", video_time_s=4082, set_piece="free kick"), dict(base, id="open", video_time_s=4000, set_piece="none")]
+    got = ask.ask(ms, "free kicks by A")
+    assert [r["id"] for r in got["rows"]] == ["early", "late"]
+    for m in ms:
+        m.pop("set_piece")
+    assert ask.ask(ms, "free kicks by A")["not_in_this_data"] == ["set piece"]

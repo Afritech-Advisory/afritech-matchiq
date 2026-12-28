@@ -82,3 +82,51 @@ def load_keyframes(data: dict, match_id) -> list[tuple[dict, KeyFrame]]:
             continue
         out.append((ev, keyframe_for(ev, fr, match_id, teams)))
     return out
+
+
+LOST_PASS = {"Incomplete", "Out", "Pass Offside"}
+ON_BALL = {"Pass", "Carry", "Dribble", "Shot", "Miscontrol", "Dispossessed", "Ball Receipt*", "Clearance", "Error"}
+
+
+def _is_loss(ev: dict) -> bool:
+    t = ev["type"]["name"]
+    if t == "Pass":
+        return ev["pass"].get("outcome", {}).get("name") in LOST_PASS
+    if t == "Dribble":
+        return ev.get("dribble", {}).get("outcome", {}).get("name") == "Incomplete"
+    return t in ("Miscontrol", "Dispossessed")
+
+
+def balls_lost(events: list[dict]) -> set[str]:
+    """Ids of the actions that lost the ball: the last thing a team did on the ball in a possession, when it
+    was a pass that did not arrive, a bad touch, a dribble that failed or a tackle suffered, and the other
+    side had the next possession of the same period. One per possession at most. Shots, clearances and moves
+    stopped by the whistle at half-time or full-time are not balls lost."""
+    order, by = [], {}
+    for e in events:
+        k = (e["period"], e["possession"])
+        if k not in by:
+            by[k] = []
+            order.append(k)
+        by[k].append(e)
+    out = set()
+    for k, nxt in zip(order, order[1:]):
+        team = by[k][0]["possession_team"]["name"]
+        if nxt[0] != k[0] or by[nxt][0]["possession_team"]["name"] == team:
+            continue
+        # a receipt that never happened is the other end of the failed pass, not a touch
+        mine = [e for e in by[k] if e["team"]["name"] == team and e["type"]["name"] in ON_BALL
+                and not (e["type"]["name"] == "Ball Receipt*" and "outcome" in e.get("ball_receipt", {}))]
+        if mine and _is_loss(mine[-1]):
+            out.add(mine[-1]["id"])
+    return out
+
+
+def minutes_played(events: list[dict]) -> float:
+    """Length of the match in minutes, stoppage time included, penalties left out."""
+    end = {}
+    for e in events:
+        if e["period"] < 5:
+            h, m, s = e["timestamp"].split(":")
+            end[e["period"]] = max(end.get(e["period"], 0), int(h) * 3600 + int(m) * 60 + float(s))
+    return round(sum(end.values()) / 60, 1)
