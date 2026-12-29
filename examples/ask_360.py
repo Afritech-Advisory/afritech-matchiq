@@ -38,7 +38,7 @@ from afritech_matchdata.geometry import cutback_available, lines_broken, players
 
 M_PER_UNIT = 105 / 120
 DIRECT_MIN_GAIN_M = 10.0
-DIRECT_SPEED_M_S = 3.0  # Gatekeeper 1A, 29 Dec 2026: settled on the two proof matches
+DIRECT_SPEED_M_S = 3.0  # Gatekeeper 1A, 29 Dec 2026: new matches only; published examples were built at 1.5
 
 
 def _secs(ev):
