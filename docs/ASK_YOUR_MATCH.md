@@ -93,7 +93,7 @@ When Claude answers a question about a match:
 | Completed | The pass reached a team-mate. |
 | Set piece | What dead ball the move started from: free kick, corner, throw-in or penalty; `none` for open play. "Set pieces" means all four. |
 | Control | Under pressure (the data's pressure flag), contested (duels and 50-50s), otherwise in control. |
-| Direct or patient | Per possession that gained at least 10 m towards goal: direct when it gained ground at 1.5 m/s or faster from its first action to its furthest point, otherwise patient. Possessions that gained less are not given either value. The 1.5 m/s line is provisional until it is settled on the two proof matches below. |
+| Direct or patient | Per possession that gained at least 10 m towards goal: direct when it gained ground at 3.0 m/s or faster from its first action to its furthest point, otherwise patient. Possessions that gained less are not given either value. The 3.0 m/s line was settled on the two proof matches below (Andrew, 29 Dec 2026) and applies to matches built from that date: at 1.5 m/s more than three in four possessions were direct in both matches, so the label told them apart from almost nothing; 3.0 m/s, about the median speed, splits both matches near the middle. Work already published, including the worked examples in this repository, was built at 1.5 m/s and stays as it went out. |
 | Cutback | Taken when the data marks it. Available when the ball is near the byline, wide of the six-yard box, and a team-mate stands between the penalty spot and the six-yard line with at most one opponent across the pass. |
 | Goal start | The first action of a possession that ended in a goal. Own goals are not counted. |
 
@@ -150,7 +150,7 @@ How fast possessions that gained at least 10 m moved, the reading behind "direct
 | speed at the 10th, 25th, 50th, 75th, 90th percentile (m/s) | 0.95, 1.65, 3.04, 5.38, 9.97 | 0.95, 1.75, 3.34, 5.31, 9.67 |
 | direct at 1.5 m/s | 133 (77 %) | 131 (78 %) |
 | direct at 2.5 m/s | 103 (60 %) | 110 (66 %) |
-| direct at 3.0 m/s | 90 (52 %) | 97 (58 %) |
+| direct at 3.0 m/s (the line used) | 90 (52 %) | 97 (58 %) |
 
 The worked example page `docs/worked-example/croatia-spain-360/index.html` carries the saved questions on
 its 17 drawn moments, asked for Spain.

@@ -13,7 +13,7 @@ from video here, so the source is "360"):
   zone             where it ended: box, final third, middle third, defensive third
   control_state    under pressure (StatsBomb's under_pressure flag), contested (duels, 50-50s), else in control
   directness       per possession that gained at least 10 m towards goal: direct when it gained ground at
-                   1.5 m/s or faster from its first action to its furthest point, else patient; Afritech's
+                   3.0 m/s or faster from its first action to its furthest point, else patient; Afritech's
                    rule, stated here so anyone can check it
   opponents_bypassed / defenders_bypassed / lines_broken   from the freeze frame (geometry), passes and
                    carries with an end location only
@@ -38,7 +38,7 @@ from afritech_matchdata.geometry import cutback_available, lines_broken, players
 
 M_PER_UNIT = 105 / 120
 DIRECT_MIN_GAIN_M = 10.0
-DIRECT_SPEED_M_S = 1.5
+DIRECT_SPEED_M_S = 3.0  # Gatekeeper 1A, 29 Dec 2026: new matches only; published examples were built at 1.5
 
 
 def _secs(ev):
