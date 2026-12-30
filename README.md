@@ -1,3 +1,7 @@
+> **Moved on 30 December 2026.** This desk runs from the main website: https://afritechsports.github.io/matchiq/
+> The pages here only forward old links there, because those links are in posts, emails and PDFs. Never delete this repository, and don't run the build here: it would overwrite the forwarding pages.
+> Work on the desk in https://github.com/AfritechSports/matchiq, where `tools/old_address.py` writes these pages.
+
 # Afritech Sports MatchIQ
 
 Public match library for Afritech Sports Technology and Innovation Group Limited.

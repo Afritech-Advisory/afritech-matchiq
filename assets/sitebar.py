@@ -5,14 +5,14 @@ H = "https://afritechsports.github.io/"
 LINKS = [("tech", "Sports Technology", H + "technology/"),
          ("adv", "Advisory Services", H + "advisory/"), ("inn", "Innovation", H + "innovation/")]
 MORE = [("news", "News", H + "news/"), ("about", "About us", H + "about/")]
-TD = "https://afritech-advisory.github.io/Afritech-Advisory-afritech-tournament-desk/"
+TD = "https://afritechsports.github.io/tournament-desk/"
 # Every desk, the same list and order on every Afritech site and in every language (Andrew, 16 Dec 2026: "All desks get
 # equal treatment across board and should be easy to find"). Same order as the home site's "Our desks" menu.
 DESKS = [("icc", "Intercontinental Cup Desk", TD + "intercontinental-cup-2026/"),
          ("desk", "U-17 Tournament Desk", TD),
          ("jun", "1. HNL Juniori Desk", TD + "hnl-juniori/"),
-         ("cv", "CV Desk", "https://afritech-advisory.github.io/afritech-sports-cv-desk/"),
-         ("miq", "MatchIQ library", "https://afritech-advisory.github.io/afritech-matchiq/")]
+         ("cv", "CV Desk", "https://afritechsports.github.io/cv-desk/"),
+         ("miq", "MatchIQ library", "https://afritechsports.github.io/matchiq/")]
 CSS = """<style id="afs-bar-css">
 /* Afritech brand rule (settled 3 Dec 2026): logo navy #041448 + blue #006CD2 only, Montserrat only; never plain white or black backgrounds; dark grounds = navy #041448; blue text on navy #7DB8F2, on light tints #0059AD; all text AA. */
 .afs-bar{background:#041448;color:#fff;font:600 15px/1.2 Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;position:relative;z-index:60}

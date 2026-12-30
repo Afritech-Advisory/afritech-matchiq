@@ -1,10 +1,10 @@
 {
  "index": {
-  "en": "https://afritech-advisory.github.io/afritech-matchiq/3d/",
-  "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/3d/",
-  "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/3d/",
-  "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/3d/",
-  "hr": "https://afritech-advisory.github.io/afritech-matchiq/hr/3d/"
+  "en": "https://afritechsports.github.io/matchiq/3d/",
+  "fr": "https://afritechsports.github.io/matchiq/fr/3d/",
+  "sw": "https://afritechsports.github.io/matchiq/sw/3d/",
+  "pt": "https://afritechsports.github.io/matchiq/pt/3d/",
+  "hr": "https://afritechsports.github.io/matchiq/hr/3d/"
  },
  "matches": [
   {
@@ -32,11 +32,11 @@
    },
    "tagging": "by-eye",
    "url": {
-    "en": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
-    "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
-    "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
-    "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
-    "hr": "https://afritech-advisory.github.io/afritech-matchiq/hr/matches/2026-11-17-kenya-south-africa-afcon-q/#3d"
+    "en": "https://afritechsports.github.io/matchiq/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "fr": "https://afritechsports.github.io/matchiq/fr/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "sw": "https://afritechsports.github.io/matchiq/sw/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "pt": "https://afritechsports.github.io/matchiq/pt/matches/2026-11-17-kenya-south-africa-afcon-q/#3d",
+    "hr": "https://afritechsports.github.io/matchiq/hr/matches/2026-11-17-kenya-south-africa-afcon-q/#3d"
    }
   },
   {
@@ -64,11 +64,11 @@
    },
    "tagging": "by-eye",
    "url": {
-    "en": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-13-south-africa-kenya-afcon-q/",
-    "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/matches/2026-11-13-south-africa-kenya-afcon-q/",
-    "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/matches/2026-11-13-south-africa-kenya-afcon-q/",
-    "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/matches/2026-11-13-south-africa-kenya-afcon-q/",
-    "hr": "https://afritech-advisory.github.io/afritech-matchiq/hr/matches/2026-11-13-south-africa-kenya-afcon-q/"
+    "en": "https://afritechsports.github.io/matchiq/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "fr": "https://afritechsports.github.io/matchiq/fr/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "sw": "https://afritechsports.github.io/matchiq/sw/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "pt": "https://afritechsports.github.io/matchiq/pt/matches/2026-11-13-south-africa-kenya-afcon-q/",
+    "hr": "https://afritechsports.github.io/matchiq/hr/matches/2026-11-13-south-africa-kenya-afcon-q/"
    }
   },
   {
@@ -96,11 +96,11 @@
    },
    "tagging": "by-eye",
    "url": {
-    "en": "https://afritech-advisory.github.io/afritech-matchiq/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
-    "fr": "https://afritech-advisory.github.io/afritech-matchiq/fr/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
-    "sw": "https://afritech-advisory.github.io/afritech-matchiq/sw/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
-    "pt": "https://afritech-advisory.github.io/afritech-matchiq/pt/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
-    "hr": "https://afritech-advisory.github.io/afritech-matchiq/hr/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/"
+    "en": "https://afritechsports.github.io/matchiq/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "fr": "https://afritechsports.github.io/matchiq/fr/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "sw": "https://afritechsports.github.io/matchiq/sw/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "pt": "https://afritechsports.github.io/matchiq/pt/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/",
+    "hr": "https://afritechsports.github.io/matchiq/hr/matches/2026-11-11-kenya-ivory-coast-u23-afcon-q/"
    }
   }
  ]
