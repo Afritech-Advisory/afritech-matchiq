@@ -46,6 +46,6 @@ post-match reads and dossiers (`match_preview`, `match_vs_expectation`, `opponen
 * Tables in `data/ratings/` (parquet and csv, readable by DuckDB); source results pinned in
   `data/ratings/source.lock.json`.
 * `python -m afritech_matchdata.ratings refresh` rebuilds; `... validate` reruns the held-out test.
-* Method, validation and limits: `afritech_matchdata/ratings/README.md`. Method after C. Rennó-Costa,
+* Method after C. Rennó-Costa,
   arXiv:2612.25619, checked against his library `multielo-football` (MIT); results data
   `martj42/international_results` (CC0).

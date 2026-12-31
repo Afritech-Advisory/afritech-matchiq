@@ -22,4 +22,4 @@ ocr = ["rapidocr-onnxruntime==1.4.4"]
 packages = ["afritech_matchdata", "afritech_matchdata.pipeline", "afritech_matchdata.autotag", "afritech_matchdata.ratings"]
 
 [tool.setuptools.package-data]
-afritech_matchdata = ["assets/*", "assets/fonts/*", "queries/*.sql", "*.yaml", "LICENSE", "ratings/README.md"]
+afritech_matchdata = ["assets/*", "assets/fonts/*", "queries/*.sql", "*.yaml", "LICENSE"]
